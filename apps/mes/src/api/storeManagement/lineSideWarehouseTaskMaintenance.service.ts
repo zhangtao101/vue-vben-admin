@@ -76,6 +76,46 @@ export interface LinehouseTaskQuery {
   createTimeEnd?: string;
 }
 
+/** 电子料架在架标签 */
+export interface LinehouseAvailableLabel {
+  /** 条码编号 */
+  labelCode: string;
+  /** 材料编号 */
+  materialCode: string;
+  /** 材料名称 */
+  materialName: string;
+  /** 单位 */
+  unit: string;
+  /** 标签包装数量 */
+  packageNumber: number;
+  /** 任务占用数量：未执行下架任务的计划数量合计 */
+  taskOccupiedNumber: number;
+  /** 可用数量：max(包装数量 - 任务占用数量, 0) */
+  availableNumber: number;
+}
+
+/** 在架标签分页查询结果 */
+export interface LinehouseAvailableLabelPageResult {
+  /** 当前页标签列表 */
+  results: LinehouseAvailableLabel[];
+  /** 总记录数 */
+  total: number;
+  /** 当前页记录数 */
+  count: number;
+}
+
+/** 在架标签查询参数 */
+export interface LinehouseAvailableLabelQuery {
+  /** 页码，从 1 开始 */
+  pageNum: number;
+  /** 每页条数 */
+  pageSize: number;
+  /** 条码编号，模糊查询 */
+  labelCode?: string;
+  /** 材料编号，模糊查询 */
+  materialCode?: string;
+}
+
 /** 任务标签入参 */
 export interface LinehouseTaskLabel {
   /** 标签编号 */
@@ -129,6 +169,20 @@ export function queryLinehouseTaskDetail(id: number | string) {
     `${
       import.meta.env.VITE_GLOB_MES_MAIN
     }/wms/linehouseTask/detail/${id}`,
+  );
+}
+
+/**
+ * 分页查询电子料架在架标签
+ * 下架任务的标签选择弹窗专用，每个标签只取最新且在架的包装记录，
+ * 任务占用数量与可用数量由后端计算，前端仅展示
+ * @param params 查询条件与分页参数
+ * @since 2026-10-28 10:00:00
+ */
+export function queryAvailableLabels(params: LinehouseAvailableLabelQuery) {
+  return requestClient.get<LinehouseAvailableLabelPageResult>(
+    `${import.meta.env.VITE_GLOB_MES_MAIN}/wms/linehouseTask/availableLabels`,
+    { params },
   );
 }
 

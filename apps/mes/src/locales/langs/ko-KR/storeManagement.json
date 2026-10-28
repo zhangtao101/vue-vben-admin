@@ -523,6 +523,8 @@
     "materialName": "자재명",
     "todoNumber": "계획 수량",
     "packageNumber": "라벨 수량",
+    "taskOccupiedNumber": "작업 점유 수량",
+    "availableNumber": "사용 가능 수량",
     "finishNumber": "완료 수량",
     "detailState": "상세 상태",
     "createTime": "생성 시간",

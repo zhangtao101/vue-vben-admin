@@ -27,7 +27,7 @@ import {
 } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { fetchLabelDetailList } from '#/api';
+import { fetchLabelDetailList, queryAvailableLabels } from '#/api';
 import { $t } from '#/locales';
 
 defineOptions({ name: 'LabelSelectDrawer' });
@@ -97,8 +97,8 @@ const statusColorMap: Record<number, string> = {
 
 // region 表格配置
 
-// 单选列 + 与标签查询保持一致的列定义
-const columns: any[] = [
+// 上架任务的标签列定义：与标签查询保持一致
+const onShelfColumns: any[] = [
   { type: 'radio', width: 55 },
   {
     field: 'printTimes',
@@ -199,10 +199,46 @@ const columns: any[] = [
   },
 ];
 
+// 下架任务的列定义：只展示在架标签的关键字段与后端计算的数量
+const offShelfColumns: any[] = [
+  { type: 'radio', width: 55 },
+  {
+    field: 'labelCode',
+    title: $t('storeManagement.labelPrint.labelCode'),
+    minWidth: 180,
+  },
+  {
+    field: 'materialCode',
+    title: $t('storeManagement.labelPrint.materialCode'),
+    minWidth: 120,
+  },
+  {
+    field: 'materialName',
+    title: $t('storeManagement.labelPrint.materialName'),
+    minWidth: 260,
+  },
+  { field: 'unit', title: $t('storeManagement.labelPrint.unit'), minWidth: 80 },
+  {
+    field: 'packageNumber',
+    title: $t('storeManagement.labelPrint.packageNumber'),
+    minWidth: 100,
+  },
+  {
+    field: 'taskOccupiedNumber',
+    title: $t('storeManagement.lineSideWarehouseTask.taskOccupiedNumber'),
+    minWidth: 120,
+  },
+  {
+    field: 'availableNumber',
+    title: $t('storeManagement.lineSideWarehouseTask.availableNumber'),
+    minWidth: 100,
+  },
+];
+
 const gridOptions: VxeGridProps<any> = {
   align: 'center',
   border: true,
-  columns,
+  columns: onShelfColumns,
   height: 400,
   pagerConfig: {
     enabled: true,
@@ -241,7 +277,7 @@ const [Grid, gridApi] = useVbenVxeGrid({ gridOptions });
 
 /**
  * 取当前任务类型对应的标签状态列表
- * @returns {string[]} 上架返回已入库、已出库；下架返回待入库
+ * @returns {string[]} 上架返回已入库、已出库；下架返回已入库
  * @since 2026-10-21 10:00:00
  */
 function getStatusList() {
@@ -249,13 +285,44 @@ function getStatusList() {
 }
 
 /**
- * 分页查询标签明细列表
+ * 取当前任务类型对应的表格列
+ * @returns {any[]} 上架返回标签明细列，下架返回在架标签列
+ * @since 2026-10-28 10:00:00
+ */
+function getColumns() {
+  return taskType.value === 1 ? onShelfColumns : offShelfColumns;
+}
+
+/**
+ * 分页查询标签列表
+ * 上架查标签明细（/wms/label/labelDetailsearch），下架查在架标签（/wms/linehouseTask/availableLabels）
  * @param {any} param 分页参数 { page, pageSize }
  * @returns {Promise<{ total: number; items: any[] }>} 分页结果
  * @since 2026-10-21 10:00:00
  */
 function queryList({ page, pageSize }: any) {
   return new Promise((resolve, reject) => {
+    const done = (total: number, items: any[]) => {
+      resolve({ total: total || 0, items: items || [] });
+      // 数据加载完成后恢复已选中的行
+      restoreSelection();
+    };
+    // 下架：只按条码编号、材料编号查在架标签
+    if (taskType.value === -1) {
+      queryAvailableLabels({
+        labelCode: queryParams.labelCode,
+        materialCode: queryParams.materialCode,
+        pageNum: page,
+        pageSize,
+      })
+        .then(({ total, results }: any) => {
+          done(total, results);
+        })
+        .catch((error) => {
+          reject(error);
+        });
+      return;
+    }
     const params = {
       ...queryParams,
       statusList: getStatusList().join(','),
@@ -264,9 +331,7 @@ function queryList({ page, pageSize }: any) {
     };
     fetchLabelDetailList(params)
       .then(({ total, list }: any) => {
-        resolve({ total: total || 0, items: list || [] });
-        // 数据加载完成后恢复已选中的行
-        restoreSelection();
+        done(total, list);
       })
       .catch((error) => {
         reject(error);
@@ -287,8 +352,12 @@ function restoreSelection() {
     if (!grid) {
       return;
     }
+    // 在架标签无 id，优先按 id 匹配，其次按条码编号匹配
     const target = (grid.getData() || []).find(
-      (item: any) => item.id === selectedRow.value?.id,
+      (item: any) =>
+        item.id === selectedRow.value?.id ||
+        (selectedRow.value?.labelCode &&
+          item.labelCode === selectedRow.value.labelCode),
     );
     if (target && grid.setRadioRow) {
       grid.setRadioRow(target);
@@ -371,7 +440,8 @@ function handleClose() {
 function open(row?: any, type: number = 1) {
   taskType.value = type;
   selectedRow.value = row || null;
-  // 抽屉内容随打开重新挂载，表格会自动按默认条件查询，无需手动 reload
+  // 按任务类型切换表格列，抽屉内容随打开重新挂载，表格会自动按默认条件查询
+  gridApi.setGridOptions({ columns: getColumns() });
   show.value = true;
 }
 
@@ -425,7 +495,8 @@ defineExpose({ open });
             />
           </FormItem>
         </Col>
-        <Col :span="6">
+        <!-- 以下查询条件仅上架任务需要，下架只保留条码编号与材料编号 -->
+        <Col v-if="taskType === 1" :span="6">
           <FormItem
             :label="$t('storeManagement.labelPrint.materialName')"
             class="!mb-0"
@@ -441,7 +512,7 @@ defineExpose({ open });
             />
           </FormItem>
         </Col>
-        <Col :span="6">
+        <Col v-if="taskType === 1" :span="6">
           <FormItem
             :label="$t('storeManagement.labelPrint.manufacturerName')"
             class="!mb-0"
@@ -457,7 +528,7 @@ defineExpose({ open });
             />
           </FormItem>
         </Col>
-        <Col :span="6" class="!mt-3">
+        <Col v-if="taskType === 1" :span="6" class="!mt-3">
           <FormItem
             :label="$t('storeManagement.labelPrint.createDate')"
             class="!mb-0"
@@ -469,7 +540,7 @@ defineExpose({ open });
             />
           </FormItem>
         </Col>
-        <Col :span="6" class="!mt-3">
+        <Col v-if="taskType === 1" :span="6" class="!mt-3">
           <FormItem
             :label="$t('storeManagement.labelPrint.inspectionDate')"
             class="!mb-0"
@@ -481,7 +552,7 @@ defineExpose({ open });
             />
           </FormItem>
         </Col>
-        <Col :span="12" class="!mt-3">
+        <Col :class="taskType === 1 ? '!mt-3' : ''" :span="12">
           <Space class="flex justify-end">
             <Button @click="handleReset">
               {{ $t('common.reset') }}

@@ -523,6 +523,8 @@
     "materialName": "物料名称",
     "todoNumber": "计划数量",
     "packageNumber": "标签数量",
+    "taskOccupiedNumber": "任务占用数量",
+    "availableNumber": "可用数量",
     "finishNumber": "完成数量",
     "detailState": "明细状态",
     "createTime": "创建时间",

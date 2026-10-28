@@ -523,6 +523,8 @@
     "materialName": "Material Name",
     "todoNumber": "Planned Qty",
     "packageNumber": "Label Qty",
+    "taskOccupiedNumber": "Task Occupied Qty",
+    "availableNumber": "Available Qty",
     "finishNumber": "Finished Qty",
     "detailState": "Detail Status",
     "createTime": "Created Time",
