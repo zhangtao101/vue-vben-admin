@@ -904,6 +904,7 @@ onMounted(() => {
           <InputNumber
             v-model:value="label.number"
             :disabled="!label.labelCode"
+            :max="label.packageNumber"
             :min="0"
             class="w-full"
             :placeholder="
