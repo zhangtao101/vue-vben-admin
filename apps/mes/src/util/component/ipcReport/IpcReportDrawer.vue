@@ -376,6 +376,8 @@ function handleCheckResultChange(value: any) {
   formData.value.qualifiedNumber = qualifiedNumber;
   handleQualifiedNumberChange(qualifiedNumber);
   // 明细表格每行同步，不合格清零，否则取该行抽检数量
+  // 先回读表格，保留用户手工填写的批号等字段，避免被旧值覆盖
+  syncDetailFromGrid();
   formData.value.detailList.forEach((record: any) => {
     record.qualifiedNumber = value === 2 ? 0 : record.checkNumber;
     handleDetailQualifiedChange(record);
@@ -500,6 +502,8 @@ function handleSubmit() {
 
 // 提交表单
 function submitForm() {
+  // 表格内编辑的明细不在 formData 里，提交前先从表格回读
+  syncDetailFromGrid();
   const api = props.mode === 'create' ? createIpcReport : updateIpcReport;
   api(formData.value).then(() => {
     message.success($t('common.successfulOperation'));
@@ -605,6 +609,8 @@ function buildPrintData() {
 
 // 打印
 function handlePrint() {
+  // 打印数据取自 formData，先回读表格内编辑的明细
+  syncDetailFromGrid();
   printing.value = true;
   queryPrintTemplateDetails(PRINT_TEMPLATE_CODE)
     .then((res: any) => {
@@ -714,6 +720,26 @@ const [DetailGrid, detailGridApi] = useVbenVxeGrid({
 function syncDetailGrid() {
   detailGridApi.setGridOptions({
     data: [...(formData.value.detailList || [])],
+  });
+}
+
+/**
+ * 提交、打印前从表格回读明细数据
+ * vben 网格渲染时会对 data 做深拷贝，表格内编辑的批号、合格数量
+ * 不会写回 formData.detailList，需要在此手动同步
+ * @since 2026-11-03 10:00:00
+ */
+function syncDetailFromGrid() {
+  const grid: any = (detailGridApi as any).grid;
+  const fullData = grid?.getTableData?.()?.fullData;
+  if (!Array.isArray(fullData)) {
+    return;
+  }
+  formData.value.detailList = fullData.map((row: any) => {
+    const copy = { ...row };
+    // 剔除 vxe 追加的内部字段，避免提交多余数据
+    delete copy._X_ROW_KEY;
+    return copy;
   });
 }
 
