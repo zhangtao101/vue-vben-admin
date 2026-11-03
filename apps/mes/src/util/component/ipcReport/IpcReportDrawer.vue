@@ -635,7 +635,12 @@ const detailColumns: any[] = [
   {
     title: $t('storeManagement.labelPrint.materialName'),
     field: 'materialName',
-    minWidth: 120,
+    minWidth: 220,
+  },
+  {
+    title: $t('storeManagement.ipcReport.receiveNumber'),
+    field: 'checkNumber',
+    minWidth: 80,
   },
   {
     title: $t('storeManagement.labelPrint.unit'),
@@ -643,14 +648,9 @@ const detailColumns: any[] = [
     minWidth: 60,
   },
   {
-    title: $t('storeManagement.ipcReport.receiveNumber'),
-    field: 'checkNumber',
-    minWidth: 100,
-  },
-  {
     title: $t('storeManagement.labelPrint.labelCode'),
     field: 'labelCode',
-    minWidth: 150,
+    minWidth: 140,
   },
   {
     title: $t('storeManagement.labelPrint.manufacturerName'),
@@ -660,19 +660,21 @@ const detailColumns: any[] = [
   {
     title: $t('storeManagement.ipcReport.batchCode'),
     field: 'batchCode',
-    minWidth: 130,
+    minWidth: 100,
     slots: { default: 'batchCode' },
+    fixed: 'right',
   },
   {
     title: $t('storeManagement.labelPrint.contractCode'),
     field: 'contractCode',
-    minWidth: 120,
+    minWidth: 100,
   },
   {
     title: $t('storeManagement.ipcReport.qualifiedNumber'),
     field: 'qualifiedNumber',
     minWidth: 120,
     slots: { default: 'qualifiedNumber' },
+    fixed: 'right',
   },
   {
     title: $t('storeManagement.ipcReport.notQualifiedNumber'),
@@ -766,7 +768,7 @@ const itemColumns = [
   <Drawer
     :open="visible"
     :title="title"
-    :width="1000"
+    :width="1200"
     @close="handleClose"
     :footer-style="{ textAlign: 'right' }"
   >

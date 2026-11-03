@@ -225,7 +225,7 @@ function handleConfirm() {
   <Drawer
     :open="visible"
     :title="$t('storeManagement.labelPrint.materialCode')"
-    :width="1200"
+    :width="1100"
     @close="handleClose"
   >
     <Card class="!mb-8">
