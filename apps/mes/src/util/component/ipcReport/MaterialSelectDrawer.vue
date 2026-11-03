@@ -143,7 +143,7 @@ const gridOptions: VxeGridProps<any> = {
   rowConfig: {
     keyField: 'id',
   },
-  showOverflow: 'tooltip',
+  showOverflow: 'title',
   stripe: true,
   toolbarConfig: {
     custom: true,

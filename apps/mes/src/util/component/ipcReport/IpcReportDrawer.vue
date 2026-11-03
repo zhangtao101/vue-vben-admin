@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import type { VxeGridProps } from '#/adapter/vxe-table';
+
 import { computed, ref, watch } from 'vue';
 import { hiprint } from 'vue-plugin-hiprint';
 
@@ -30,6 +32,7 @@ import {
 } from 'ant-design-vue';
 import dayjs from 'dayjs';
 
+import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
   createIpcReport,
   deleteIpcReportFile,
@@ -377,6 +380,8 @@ function handleCheckResultChange(value: any) {
     record.qualifiedNumber = value === 2 ? 0 : record.checkNumber;
     handleDetailQualifiedChange(record);
   });
+  // 批量赋值后刷新表格，保证合格数量输入框与不合格数量同步
+  syncDetailGrid();
 }
 
 // 详情表格合格数量变化
@@ -624,55 +629,113 @@ function handlePrint() {
 const detailColumns: any[] = [
   {
     title: $t('storeManagement.labelPrint.materialCode'),
-    dataIndex: 'materialCode',
-    width: 120,
+    field: 'materialCode',
+    minWidth: 120,
   },
   {
     title: $t('storeManagement.labelPrint.materialName'),
-    dataIndex: 'materialName',
-    width: 150,
+    field: 'materialName',
+    minWidth: 120,
   },
   {
     title: $t('storeManagement.labelPrint.unit'),
-    dataIndex: 'unit',
-    width: 60,
+    field: 'unit',
+    minWidth: 60,
   },
   {
     title: $t('storeManagement.ipcReport.receiveNumber'),
-    dataIndex: 'checkNumber',
-    width: 100,
+    field: 'checkNumber',
+    minWidth: 100,
   },
   {
     title: $t('storeManagement.labelPrint.labelCode'),
-    dataIndex: 'labelCode',
-    width: 150,
+    field: 'labelCode',
+    minWidth: 150,
   },
   {
     title: $t('storeManagement.labelPrint.manufacturerName'),
-    dataIndex: 'manufacturerName',
-    width: 150,
+    field: 'manufacturerName',
+    minWidth: 150,
   },
   {
     title: $t('storeManagement.ipcReport.batchCode'),
-    dataIndex: 'batchCode',
-    width: 130,
+    field: 'batchCode',
+    minWidth: 130,
+    slots: { default: 'batchCode' },
   },
   {
     title: $t('storeManagement.labelPrint.contractCode'),
-    dataIndex: 'contractCode',
-    width: 120,
+    field: 'contractCode',
+    minWidth: 120,
   },
   {
     title: $t('storeManagement.ipcReport.qualifiedNumber'),
-    dataIndex: 'qualifiedNumber',
-    width: 120,
+    field: 'qualifiedNumber',
+    minWidth: 120,
+    slots: { default: 'qualifiedNumber' },
   },
   {
     title: $t('storeManagement.ipcReport.notQualifiedNumber'),
-    dataIndex: 'notQualifiedNumber',
-    width: 120,
+    field: 'notQualifiedNumber',
+    minWidth: 120,
+    slots: { default: 'notQualifiedNumber' },
   },
 ];
+
+// 质检详情表格配置：数据由 detailList 同步，不分页
+const detailGridOptions: VxeGridProps<any> = {
+  align: 'center',
+  border: true,
+  columns: detailColumns,
+  data: [],
+  height: 250,
+  pagerConfig: {
+    enabled: false,
+  },
+  showOverflow: 'title',
+  stripe: true,
+  toolbarConfig: {
+    custom: false,
+    refresh: false,
+    zoom: false,
+  },
+};
+
+const [DetailGrid, detailGridApi] = useVbenVxeGrid({
+  gridOptions: detailGridOptions,
+});
+
+/**
+ * 将表单中的明细数据同步到表格
+ * @since 2026-11-03 10:00:00
+ */
+function syncDetailGrid() {
+  detailGridApi.setGridOptions({
+    data: [...(formData.value.detailList || [])],
+  });
+}
+
+/**
+ * 刷新指定明细行，用于合格数量变更后同步不合格数量列
+ * @param {any} record 当前行数据
+ * @since 2026-11-03 10:00:00
+ */
+function refreshDetailRow(record: any) {
+  const grid: any = (detailGridApi as any).grid;
+  if (grid && typeof grid.updateData === 'function') {
+    grid.updateData([record]);
+    return;
+  }
+  syncDetailGrid();
+}
+
+// 明细数据整体替换（新增选择送检单、编辑回填）后同步表格
+watch(
+  () => formData.value.detailList,
+  () => {
+    syncDetailGrid();
+  },
+);
 
 // 检验项表格列
 const itemColumns = [
@@ -844,39 +907,30 @@ const itemColumns = [
       <Divider orientation="left">
         {{ $t('storeManagement.ipcReport.iqcDetail') }}
       </Divider>
-      <Table
-        :columns="detailColumns"
-        :data-source="formData.detailList"
-        :pagination="false"
-        size="small"
-        bordered
-      >
-        <template #bodyCell="{ column, record }">
-          <template v-if="column.dataIndex === 'batchCode'">
-            <Input
-              v-model:value="record.batchCode"
-              :disabled="readonly"
-              :maxlength="50"
-              style="width: 100%"
-            />
-          </template>
-          <template v-else-if="column.dataIndex === 'qualifiedNumber'">
-            <InputNumber
-              v-model:value="record.qualifiedNumber"
-              :max="record.checkNumber"
-              :min="0"
-              :disabled="readonly"
-              style="width: 100%"
-              @change="handleDetailQualifiedChange(record)"
-            />
-          </template>
-          <template v-else-if="column.dataIndex === 'notQualifiedNumber'">
-            {{
-              Number(record.checkNumber) - Number(record.qualifiedNumber || 0)
-            }}
-          </template>
+      <DetailGrid>
+        <template #batchCode="{ row }">
+          <Input
+            v-model:value="row.batchCode"
+            :disabled="readonly"
+            :maxlength="50"
+            style="width: 100%"
+          />
         </template>
-      </Table>
+        <template #qualifiedNumber="{ row }">
+          <InputNumber
+            v-model:value="row.qualifiedNumber"
+            :max="row.checkNumber"
+            :min="0"
+            :disabled="readonly"
+            style="width: 100%"
+            @blur="refreshDetailRow(row)"
+            @change="handleDetailQualifiedChange(row)"
+          />
+        </template>
+        <template #notQualifiedNumber="{ row }">
+          {{ Number(row.checkNumber) - Number(row.qualifiedNumber || 0) }}
+        </template>
+      </DetailGrid>
 
       <Divider orientation="left">
         {{ $t('storeManagement.ipcReport.sampleStandard') }}
