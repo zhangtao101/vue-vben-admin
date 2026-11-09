@@ -160,12 +160,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
  */
 function queryData() {
   return new Promise((resolve) => {
-    const { formCode, opType } = queryParams.value;
-    if (!formCode) {
-      resolve({ total: 0, items: [] });
-      return;
-    }
-    queryLinehouseToDoTaskList({ opType, formCode })
+
+    queryLinehouseToDoTaskList(queryParams.value)
       .then((list) => {
         resolve({ total: list?.length || 0, items: list || [] });
       })
@@ -181,12 +177,12 @@ function queryData() {
  * @since 2026-11-06 10:00:00
  */
 function handleSearch() {
-  if (!queryParams.value.formCode) {
-    message.warning(
-      $t('lineSideWarehouseTaskManagement.formCodeRequired'),
-    );
-    return;
-  }
+  // if (!queryParams.value.formCode) {
+  //   message.warning(
+  //     $t('lineSideWarehouseTaskManagement.formCodeRequired'),
+  //   );
+  //   return;
+  // }
   gridApi.reload();
 }
 
@@ -221,6 +217,13 @@ const positionTypeMap: Record<number, string> = {
   2: $t('lineSideWarehouseTaskManagement.offShelfStock'),
   3: $t('lineSideWarehouseTaskManagement.noStock'),
 };
+
+// 领用类型选项：1 线边仓料盘 / 2 产线原标签 / 3 截料复刻
+const applyTypeOptions = [
+  { label: $t('lineSideWarehouseTaskManagement.applyTypeLineSideCarton'), value: 1 },
+  { label: $t('lineSideWarehouseTaskManagement.applyTypeLineLabel'), value: 2 },
+  { label: $t('lineSideWarehouseTaskManagement.applyTypeCutReplica'), value: 3 },
+];
 
 // 任务分配表格配置：候选标签多选 + 分配数量编辑
 const assignGridOptions: VxeGridProps<any> = {
@@ -271,6 +274,12 @@ const assignGridOptions: VxeGridProps<any> = {
       slots: { default: 'assignNumber' },
     },
     {
+      field: 'applyType',
+      title: $t('lineSideWarehouseTaskManagement.applyType'),
+      minWidth: 150,
+      slots: { default: 'applyType' },
+    },
+    {
       field: 'firstEnterTime',
       title: $t('lineSideWarehouseTaskManagement.firstEnterTime'),
       minWidth: 150,
@@ -314,6 +323,8 @@ function handleViewDetail(row: LinehouseTaskDetail) {
     data: labels.map((item) => ({
       ...item,
       assignNumber: Math.min(remain, item.availableNumber),
+      // 领用类型默认线边仓料盘
+      applyType: 1,
     })),
   });
 }
@@ -342,10 +353,18 @@ function handleBindAssign() {
     message.warning($t('lineSideWarehouseTaskManagement.assignNumberInvalid'));
     return;
   }
+  // 领用类型必填，不允许为空
+  const applyTypeEmpty = records.some(
+    (row) => row.applyType === undefined || row.applyType === null,
+  );
+  if (applyTypeEmpty) {
+    message.warning($t('lineSideWarehouseTaskManagement.applyTypeRequired'));
+    return;
+  }
   const params: LinehouseLabelBindParams[] = records.map((row) => ({
     taskDetailId: detail.id,
     labelCode: row.labelCode,
-    applyType: 1,
+    applyType: row.applyType,
     number: Number(row.assignNumber),
     storageCode: row.storageCode,
     wareAreaName: row.wareAreaName,
@@ -483,6 +502,17 @@ function handleBindAssign() {
             v-model:value="row.assignNumber"
             :max="row.availableNumber"
             :min="0"
+            style="width: 100%"
+          />
+        </template>
+
+        <!-- 领用类型插槽：必填 -->
+        <template #applyType="{ row }">
+          <Select
+            v-model:value="row.applyType"
+            :options="applyTypeOptions"
+            :status="row.applyType ? undefined : 'error'"
+            :placeholder="$t('lineSideWarehouseTaskManagement.pleaseSelect')"
             style="width: 100%"
           />
         </template>
