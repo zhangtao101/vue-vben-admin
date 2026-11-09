@@ -5,6 +5,7 @@ export * from './dispatchHomework.service';
 export * from './errorLog.service';
 export * from './gravityFreeMixerWork.service';
 export * from './ioBillOperation.service';
+export * from './lineSideWarehouseTaskManagement.service';
 export * from './materialWeighing.service';
 export * from './palletLoading.service';
 export * from './printTemplateMaintenance.service';

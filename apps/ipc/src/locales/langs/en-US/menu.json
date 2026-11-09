@@ -18,5 +18,6 @@
   "ioBillOperation": "Io Bill Operation",
   "batchPrinting": "Batch Printing",
   "errorLog": "Error Log",
-  "cartonCodeQuery": "Carton Code Query"
+  "cartonCodeQuery": "Carton Code Query",
+  "lineSideWarehouseTaskManagement": "Line-Side Warehouse Task Management"
 }

@@ -18,5 +18,6 @@
   "ioBillOperation": "입출고 전표 조작",
   "batchPrinting": "일괄 인쇄",
   "errorLog": "오류 로그",
-  "cartonCodeQuery": "박스 코드 조회"
+  "cartonCodeQuery": "박스 코드 조회",
+  "lineSideWarehouseTaskManagement": "라인사이드 창고 작업 관리"
 }

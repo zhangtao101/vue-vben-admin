@@ -164,6 +164,17 @@ const routes: RouteRecordRaw[] = [
           title: $t('menu.cartonCodeQuery'),
         },
       },
+      {
+        name: 'lineSideWarehouseTaskManagement',
+        path: 'lineSideWarehouseTaskManagement',
+        component: () =>
+          import('#/views/flow/lineSideWarehouseTaskManagement.vue'),
+        meta: {
+          icon: 'mdi:warehouse',
+          ignoreAccess: true,
+          title: $t('menu.lineSideWarehouseTaskManagement'),
+        },
+      },
     ],
   },
   {
