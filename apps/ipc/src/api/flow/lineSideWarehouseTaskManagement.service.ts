@@ -53,6 +53,8 @@ export interface LinehouseLabelCandidate {
   storeNumber: number;
   /** 可用量 = store_number − 已绑定未完成量（截负为 0） */
   availableNumber: number;
+  /** 已分配数量；有值时该标签已锁定，分配量不可修改 */
+  labelTodoNumber?: null | number;
   /** 储位号 */
   storageCode: string;
   /** 库区名称 */

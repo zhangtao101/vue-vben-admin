@@ -320,12 +320,18 @@ function handleViewDetail(row: LinehouseTaskDetail) {
   // 默认分配数量取剩余需求与可用量的较小值
   const remain = remainingDemand.value;
   assignGridApi.setGridOptions({
-    data: labels.map((item) => ({
-      ...item,
-      assignNumber: Math.min(remain, item.availableNumber),
-      // 领用类型默认线边仓料盘
-      applyType: 1,
-    })),
+    data: labels.map((item) => {
+      // 已分配数量的标签沿用原分配量且不可编辑，否则默认取剩余需求与可用量的较小值
+      const locked = item.labelTodoNumber !== null && item.labelTodoNumber !== undefined;
+      return {
+        ...item,
+        assignNumber: locked
+          ? Number(item.labelTodoNumber)
+          : Math.min(remain, item.availableNumber),
+        // 领用类型默认线边仓料盘
+        applyType: 1,
+      };
+    }),
   });
 }
 
@@ -344,10 +350,14 @@ function handleBindAssign() {
     message.warning($t('lineSideWarehouseTaskManagement.noSelectedLabels'));
     return;
   }
-  // 分配数量必须大于 0 且不超过可用数量
+  // 分配数量必须大于 0 且不超过上限；已锁定的标签上限为原分配量，其余为可用量
   const invalid = records.some((row) => {
     const number = Number(row.assignNumber);
-    return !number || number <= 0 || number > row.availableNumber;
+    const max =
+      row.labelTodoNumber !== null && row.labelTodoNumber !== undefined
+        ? Number(row.labelTodoNumber)
+        : Number(row.availableNumber);
+    return !number || number <= 0 || number > max;
   });
   if (invalid) {
     message.warning($t('lineSideWarehouseTaskManagement.assignNumberInvalid'));
@@ -496,11 +506,12 @@ function handleBindAssign() {
           </Tag>
         </template>
 
-        <!-- 分配数量插槽 -->
+        <!-- 分配数量插槽：已有分配数量时锁定不可编辑 -->
         <template #assignNumber="{ row }">
           <InputNumber
             v-model:value="row.assignNumber"
-            :max="row.availableNumber"
+            :disabled="row.labelTodoNumber !== null && row.labelTodoNumber !== undefined"
+            :max="row.labelTodoNumber ?? row.availableNumber"
             :min="0"
             style="width: 100%"
           />
