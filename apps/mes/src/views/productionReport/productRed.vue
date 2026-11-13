@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import type { VxeGridListeners, VxeGridProps } from '#/adapter/vxe-table';
 
-import { h, onMounted, ref } from 'vue';
+import { nextTick, onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
 
 import { Page } from '@vben/common-ui';
-import { MdiSearch } from '@vben/icons';
 import { $t } from '@vben/locales';
 
+// eslint-disable-next-line n/no-extraneous-import
+import { Icon } from '@iconify/vue';
 import {
   Button,
   Card,
@@ -129,10 +130,19 @@ function queryData({ page, pageSize }: any) {
 // region 编辑
 const editItemWorkSheetCode = ref<string>('');
 const editItemProcessName = ref<string>('');
+// 当前点击行的绑定ID
+const editItemBindingId = ref<number>();
+// 报工申请组件引用
+const applyForWorkRef = ref<InstanceType<typeof ApplyForWork>>();
 
 function showEdit(row: any) {
   editItemWorkSheetCode.value = row.workSheetCode;
   editItemProcessName.value = row.processName;
+  editItemBindingId.value = row.bindingId;
+  // 通知报工申请组件刷新数据
+  nextTick(() => {
+    applyForWorkRef.value?.reload();
+  });
 }
 
 // endregion
@@ -176,11 +186,11 @@ onMounted(() => {
           <Input v-model:value="queryParams.productName" />
         </FormItem>
         <FormItem style="margin-bottom: 1em">
-          <Button
-            :icon="h(MdiSearch, { class: 'inline-block mr-2' })"
-            type="primary"
-            @click="() => gridApi.reload()"
-          >
+          <Button type="primary" @click="() => gridApi.reload()">
+            <Icon
+              icon="mdi:magnify"
+              class="mr-1 inline-block align-middle"
+            />
             {{ $t('common.search') }}
           </Button>
         </FormItem>
@@ -201,8 +211,10 @@ onMounted(() => {
     </Card>
     <!-- endregion -->
     <ApplyForWork
+      ref="applyForWorkRef"
       :work-sheet-code="editItemWorkSheetCode"
       :process-name="editItemProcessName"
+      :binding-id="editItemBindingId"
       :operation="author.includes('冲红')"
     />
   </Page>

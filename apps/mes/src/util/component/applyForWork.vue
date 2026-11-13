@@ -6,11 +6,12 @@
  */
 import type { VxeGridListeners, VxeGridProps } from '#/adapter/vxe-table';
 
-import { h, onMounted, ref, watch } from 'vue';
+import { nextTick, onMounted, ref } from 'vue';
 
-import { MdiEnergyCircle, MdiUpdate, UilReporter } from '@vben/icons';
 import { $t } from '@vben/locales';
 
+// eslint-disable-next-line n/no-extraneous-import
+import { Icon } from '@iconify/vue';
 import {
   Button,
   Card,
@@ -20,6 +21,7 @@ import {
   Empty,
   InputNumber,
   message,
+  Space,
   Tooltip,
 } from 'ant-design-vue';
 
@@ -44,6 +46,11 @@ const prop = defineProps({
     type: String,
     default: () => '',
     description: '工序名称，用于筛选特定工序的报工信息',
+  },
+  bindingId: {
+    type: Number,
+    default: () => undefined,
+    description: '绑定ID，当前点击行的绑定标识，用于筛选查询数据，可为空',
   },
   operation: {
     type: Boolean,
@@ -190,8 +197,9 @@ const [Grid, gridApi] = useVbenVxeGrid({ gridEvents, gridOptions });
 function queryData({ page, pageSize }: any) {
   return new Promise((resolve, reject) => {
     const params = {
-      workSheetCode: prop.workSheetCode, // 工单编号
+      workstationCode: prop.workSheetCode, // 工单编号
       processName: prop.processName, // 工序名称
+      bindingId: prop.bindingId, // 绑定ID，当前点击行的绑定标识，可为空
       pageNum: page, // 当前页码
       pageSize, // 每页显示的数据条数
     };
@@ -419,26 +427,20 @@ function energyChange(_item: any) {
 // endregion
 
 /**
- * 监听工单编码变化
- * 当工单编码发生变化时，自动重新加载表格数据以更新显示内容
+ * 重新加载表格数据
+ * 供外部在切换工单、工序或绑定行后手动调用刷新
  */
-watch(
-  () => prop.workSheetCode,
-  () => {
-    gridApi.reload(); // 重新加载表格数据
-  },
-);
+function reload() {
+  // 等待依赖 props 的渲染区域（v-if 控制的表格）更新完成后再刷新
+  nextTick(() => {
+    gridApi.reload();
+  });
+}
 
 /**
- * 监听工序名称变化
- * 当工序名称发生变化时，自动重新加载表格数据以更新显示内容
+ * 对外暴露的组件方法
  */
-watch(
-  () => prop.processName,
-  () => {
-    gridApi.reload(); // 重新加载表格数据
-  },
-);
+defineExpose({ reload });
 
 /**
  * 组件挂载完成后的初始化处理
@@ -506,49 +508,60 @@ onMounted(() => {});
 
       <!-- 操作列模板，包含冲红、人员报工、能源采集三个操作按钮 -->
       <template #action="{ row }">
-        <!-- 冲红操作按钮 -->
-        <Tooltip>
-          <template #title>
-            {{ $t('common.flushRed') }}
-          </template>
-          <Button
-            :icon="h(MdiUpdate, { class: 'inline-block size-6' })"
-            :loading="row.loading"
-            class="mr-4"
-            type="link"
-            @click="flushRed(row)"
-            v-if="operation"
-          />
-        </Tooltip>
+        <Space v-if="operation">
+          <!-- 冲红操作按钮 -->
+          <Tooltip>
+            <template #title>
+              {{ $t('common.flushRed') }}
+            </template>
+            <Button
+              :loading="row.loading"
+              class="px-1"
+              type="link"
+              @click="flushRed(row)"
+            >
+              <Icon
+                icon="mdi:undo-variant"
+                class="inline-block align-middle text-lg"
+              />
+            </Button>
+          </Tooltip>
 
-        <!-- 人员报工操作按钮 -->
-        <Tooltip>
-          <template #title>
-            {{ $t('common.personnelReport') }}
-          </template>
-          <Button
-            :icon="h(UilReporter, { class: 'inline-block size-6' })"
-            :loading="row.loading"
-            class="mr-4"
-            type="link"
-            @click="showReportForWorkDrawer(row)"
-            v-if="operation"
-          />
-        </Tooltip>
-        <!-- 能源采集操作按钮 -->
-        <Tooltip>
-          <template #title>
-            {{ $t('common.energyHarvesting') }}
-          </template>
-          <Button
-            :icon="h(MdiEnergyCircle, { class: 'inline-block size-6' })"
-            :loading="row.loading"
-            class="mr-4"
-            type="link"
-            @click="showEnergyHarvestingDrawer(row)"
-            v-if="operation"
-          />
-        </Tooltip>
+          <!-- 人员报工操作按钮 -->
+          <Tooltip>
+            <template #title>
+              {{ $t('common.personnelReport') }}
+            </template>
+            <Button
+              :loading="row.loading"
+              class="px-1"
+              type="link"
+              @click="showReportForWorkDrawer(row)"
+            >
+              <Icon
+                icon="mdi:clipboard-text-outline"
+                class="inline-block align-middle text-lg"
+              />
+            </Button>
+          </Tooltip>
+          <!-- 能源采集操作按钮 -->
+          <Tooltip>
+            <template #title>
+              {{ $t('common.energyHarvesting') }}
+            </template>
+            <Button
+              :loading="row.loading"
+              class="px-1"
+              type="link"
+              @click="showEnergyHarvestingDrawer(row)"
+            >
+              <Icon
+                icon="mdi:meter-electric-outline"
+                class="inline-block align-middle text-lg"
+              />
+            </Button>
+          </Tooltip>
+        </Space>
       </template>
     </Grid>
   </Card>
