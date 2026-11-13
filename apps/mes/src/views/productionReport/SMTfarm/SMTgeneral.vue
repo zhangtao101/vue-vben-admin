@@ -224,7 +224,7 @@ const processList = ref<any[]>([]);
 const rules: any = {
   month: [{ required: true, message: $t('SMTPlantAdd.pleaseSelectMonth'), trigger: 'change' }],
   bindingId: [
-    { required: true, message: $t('SMTPlantAdd.pleaseSelectProcess'), trigger: 'change' },
+    { required: false, message: $t('SMTPlantAdd.pleaseSelectProcess'), trigger: 'change' },
   ],
 };
 
@@ -382,10 +382,10 @@ function handleSearch() {
     message.warning($t('SMTPlantAdd.pleaseSelectMonth'));
     return;
   }
-  if (!listQuery.bindingId) {
-    message.warning($t('SMTPlantAdd.pleaseSelectProcess'));
-    return;
-  }
+  // if (!listQuery.bindingId) {
+  //   message.warning($t('SMTPlantAdd.pleaseSelectProcess'));
+  //   return;
+  // }
   tableShow.value = true;
   loadMonthData();
   productGridApi.reload();

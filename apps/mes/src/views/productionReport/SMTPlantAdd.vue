@@ -252,7 +252,8 @@ const exportShow = ref(false);
 
 // 计算是否可以查询或导出（需要先选择工作站，再选择工序）
 const canSearchOrExport = computed(() => {
-  return !!(listQuery.workstationCode && listQuery.bindingId);
+  // && listQuery.bindingId
+  return !!(listQuery.workstationCode );
 });
 
 // 报工时段选项
@@ -341,7 +342,7 @@ const processList = ref<any[]>([]);
 // 表单验证规则
 const rules: any = {
   bindingId: [
-    { required: true, message: $t('page.common.requiredField'), trigger: 'change' },
+    { required: false, message: $t('page.common.requiredField'), trigger: 'change' },
   ],
   reportDate: [{ required: true, message: $t('page.common.requiredField'), trigger: 'change' }],
   workstationCode: [
