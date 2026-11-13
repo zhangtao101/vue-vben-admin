@@ -47,6 +47,11 @@ const prop = defineProps({
     default: () => '',
     description: '工序名称，用于筛选特定工序的报工信息',
   },
+  workstationCode: {
+    type: String,
+    default: () => '',
+    description: '工作站编码，当前点击行的工作站，用于筛选查询数据',
+  },
   bindingId: {
     type: Number,
     default: () => undefined,
@@ -197,8 +202,9 @@ const [Grid, gridApi] = useVbenVxeGrid({ gridEvents, gridOptions });
 function queryData({ page, pageSize }: any) {
   return new Promise((resolve, reject) => {
     const params = {
-      workstationCode: prop.workSheetCode, // 工单编号
+      workSheetCode: prop.workSheetCode, // 工单编号
       processName: prop.processName, // 工序名称
+      workstationCode: prop.workstationCode, // 工作站编码，当前点击行的工作站
       bindingId: prop.bindingId, // 绑定ID，当前点击行的绑定标识，可为空
       pageNum: page, // 当前页码
       pageSize, // 每页显示的数据条数

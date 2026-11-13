@@ -130,6 +130,8 @@ function queryData({ page, pageSize }: any) {
 // region 编辑
 const editItemWorkSheetCode = ref<string>('');
 const editItemProcessName = ref<string>('');
+// 当前点击行的工作站编码
+const editItemWorkstationCode = ref<string>('');
 // 当前点击行的绑定ID
 const editItemBindingId = ref<number>();
 // 报工申请组件引用
@@ -138,6 +140,7 @@ const applyForWorkRef = ref<InstanceType<typeof ApplyForWork>>();
 function showEdit(row: any) {
   editItemWorkSheetCode.value = row.workSheetCode;
   editItemProcessName.value = row.processName;
+  editItemWorkstationCode.value = row.workstationCode;
   editItemBindingId.value = row.bindingId;
   // 通知报工申请组件刷新数据
   nextTick(() => {
@@ -214,6 +217,7 @@ onMounted(() => {
       ref="applyForWorkRef"
       :work-sheet-code="editItemWorkSheetCode"
       :process-name="editItemProcessName"
+      :workstation-code="editItemWorkstationCode"
       :binding-id="editItemBindingId"
       :operation="author.includes('冲红')"
     />
