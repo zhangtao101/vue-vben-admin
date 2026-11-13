@@ -15,8 +15,12 @@ import WorkOrderEntryTable from '#/util/component/workOrderEntryTable.vue';
 const queryParams = ref({
   // 工作中心编号
   workstationCode: '',
+  // 计划编号
+  planCode: '',
   // 产品编号
   productCode: '',
+  // 产品名称
+  productName: '',
   // 工单号
   worksheetCode: '',
   // 工单派发状态
@@ -50,7 +54,9 @@ function query(isReset = false) {
   if (isReset) {
     queryParams.value = {
       workstationCode: '',
+      planCode: '',
       productCode: '',
+      productName: '',
       worksheetCode: '',
       sendState: '',
     };
@@ -122,9 +128,17 @@ onMounted(() => {
             "
           />
         </FormItem>
+        <!--计划编号 -->
+        <FormItem :label="$t('workOrderEntry.planCode')">
+          <Input v-model:value="queryParams.planCode" />
+        </FormItem>
         <!--产品编号 -->
         <FormItem :label="$t('workOrderEntry.productCode')">
           <Input v-model:value="queryParams.productCode" />
+        </FormItem>
+        <!--产品名称 -->
+        <FormItem :label="$t('workOrderEntry.productName')">
+          <Input v-model:value="queryParams.productName" />
         </FormItem>
         <!--工单编号 -->
         <FormItem :label="$t('workOrderEntry.workOrderNumber')">

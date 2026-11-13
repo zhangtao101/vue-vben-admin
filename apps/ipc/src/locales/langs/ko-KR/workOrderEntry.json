@@ -5,6 +5,7 @@
   "workOrderStatus": "작업지시 상태",
   "workOrderInformation": "작업지시 정보",
   "productCode": "제품 코드",
+  "planCode": "계획 번호",
   "productName": "제품명",
   "modelType": "모드 선택",
   "workArea": "작업 구역",

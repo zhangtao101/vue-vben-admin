@@ -5,6 +5,7 @@
   "workOrderStatus": "工单状态",
   "workOrderInformation": "工单信息",
   "productCode": "产品编号",
+  "planCode": "计划编号",
   "productName": "产品名称",
   "modelType": "模式选择",
   "workArea": "作业资源",

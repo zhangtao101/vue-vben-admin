@@ -5,6 +5,7 @@
   "workOrderStatus": "Work Order Status",
   "workOrderInformation": "Work Order Information",
   "productCode": "Product Code",
+  "planCode": "Plan Code",
   "productName": "Product Name",
   "modelType": "Mode Selection",
   "workArea": "Work Area",

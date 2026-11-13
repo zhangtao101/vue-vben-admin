@@ -125,8 +125,12 @@ const queryParams = ref({
   workstationCode: '',
   // 模式选择( 1手动  2自动)
   modelType: '1',
+  // 计划编号
+  planCode: '',
   // 产品编号
   productCode: '',
+  // 产品名称
+  productName: '',
   // 工单号
   worksheetCode: '',
   // 工单派发状态
@@ -421,9 +425,17 @@ onMounted(() => {
         <FormItem :label="$t('workOrderEntry.workOrderNumber')">
           <Input v-model:value="queryParams.worksheetCode" />
         </FormItem>
+        <!--计划编号 -->
+        <FormItem :label="$t('workOrderEntry.planCode')">
+          <Input v-model:value="queryParams.planCode" />
+        </FormItem>
         <!--产品编号 -->
         <FormItem :label="$t('workOrderEntry.productCode')">
           <Input v-model:value="queryParams.productCode" />
+        </FormItem>
+        <!--产品名称 -->
+        <FormItem :label="$t('workOrderEntry.productName')">
+          <Input v-model:value="queryParams.productName" />
         </FormItem>
         <FormItem>
           <Button type="primary" @click="gridApi.reload()" class="mr-4">
