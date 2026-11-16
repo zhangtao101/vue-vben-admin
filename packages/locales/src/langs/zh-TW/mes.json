@@ -1,0 +1,10 @@
+{
+  "basicTitle": "基礎資訊管理",
+  "barCodeRules": "條碼規則",
+  "bomCategory": "BOM類別",
+  "bomManagement": "BOM管理",
+  "maintainQualityMaterials": "材料品質維護",
+  "materialsCategory": "材料類別",
+  "materialsInform": "材料通知",
+  "outProcessBom": "輸出過程產品BOM"
+}

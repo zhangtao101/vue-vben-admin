@@ -202,7 +202,19 @@
     "sidebarToggle": "사이드바 전환 사용",
     "lockScreen": "화면 잠금 사용",
     "refresh": "새로 고침 사용",
-    "timezone": "시간대 사용"
+    "timezone": "시간대 사용",
+    "globalSearchPosition": "전역 검색 위치",
+    "fullscreenPosition": "전체 화면 버튼 위치",
+    "themeTogglePosition": "테마 전환 위치",
+    "languageTogglePosition": "언어 전환 위치",
+    "notificationPosition": "알림 위치",
+    "lockScreenPosition": "화면 잠금 버튼 위치",
+    "logoutButtonPosition": "로그아웃 버튼 위치",
+    "header": "상단 바",
+    "userDropdown": "사용자 드롭다운",
+    "hidden": "숨김",
+    "refreshPosition": "새로 고침 버튼 위치",
+    "timezonePosition": "시간대 버튼 위치"
   },
   "antd": {
     "tabLabel": "Antd 확장",

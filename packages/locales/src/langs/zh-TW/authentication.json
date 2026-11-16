@@ -61,5 +61,7 @@
     "center": "居中",
     "alignLeft": "居左",
     "alignRight": "居右"
-  }
+  },
+  "mobile-tip": "請輸入手機號碼",
+  "welcomeTips": "歡迎登入!"
 }

@@ -62,5 +62,6 @@
     "center": "가운데 정렬",
     "alignLeft": "왼쪽 정렬",
     "alignRight": "오른쪽 정렬"
-  }
+  },
+  "mobile-tip": "휴대폰 번호를 입력하세요"
 }

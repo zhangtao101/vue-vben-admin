@@ -113,5 +113,14 @@
   "exportFailed": "Export Failed",
   "pleaseEnter": "Please Enter",
   "pleaseSelect": "Please Select",
-  "unknown": "Unknown"
+  "unknown": "Unknown",
+  "saveTheCurrentOperation": "Save Current Operation",
+  "clearTheSavedContent": "Clear Saved Content",
+  "miscellaneousCollection": "Miscellaneous Receipt (SAP)",
+  "levelChanges": "Level Change",
+  "upload": "Upload",
+  "createSuccess": "Created Successfully",
+  "updateSuccess": "Updated Successfully",
+  "chooseDateTime": "Select Date & Time",
+  "action": "Action"
 }

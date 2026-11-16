@@ -99,7 +99,8 @@
       "openInNewWindow": "在新窗口打开",
       "maximize": "最大化",
       "restoreMaximize": "还原"
-    }
+    },
+    "showRefresh": "显示刷新按钮"
   },
   "navigationMenu": {
     "title": "导航菜单",
@@ -154,7 +155,8 @@
       "slate": "石板灰",
       "gray": "中灰色",
       "custom": "自定义"
-    }
+    },
+    "darkMenu": "半深色菜单"
   },
   "header": {
     "title": "顶栏",

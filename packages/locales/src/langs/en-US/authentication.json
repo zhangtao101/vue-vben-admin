@@ -62,5 +62,6 @@
     "center": "Align Center",
     "alignLeft": "Align Left",
     "alignRight": "Align Right"
-  }
+  },
+  "mobile-tip": "Please enter your mobile number"
 }

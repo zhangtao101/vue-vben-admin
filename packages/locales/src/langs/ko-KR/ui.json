@@ -9,7 +9,8 @@
     "startWith": "{0}은(는) `{1}`로 시작해야 합니다",
     "invalidURL": "유효한 URL을 입력하세요",
     "sizeLimit": "파일 크기는 {0}MB를 초과할 수 없습니다",
-    "previewWarning": "파일을 열 수 없습니다. 사용 가능한 URL 또는 미리보기 주소가 없습니다"
+    "previewWarning": "파일을 열 수 없습니다. 사용 가능한 URL 또는 미리보기 주소가 없습니다",
+    "passwordNotSame": "입력한 두 비밀번호가 일치하지 않습니다"
   },
   "actionTitle": {
     "edit": "{0} 수정",
@@ -174,6 +175,9 @@
     "timezone": {
       "setTimezone": "시간대 설정",
       "setSuccess": "시간대가 성공적으로 설정되었습니다"
-    }
+    },
+    "updatePassWord": "비밀번호 업데이트",
+    "retracement": "해당 데이터를 되돌리시겠습니까?",
+    "confirmTheInformation": "이 작업을 진행하시겠습니까?"
   }
 }
