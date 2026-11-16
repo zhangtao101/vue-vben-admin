@@ -27,7 +27,7 @@ import {
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
-  getReportDetailById,
+  getQwReportDetailById,
   getWorkSheetFinishSituationDetailsByWorkCode,
   worksheetReportUpdate,
 } from '#/api';
@@ -278,9 +278,9 @@ function showReportForWorkDrawer(row: any) {
   // 设置行加载状态，防止重复点击
   row.loading = true;
 
-  // 根据报工单ID查询详细的报工数据
-  getReportDetailById({
-    id: row.id, // 报工单主键ID
+  // 根据报工单ID查询人工报工明细数据
+  getQwReportDetailById({
+    id: row.id, // 报工记录ID
   })
     .then((res) => {
       // 显示编辑抽屉
@@ -606,8 +606,11 @@ onMounted(() => {});
               "
             />
           </DescriptionsItem>
-          <!-- 转换后的良品数显示（只读） -->
-          <DescriptionsItem :label="$t('component.qualityCount')">
+          <!-- 转换后的良品数显示（只读），暂不展示 -->
+          <DescriptionsItem
+            v-if="false"
+            :label="$t('component.qualityCount')"
+          >
             <InputNumber
               v-model:value="item.qualityNumber_zf"
               :addon-after="getUnit(item.unit)"
@@ -631,8 +634,11 @@ onMounted(() => {});
               "
             />
           </DescriptionsItem>
-          <!-- 转换后的废品数显示（只读） -->
-          <DescriptionsItem :label="$t('component.defectCount')">
+          <!-- 转换后的废品数显示（只读），暂不展示 -->
+          <DescriptionsItem
+            v-if="false"
+            :label="$t('component.defectCount')"
+          >
             <InputNumber
               v-model:value="item.unqualityNumber_zf"
               :addon-after="getUnit(item.unit)"
@@ -658,7 +664,7 @@ onMounted(() => {});
           </DescriptionsItem>
           <!-- 报工人信息（只读） -->
           <DescriptionsItem :label="$t('component.reportPerson')">
-            {{ item.reportPerson }}
+            {{ item.reportUser }}
           </DescriptionsItem>
           <!-- 报工时间信息（只读） -->
           <DescriptionsItem :label="$t('component.reportTime')">
@@ -673,7 +679,7 @@ onMounted(() => {});
 
         <!-- 具体报工人员数据展示区域 -->
         <!-- 注意：这里存在逻辑错误，应该用 v-if="item.editDetails" 而不是 v-if="!item.editDetails" -->
-        <div v-if="!item.editDetails">
+        <div v-if="item.editDetails">
           <div v-if="editDetails && editDetails.length > 0">
             <!-- 遍历具体的报工人员数据 -->
             <Descriptions

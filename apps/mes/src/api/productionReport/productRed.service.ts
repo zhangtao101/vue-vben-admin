@@ -40,12 +40,12 @@ export async function getWorkSheetFinishSituationDetailsByWorkCode(
   );
 }
 /**
- * 获取人员报工详细数据
+ * 根据报工记录ID获取人工报工明细
  * @param params
  */
-export async function getReportDetailById(params: any) {
+export async function getQwReportDetailById(params: any) {
   return requestClient.get<any>(
-    `${import.meta.env.VITE_GLOB_MES_MAIN}/workstation/op/getReportDetailById?${qs.stringify(params)}`,
+    `${import.meta.env.VITE_GLOB_MES_MAIN}/workstation/op/getQwReportDetailById?${qs.stringify(params)}`,
   );
 }
 
