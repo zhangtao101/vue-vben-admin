@@ -828,7 +828,7 @@ function downloadTemplate() {
             :max-count="10"
             multiple
           >
-            <Button type="primary">{{ $t('common.selectFile') }}</Button>
+            <Button type="primary">{{ $t('common.upload') }}</Button>
           </Upload>
         </FormItem>
       </Form>
