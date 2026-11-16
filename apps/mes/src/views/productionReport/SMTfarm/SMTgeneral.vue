@@ -115,9 +115,11 @@ const [ProductGrid, productGridApi] = useVbenVxeGrid({
  */
 const detailColumns: any[] = [
   { title: $t('page.common.serialNumber'), type: 'seq', width: 50 },
-  { field: 'taskLine', title: $t('SMTPlantAdd.taskLine'), minWidth: 100 },
+  { field: 'workstationName', title: $t('completedWorkOrderDetails.workstationName'), minWidth: 100 },
   { field: 'processName', title: $t('SMTPlantAdd.processName'), minWidth: 200 },
   { field: 'workSheetCode', title: $t('SMTPlantAdd.workSheetCode'), minWidth: 150 },
+  { field: 'productCode', title: $t('completedWorkOrderDetails.productCode'), minWidth: 120 },
+  { field: 'productName', title: $t('SMTPlantAdd.productName'), minWidth: 200 },
   { field: 'partCode', title: $t('SMTPlantAdd.partCode'), minWidth: 120 },
   { field: 'partName', title: $t('SMTPlantAdd.partName'), minWidth: 200 },
   {
@@ -128,30 +130,17 @@ const detailColumns: any[] = [
   },
   { field: 'planDateStart', title: $t('SMTPlantAdd.planDateStart'), minWidth: 150 },
   { field: 'workSheetPlanNumber', title: $t('SMTPlantAdd.workSheetPlanNumber'), minWidth: 80 },
-  { field: 'workSheetFinishNumber', title: $t('SMTPlantAdd.workSheetFinishNumber'), minWidth: 80 },
-  {
-    field: 'isLater',
-    slots: { default: 'isLater' },
-    title: $t('SMTPlantAdd.isLater'),
-    minWidth: 80,
-  },
-  { field: 'reportDate', title: $t('SMTPlantAdd.reportDate'), minWidth: 150 },
-  { field: 'reportTimeQuantum', title: $t('SMTPlantAdd.reportTimeQuantum'), minWidth: 150 },
-  { field: 'qcCode', title: $t('SMTPlantAdd.qcCode'), minWidth: 120 },
+  { field: 'qualityNumber', title: $t('completedWorkOrderDetails.qualityNumber'), minWidth: 80 },
+  { field: 'unqualityNumber', title: $t('completedWorkOrderDetails.unqualityNumber'), minWidth: 80 },
   { field: 'reportNumber', title: $t('SMTPlantAdd.reportNumber'), minWidth: 80 },
+  { field: 'personTime', title: $t('SMTPlantAdd.personTime'), minWidth: 80 },
+  { field: 'equipTime', title: $t('SMTPlantAdd.equipTime'), minWidth: 80 },
   { field: 'partPlanCode', title: $t('SMTPlantAdd.partPlanCode'), minWidth: 150 },
   { field: 'partPlanNumber', title: $t('SMTPlantAdd.partPlanNumber'), minWidth: 120 },
-  { field: 'partPlanFinishNumber', title: $t('SMTPlantAdd.partPlanFinishNumber'), minWidth: 120 },
-  { field: 'productName', title: $t('SMTPlantAdd.productName'), minWidth: 200 },
   { field: 'productPlanCode', title: $t('SMTPlantAdd.productPlanCode'), minWidth: 120 },
+  { field: 'reportTime', title: $t('completedWorkOrderDetails.reportTime'), minWidth: 150 },
+  { field: 'reportUser', title: $t('completedWorkOrderDetails.reportUser'), minWidth: 100 },
   { field: 'createTime', title: $t('SMTPlantAdd.createTime'), minWidth: 150 },
-  { field: 'createUserName', title: $t('SMTPlantAdd.createUserName'), minWidth: 80 },
-  {
-    field: 'dataType',
-    slots: { default: 'dataType' },
-    title: $t('SMTPlantAdd.dataType'),
-    minWidth: 80,
-  },
 ];
 
 const detailGridOptions: VxeGridProps<any> = {
@@ -161,7 +150,7 @@ const detailGridOptions: VxeGridProps<any> = {
   data: [],
   height: 500,
   pagerConfig: {
-    enabled: true,
+    enabled: false,
     pageSize: 20,
     pageSizes: [10, 20, 50],
   },
@@ -653,22 +642,6 @@ onMounted(() => {
                   : row.partOrProduct === 2
                     ? $t('SMTPlantAdd.product')
                     : ''
-              }}</span>
-            </template>
-            <template #isLater="{ row }">
-              <span>{{
-                row.isLater === 2 ? $t('SMTPlantAdd.yes') : row.isLater === 1 ? $t('SMTPlantAdd.no') : ''
-              }}</span>
-            </template>
-            <template #dataType="{ row }">
-              <span>{{
-                row.dataType === 1
-                  ? $t('SMTPlantAdd.readCode')
-                  : row.dataType === 2
-                    ? $t('SMTPlantAdd.redFlush')
-                    : row.dataType === 3
-                      ? ''
-                      : ''
               }}</span>
             </template>
           </DetailGrid>
