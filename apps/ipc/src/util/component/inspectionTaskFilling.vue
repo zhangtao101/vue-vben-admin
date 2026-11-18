@@ -79,14 +79,14 @@ const gridOptions: VxeGridProps<any> = {
       field: 'seq',
       width: 50,
     },
-    {
-      // 产品SN码列，可编辑
-      field: 'productSnCode',
-      title: '产品SN码',
-      minWidth: 150,
-      editRender: {},
-      slots: { edit: 'edit_productSnCode' },
-    },
+    // {
+    //   // 产品SN码列，可编辑
+    //   field: 'productSnCode',
+    //   title: '产品SN码',
+    //   minWidth: 150,
+    //   editRender: {},
+    //   slots: { edit: 'edit_productSnCode' },
+    // },
     {
       // 质检项编号列
       field: 'itemCode',
@@ -107,13 +107,21 @@ const gridOptions: VxeGridProps<any> = {
       title: '检验标准',
       minWidth: 200,
     },
+    // {
+    //   // 检验数量列，可编辑
+    //   field: 'checkNumber',
+    //   title: '检验数量',
+    //   minWidth: 150,
+    //   editRender: {},
+    //   slots: { edit: 'edit_checkNumber' },
+    // },
     {
-      // 检验数量列，可编辑
-      field: 'checkNumber',
-      title: '检验数量',
+      // 录入项列，普通文本输入
+      field: 'recordContent',
+      title: '录入项',
       minWidth: 150,
       editRender: {},
-      slots: { edit: 'edit_checkNumber' },
+      slots: { edit: 'edit_recordContent' },
     },
     {
       // 不良数量列，可编辑
@@ -240,9 +248,12 @@ function queryData() {
       recordCode: props.recordCode,
     })
       .then((data: any) => {
-        // 为每条数据注入当前任务ID
+        // 为每条数据注入当前任务ID，检验结果默认合格
         data.forEach((item: any) => {
           item.recordId = props.recordId;
+          if (item.checkResult === null || item.checkResult === undefined) {
+            item.checkResult = 1;
+          }
         });
         // 将数据适配到表格所需的格式
         resolve({
@@ -340,46 +351,30 @@ function stop() {
  * 该函数会先校验表格中的质检数据是否完整，若完整则弹出确认对话框，确认后将数据提交到后端完成任务
  */
 function completed() {
-  // 需要校验的字段
-  const keys = ['checkNumber', 'unqualityNumber', 'checkResult'];
-  let ok = true;
-  // 遍历表格中的每一行数据，校验必填字段
-  gridApi.grid.getTableData().tableData.forEach((item: any) => {
-    keys.forEach((key: any) => {
-      if (!item[key] && item[key] !== 0) {
-        ok = false;
-      }
-    });
+  // 弹出确认对话框
+  Modal.confirm({
+    cancelText: '取消',
+    okText: '确认',
+    okType: 'danger',
+    onCancel() {
+      // 点击取消按钮，显示警告消息
+      message.warning('已取消!');
+    },
+    onOk() {
+      // 调用 API 接口完成任务
+      taskClear({
+        toatlCheckNumber: toatlCheckNumber.value,
+        totalDefectNumber: totalDefectNumber.value,
+        insertVms: gridApi.grid.getTableData().tableData,
+      }).then(() => {
+        // 显示操作成功消息
+        message.success($t('common.successfulOperation'));
+        // 触发 'close' 事件通知父组件
+        emit('close');
+      });
+    },
+    title: '是否确认完成任务?',
   });
-  if (ok) {
-    // 数据校验通过，弹出确认对话框
-    Modal.confirm({
-      cancelText: '取消',
-      okText: '确认',
-      okType: 'danger',
-      onCancel() {
-        // 点击取消按钮，显示警告消息
-        message.warning('已取消!');
-      },
-      onOk() {
-        // 调用 API 接口完成任务
-        taskClear({
-          toatlCheckNumber: toatlCheckNumber.value,
-          totalDefectNumber: totalDefectNumber.value,
-          insertVms: gridApi.grid.getTableData().tableData,
-        }).then(() => {
-          // 显示操作成功消息
-          message.success($t('common.successfulOperation'));
-          // 触发 'close' 事件通知父组件
-          emit('close');
-        });
-      },
-      title: '是否确认完成任务?',
-    });
-  } else {
-    // 数据校验未通过，显示错误消息
-    message.error(`当前有数据未填写,请检查`);
-  }
 }
 
 // endregion
@@ -622,16 +617,20 @@ onMounted(() => {
       </template>
 
       <!-- 产品SN码编辑插槽，显示产品SN码输入框 -->
-      <template #edit_productSnCode="{ row }">
+      <!-- <template #edit_productSnCode="{ row }">
         <Input v-model:value="row.productSnCode" />
-      </template>
+      </template> -->
       <!-- 质检项名称编辑插槽，显示当前选中的质检项名称 -->
       <template #edit_itemName="{ row }">
         {{ row.itemName }}
       </template>
       <!-- 检验数量编辑插槽，显示检验数量输入框 -->
-      <template #edit_checkNumber="{ row }">
+      <!-- <template #edit_checkNumber="{ row }">
         <InputNumber v-model:value="row.checkNumber" />
+      </template> -->
+      <!-- 录入项编辑插槽，显示录入项文本输入框 -->
+      <template #edit_recordContent="{ row }">
+        <Input v-model:value="row.recordContent" />
       </template>
       <!-- 不良数量编辑插槽，显示不良数量输入框 -->
       <template #edit_unqualityNumber="{ row }">
