@@ -147,7 +147,8 @@ const workSheetGridEvents: VxeGridListeners<any> = {
     // 单选工单后，记录选中行 id/工序/产线编号，重新查询下方物料投入明细
     selectedWorkSheetId.value = row?.id ?? undefined;
     selectedProcessType.value = row?.processType ?? undefined;
-    selectedLineCode.value = row?.lineCode ?? undefined;
+    // selectedLineCode.value = row?.lineCode ?? undefined;
+    selectedLineCode.value = queryParams.value.lineCode ?? undefined;
     detailGridApi?.reload();
   },
 };
