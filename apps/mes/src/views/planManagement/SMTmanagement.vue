@@ -96,7 +96,12 @@ const gridOptions: VxeGridProps<any> = {
   rowConfig: { keyField: 'id' },
   columns: [
     { type: 'checkbox', width: 50, fixed: 'left' },
-    { title: $t('page.common.serialNumber'), type: 'seq', width: 50, minWidth: 50 },
+    {
+      title: $t('page.common.serialNumber'),
+      type: 'seq',
+      width: 50,
+      minWidth: 50,
+    },
     {
       field: 'planDateStart',
       title: $t('SMTmanagement.plannedTime'),
@@ -242,11 +247,15 @@ const gridOptions: VxeGridProps<any> = {
   },
   footerMethod: ({ columns }: any) => {
     const s = summaryData.value;
-    if (!s || Object.keys(s).length === 0) return [];
+    // 无合计数据时返回空内容行，保持表尾渲染结构稳定（避免多次查询后表尾错位）
+    if (!s || Object.keys(s).length === 0) {
+      return [columns.map(() => '')];
+    }
     return [
       columns.map((col: any) => {
         if (col.type === 'seq') return $t('SMTmanagement.total');
-        if (col.field === 'workSheetPlanNumber') return s.workSheetPlanNumber ?? '';
+        if (col.field === 'workSheetPlanNumber')
+          return s.workSheetPlanNumber ?? '';
         if (col.field === 'goodQty') return s.goodQty ?? '';
         if (col.field === 'defectQty') return s.defectQty ?? '';
         if (col.field === 'remainQty') return s.remainQty ?? '';
@@ -258,43 +267,42 @@ const gridOptions: VxeGridProps<any> = {
     const s = summaryData.value;
     if (!s || Object.keys(s).length === 0) return;
     const col = column;
-    // 序号列开始合并前8列显示"合计"
-    if (col.type === 'seq') return { rowspan: 1, colspan: 8 };
-    // 被前8列合并覆盖的列（workSheetCode 到 sideNo）
+    // 注意：合并不能跨 fixed 固定列边界，否则表尾会覆盖右侧固定列
+    // 序号列开始合并前 6 列（序号+计划时间+结束时间+工单号+计划号+任务产线）显示"合计"
+    if (col.type === 'seq') return { rowspan: 1, colspan: 6 };
+    // 被前 6 列合并覆盖的列
     if (
       [
         'lineName',
         'planCode',
         'planDateStart',
         'planDateStop',
-        'sideNo',
-        'subProductName',
         'workSheetCode',
       ].includes(col.field)
     ) {
       return { rowspan: 0, colspan: 0 };
     }
-    // productName 列开始合并后13列
-    if (col.field === 'productName') return { rowspan: 1, colspan: 13 };
-    // 被后13列合并覆盖的列（subPlanNumber 到 status）
+    // workSheetFinishNumber 列开始合并中间 11 个非固定列（到 status 为止）
+    if (col.field === 'workSheetFinishNumber')
+      return { rowspan: 1, colspan: 11 };
+    // 被中间合并覆盖的列
     if (
       [
         'produceNotFinishNumber',
         'produceUnarrangedNumber',
         'produceWorkshop',
         'productCode',
+        'productName',
         'remark',
         'status',
-        'subPlanCode',
         'subPlanNumber',
-        'subProductCode',
         'updateTime',
         'updateUsername',
-        'worksheetCodea',
       ].includes(col.field)
     ) {
       return { rowspan: 0, colspan: 0 };
     }
+    // 其余列（workSheetPlanNumber/goodQty/defectQty/remainQty/action，均为右固定列）各自独立显示
   },
   toolbarConfig: {
     custom: true,
@@ -366,15 +374,21 @@ function queryData({ page, pageSize }: any) {
 
 // region 导出
 function handleExport() {
-  const params: any = { ...queryParams.value, processType: 1, isAsc: isAsc.value ? 1 : 2 };
+  const params: any = {
+    ...queryParams.value,
+    processType: 1,
+    isAsc: isAsc.value ? 1 : 2,
+  };
   if (params.plannedTime && params.plannedTime.length === 2) {
     params.planDateStart = dayjs(params.plannedTime[0]).format('YYYY-MM-DD');
     params.planDateEnd = dayjs(params.plannedTime[1]).format('YYYY-MM-DD');
   }
   delete params.plannedTime;
-  smtWorksheetExport({ ...params, pageNum: 1, pageSize: 1_040_000 }).then((res: any) => {
-    if (res) window.open(res, '_blank');
-  });
+  smtWorksheetExport({ ...params, pageNum: 1, pageSize: 1_040_000 }).then(
+    (res: any) => {
+      if (res) window.open(res, '_blank');
+    },
+  );
 }
 // endregion
 
@@ -400,7 +414,8 @@ function handleUploadChange(info: any) {
     gridApi.reload();
     message.success($t('page.common.uploadSuccess'));
   } else if (info.file.status === 'error') {
-    const errorMessage = info.file.response?.message || $t('planManagement.uploadFailed');
+    const errorMessage =
+      info.file.response?.message || $t('planManagement.uploadFailed');
     message.error(errorMessage);
   }
 }

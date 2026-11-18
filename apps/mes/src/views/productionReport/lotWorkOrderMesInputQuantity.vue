@@ -17,7 +17,11 @@ import {
 import dayjs from 'dayjs';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { getLotWorkSheets, getMesInputQuantityList } from '#/api';
+import {
+  getLotWorkSheets,
+  getMesInputQuantityList,
+  searchSubLineByProcessType,
+} from '#/api';
 import { $t } from '#/locales';
 
 /** 指示日期默认值：当前日期（yyyy-MM-dd） */
@@ -33,7 +37,7 @@ const queryParams = ref<any>({
 });
 
 // ========== 下拉选项 ==========
-/** 工序：1 混合水，2 混合mix，6 无重力搅拌 */
+/** 工序：1 混合水，2 混合mix，6 无重力搅拌，4 包装 */
 const processTypeOptions = [
   { label: $t('lotWorkOrderMesInputQuantity.processTypeMixedWater'), value: 1 },
   { label: $t('lotWorkOrderMesInputQuantity.processTypeMixedMix'), value: 2 },
@@ -41,7 +45,38 @@ const processTypeOptions = [
     label: $t('lotWorkOrderMesInputQuantity.processTypeGravityFree'),
     value: 6,
   },
+  {
+    label: $t('lotWorkOrderMesInputQuantity.processTypePackaging'),
+    value: 4,
+  },
 ];
+
+/** 产线编号下拉选项（选择工序后按工序查询） */
+const lineCodeOptions = ref<any[]>([]);
+
+/**
+ * 工序变更处理：清空已选产线，按新工序重新查询子产线下拉选项
+ * （label: subLineName(subLineCode)，value: subLineCode）；工序被清空时同时清空选项
+ * @param {number | undefined} val - 变更后的工序值，清空时为 undefined
+ * @returns {void} 无返回值
+ * @since 2026-11-18 00:00:00
+ */
+function handleProcessTypeChange(val: any) {
+  queryParams.value.lineCode = '';
+  lineCodeOptions.value = [];
+  if (val !== null && val !== undefined) {
+    searchSubLineByProcessType(val)
+      .then((res: any) => {
+        lineCodeOptions.value = (res ?? []).map((item: any) => ({
+          label: `${item.subLineName}(${item.subLineCode})`,
+          value: item.subLineCode,
+        }));
+      })
+      .catch(() => {
+        lineCodeOptions.value = [];
+      });
+  }
+}
 
 // ========== 中间表格：工单列表（单选） ==========
 const workSheetGridOptions: VxeGridProps<any> = {
@@ -310,19 +345,6 @@ function clearSelection() {
     <Card class="!mb-4">
       <Form :model="queryParams" layout="inline">
         <FormItem
-          :label="$t('lotWorkOrderMesInputQuantity.lineCode')"
-          style="margin-bottom: 1em"
-        >
-          <Input
-            v-model:value="queryParams.lineCode"
-            :placeholder="
-              $t('lotWorkOrderMesInputQuantity.lineCodePlaceholder')
-            "
-            style="width: 150px"
-            allow-clear
-          />
-        </FormItem>
-        <FormItem
           :label="$t('lotWorkOrderMesInputQuantity.processType')"
           style="margin-bottom: 1em"
         >
@@ -333,6 +355,21 @@ function clearSelection() {
               $t('lotWorkOrderMesInputQuantity.processTypePlaceholder')
             "
             style="width: 150px"
+            allow-clear
+            @change="handleProcessTypeChange"
+          />
+        </FormItem>
+        <FormItem
+          :label="$t('lotWorkOrderMesInputQuantity.lineCode')"
+          style="margin-bottom: 1em"
+        >
+          <Select
+            v-model:value="queryParams.lineCode"
+            :options="lineCodeOptions"
+            :placeholder="
+              $t('lotWorkOrderMesInputQuantity.lineCodePlaceholder')
+            "
+            class="w-81!"
             allow-clear
           />
         </FormItem>

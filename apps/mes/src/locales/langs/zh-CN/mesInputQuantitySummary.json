@@ -7,6 +7,7 @@
   "processTypeMixedWater": "混合水",
   "processTypeMixedMix": "混合mix",
   "processTypeGravityFree": "无重力搅拌",
+  "processTypePackaging": "包装",
   "planDateStart": "指示日期",
   "planDateStartPlaceholder": "请选择指示日期",
   "productCode": "产品编号",

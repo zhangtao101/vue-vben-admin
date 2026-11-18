@@ -330,6 +330,27 @@ export async function getLotWorkSheets(
   );
 }
 
+/** 根据工序获得子产线项 */
+export interface SubLineOptionItem {
+  /** 子产线编号 */
+  subLineCode: string;
+  /** 子产线名称 */
+  subLineName: string;
+  /** 接口返回的附加字段 */
+  [key: string]: any;
+}
+
+/**
+ * 根据工序获得子产线（下拉用）
+ */
+export async function searchSubLineByProcessType(
+  processType: number,
+): Promise<SubLineOptionItem[]> {
+  return requestClient.get<SubLineOptionItem[]>(
+    `${import.meta.env.VITE_GLOB_MES_MAIN}/produce/subLine/searchSub/${processType}`,
+  );
+}
+
 /**
  * 根据工单号查看物料（分页）
  */

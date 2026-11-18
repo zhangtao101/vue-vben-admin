@@ -39,13 +39,17 @@ const queryParams = ref<any>({
   productCode: '',
 });
 
-/** 工序：1 混合水，2 混合mix，6 无重力搅拌 */
+/** 工序：1 混合水，2 混合mix，6 无重力搅拌，4 包装 */
 const processTypeOptions = [
   { label: $t('mesInputQuantitySummary.processTypeMixedWater'), value: 1 },
   { label: $t('mesInputQuantitySummary.processTypeMixedMix'), value: 2 },
   {
     label: $t('mesInputQuantitySummary.processTypeGravityFree'),
     value: 6,
+  },
+  {
+    label: $t('mesInputQuantitySummary.processTypePackaging'),
+    value: 4,
   },
 ];
 
@@ -362,8 +366,8 @@ const [AllocatedGrid, allocatedGridApi] = useVbenVxeGrid({
 function queryAllocated({ pageNum, pageSize }: any) {
   const row: any = summaryGridApi.grid?.getRadioRecord() ?? null;
   if (
-    (selectedWorkSheetId.value === null ||
-      selectedWorkSheetId.value === undefined) ||
+    selectedWorkSheetId.value === null ||
+    selectedWorkSheetId.value === undefined ||
     !row
   ) {
     return Promise.resolve({ items: [], total: 0 });
