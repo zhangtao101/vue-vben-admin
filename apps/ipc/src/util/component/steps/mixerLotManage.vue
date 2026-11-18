@@ -2,7 +2,7 @@
 import type { VxeGridProps } from '#/adapter/vxe-table';
 import type { EquipSelectItem } from '#/api';
 
-import { computed, ref, watch } from 'vue';
+import { computed, onUnmounted, ref, watch } from 'vue';
 
 // eslint-disable-next-line n/no-extraneous-import
 import { Icon } from '@iconify/vue';
@@ -36,6 +36,7 @@ import {
   updateStae,
 } from '#/api';
 import { $t } from '#/locales';
+import useWebSocket from '#/util/websocket-util';
 
 import EquipmentSelectDrawer from '../drawers/EquipmentSelectDrawer.vue';
 
@@ -131,7 +132,7 @@ const gridEvents: any = {
   radioChange: ({ row }: any) => {
     selectedWorkSheet.value = row;
     // 切换选中工单时，重新查询下方批次列表
-    refreshBatchGrid();
+    refreshBatchGrid(false);
   },
 };
 
@@ -605,10 +606,34 @@ function handlePlanQueueDelete() {
 }
 
 /** 刷新批次列表（重新调用接口查询） */
-function refreshBatchGrid() {
+function refreshBatchGrid(isload = true) {
   gridApi2.reload();
-  gridApi.reload();
+  if (isload) {
+    gridApi.reload();
+  }
 }
+
+// region websocket
+/**
+ * 初始化 WebSocket 连接（type=9），并传入消息处理函数。
+ */
+const { close: websocketClose } = useWebSocket(readMessage, {
+  webSocketType: 9,
+});
+
+/**
+ * 处理 WebSocket 接收到的消息
+ * 当接收到消息时，调用 refreshBatchGrid 重新加载工单与批次列表数据
+ */
+function readMessage() {
+  refreshBatchGrid();
+}
+
+onUnmounted(() => {
+  // 组件卸载时主动关闭 WebSocket 连接
+  websocketClose();
+});
+// endregion
 
 /** 自动模式开关：开启下发状态 1，关闭下发状态 0 */
 function handleAutoModeChange(checked: boolean) {

@@ -8,11 +8,13 @@
  */
 import type { Rule } from 'ant-design-vue/es/form';
 
+import type { EquipSelectItem } from '#/api';
 import type { PackagingPanelKey } from '#/store';
 
-import { computed, nextTick, onMounted, reactive, ref } from 'vue';
+import { computed, nextTick, onMounted, onUnmounted, reactive, ref } from 'vue';
 
 import {
+  Button,
   Col,
   Form,
   FormItem,
@@ -36,8 +38,10 @@ import {
 import { $t } from '#/locales';
 import { usePackagingProgressStore } from '#/store';
 import { queryWorkAuth } from '#/util';
+import EquipmentSelectDrawer from '#/util/component/drawers/EquipmentSelectDrawer.vue';
 import SopImageDrawer from '#/util/component/drawers/SopImageDrawer.vue';
 import PackagingMaterialDrawer from '#/util/component/PackagingMaterialDrawer.vue';
+import useWebSocket from '#/util/websocket-util';
 
 import PackagingProgressPanel from './packagingProgressPanel.vue';
 
@@ -706,12 +710,47 @@ const transferFormRef = ref<any>();
 const transferSubmitting = ref(false);
 /** 传输表单数据：isInit 为开关布尔值，提交时转换为 1（是）/ 2（否） */
 const transferForm = ref<any>({
+  /** 设备编号（设备选择抽屉回填） */
+  equipCode: '',
   subLineCode: undefined,
   workSheetCode: '',
   /** 包装类型：单包 1 / 多包 2 / 箱包 3 / 全部 4 */
   type: 1,
   isInit: false,
 });
+
+/** 设备选择抽屉引用 */
+const equipmentDrawerRef = ref();
+
+/** 已选设备列表（打开设备选择抽屉时恢复选中状态） */
+const transferSelectedEquipments = ref<EquipSelectItem[]>([]);
+
+/** 当前选中设备的名称，展示在设备输入框（提交仍使用 equipCode） */
+const transferEquipmentName = computed(
+  () => transferSelectedEquipments.value[0]?.equipmentName ?? '',
+);
+
+/**
+ * 打开设备选择抽屉，并传入已选设备用于恢复选中状态。
+ * @returns {void} 无返回值。
+ * @throws 不主动抛出异常。
+ * @since 2026-11-18 00:00:00
+ */
+function handleOpenTransferEquipment() {
+  equipmentDrawerRef.value?.open(transferSelectedEquipments.value, true, 1);
+}
+
+/**
+ * 设备选择回调：保存已选设备列表并回填设备编号到传输表单。
+ * @param {EquipSelectItem[]} rows - 设备选择抽屉返回的已选设备列表。
+ * @returns {void} 无返回值。
+ * @throws 不主动抛出异常。
+ * @since 2026-11-18 00:00:00
+ */
+function handleTransferEquipmentSelect(rows: EquipSelectItem[]) {
+  transferSelectedEquipments.value = rows || [];
+  transferForm.value.equipCode = rows?.[0]?.equipmentCode || '';
+}
 
 /** 传输弹窗子产线下拉选项：取自工单对应子产线接口数据，并携带计划开始时间 */
 const transferSubLineOptions = computed(() =>
@@ -780,11 +819,13 @@ function openTransfer(panel: any) {
     return;
   }
   transferForm.value = {
+    equipCode: '',
     subLineCode: panel.form.subLineCode,
     workSheetCode,
     type: 1,
     isInit: false,
   };
+  transferSelectedEquipments.value = [];
   transferVisible.value = true;
 }
 
@@ -798,11 +839,13 @@ function handleTransferClose() {
   transferVisible.value = false;
   transferSubmitting.value = false;
   transferForm.value = {
+    equipCode: '',
     subLineCode: undefined,
     workSheetCode: '',
     type: 1,
     isInit: false,
   };
+  transferSelectedEquipments.value = [];
 }
 
 /**
@@ -818,10 +861,12 @@ function handleTransferSubmit() {
     .then(() => {
       transferSubmitting.value = true;
       palletizTransfer({
+        equipCode: transferForm.value.equipCode,
         isInit: transferForm.value.isInit ? 1 : 2,
         subLineCode: transferForm.value.subLineCode,
         type: transferForm.value.type,
         workSheetCode: transferForm.value.workSheetCode,
+        workstationCode: props.workstationCode,
       })
         .then(() => {
           message.success($t('common.successfulOperation'));
@@ -840,6 +885,23 @@ function handleTransferSubmit() {
 }
 // endregion
 
+// region websocket
+/**
+ * 初始化 WebSocket 连接（type=7），并传入消息处理函数。
+ */
+const { close: websocketClose } = useWebSocket(readMessage, {
+  webSocketType: 7,
+});
+
+/**
+ * 处理 WebSocket 接收到的消息
+ * 当接收到消息时，调用 loadSubLines 初始化方法重新加载工单与称重记录数据
+ */
+function readMessage() {
+  loadSubLines();
+}
+// endregion
+
 onMounted(() => {
   // loadMaterials();
   loadSubLines();
@@ -847,6 +909,11 @@ onMounted(() => {
   queryWorkAuth(WORK_AUTH_MENU_CODE).then((names) => {
     workAuthNames.value = names;
   });
+});
+
+onUnmounted(() => {
+  // 组件卸载时主动关闭 WebSocket 连接
+  websocketClose();
 });
 </script>
 
@@ -953,6 +1020,22 @@ onMounted(() => {
             </span>
           </div>
         </FormItem>
+        <FormItem
+          :label="$t('packagingProgress.equipCode')"
+          name="equipCode"
+        >
+          <div class="flex items-center gap-2">
+            <Input
+              :value="transferEquipmentName"
+              :placeholder="$t('packagingProgress.equipCode')"
+              disabled
+              class="flex-1"
+            />
+            <Button type="primary" @click="handleOpenTransferEquipment">
+              {{ $t('packagingProgress.selectDevice') }}
+            </Button>
+          </div>
+        </FormItem>
         <FormItem :label="$t('packagingProgress.packType')" name="type">
           <RadioGroup v-model:value="transferForm.type">
             <Radio :value="1">
@@ -973,6 +1056,11 @@ onMounted(() => {
           <Switch v-model:checked="transferForm.isInit" />
         </FormItem>
       </Form>
+      <!-- 设备选择抽屉 -->
+      <EquipmentSelectDrawer
+        ref="equipmentDrawerRef"
+        @select="handleTransferEquipmentSelect"
+      />
     </Modal>
-  </div>
+</div>
 </template>

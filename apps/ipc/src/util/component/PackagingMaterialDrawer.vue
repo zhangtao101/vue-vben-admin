@@ -230,6 +230,11 @@ const loadGridOptions: VxeGridProps<any> = {
       slots: { default: 'load_actualWt' },
     },
     {
+      field: 'issueWt',
+      title: $t('packagingMaterialDrawer.colRemainQty'),
+      minWidth: 110,
+    },
+    {
       field: 'unit',
       title: $t('packagingMaterialDrawer.colUnit'),
       minWidth: 80,
@@ -272,6 +277,7 @@ const loadGridOptions: VxeGridProps<any> = {
               return loadLastResult;
             }
             const list = res?.list ?? res ?? [];
+            // 记录查询时的加载数量快照，仅用于卸载输入框的最大值判断
             list.forEach((item: any) => {
               item.actualWtCopy = item.actualWt;
             });
@@ -366,10 +372,14 @@ async function handleLoad() {
     message.warning($t('packagingMaterialDrawer.plsSelectDevice'));
     return;
   }
-  // 2. 获取表格中加载数量不为 0 的数据
+  // 2. 获取表格中加载数量不为 0 且没有 id 的数据（已有 id 的为已保存记录，不重复提交）
   const rows = loadGridApi.grid
     .getTableData()
-    .tableData.filter((row: any) => Number(row.actualWt) > 0);
+    .tableData.filter(
+      (row: any) =>
+        Number(row.actualWt) > 0 &&
+        (row.id === null || row.id === undefined || row.id === ''),
+    );
   if (rows.length === 0) {
     message.warning($t('packagingMaterialDrawer.noLoadData'));
     return;
@@ -396,7 +406,8 @@ async function handleLoad() {
   addLabelBatch(params).then(() => {
     message.success($t('packagingMaterialDrawer.loadSuccess'));
     emit('refresh');
-    handleClose();
+    loadGridApi.reload();
+    // handleClose();
   });
 }
 
@@ -406,7 +417,7 @@ async function handleLoad() {
  * @throws 接口失败时由统一错误处理层提示，此处仅弹出扫码失败提示。
  * @since 2026-09-02 00:00:00
  */
-async function handleScan() {
+function handleScan() {
   // 扫码前必须先选择设备
   if (!drawerQuery.deviceCode) {
     message.warning($t('packagingMaterialDrawer.plsSelectDevice'));
@@ -417,36 +428,44 @@ async function handleScan() {
     message.warning($t('packagingMaterialDrawer.scanEmpty'));
     return;
   }
-  try {
-    const res: any = await selectPalletLabel(label);
-    if (!res) {
-      message.error($t('packagingMaterialDrawer.scanFail'));
-      return;
-    }
-    const row = {
-      ...res,
-      loadQty: res.actualWt ?? res.loadQty ?? 1,
-      // 包装类型取当前选中设备的 model
-      packType: Number(selectedEquipments.value[0]?.model),
-    };
-    // 根据 scanLabel 判重：已存在则覆盖原记录，否则追加
-    const index = loadData.value.findIndex(
-      (r) => r.scanLabel === row.scanLabel,
-    );
-    row.actualWtCopy = row.actualWt;
-    if (index === -1) {
-      loadData.value.push(row);
-      message.success($t('packagingMaterialDrawer.scanSuccess'));
-    } else {
-      loadData.value.splice(index, 1, row);
-      message.info($t('packagingMaterialDrawer.scanUpdated'));
-    }
-    loadGridApi.grid.loadData([...loadData.value]);
-    // 清空扫码框，便于连续扫码
-    drawerQuery.tagId = '';
-  } catch {
-    message.error($t('packagingMaterialDrawer.scanFail'));
-  }
+  selectPalletLabel(label)
+    .then((res: any) => {
+      if (!res) {
+        message.error($t('packagingMaterialDrawer.scanFail'));
+        return;
+      }
+      // 校验物料是否属于当前工序 BOM：BOM 中不存在该物料编码则提示并不入列表
+      const bomRows: any[] = bomGridApi.grid?.getTableData().fullData ?? [];
+      const matched = bomRows.some(
+        (b: any) => b.materialCode === res.materialCode,
+      );
+      if (!matched) {
+        message.warning($t('packagingMaterialDrawer.labelNotApplicable'));
+        return;
+      }
+      const row = {
+        ...res,
+        loadQty: res.actualWt ?? res.loadQty ?? 1,
+        // 包装类型取当前选中设备的 model
+        packType: Number(selectedEquipments.value[0]?.model),
+      };
+      // 根据 scanLabel 判重：已存在则覆盖原记录，否则追加
+      const index = loadData.value.findIndex(
+        (r) => r.scanLabel === row.scanLabel,
+      );
+      // 记录扫码时的加载数量快照，仅用于卸载输入框的最大值判断
+      row.actualWtCopy = row.actualWt;
+      if (index === -1) {
+        loadData.value.push(row);
+        message.success($t('packagingMaterialDrawer.scanSuccess'));
+      } else {
+        loadData.value.splice(index, 1, row);
+        message.info($t('packagingMaterialDrawer.scanUpdated'));
+      }
+      loadGridApi.grid.loadData([...loadData.value]);
+      // 清空扫码框，便于连续扫码
+      drawerQuery.tagId = '';
+    });
 }
 
 /**
@@ -499,10 +518,8 @@ function convertToM(ea: number | undefined) {
   return Math.round(value * (ratioM / ratioEA) * 100) / 100;
 }
 
-/** 换算前加载数量（M）：最大值 */
-const preConvertMaxM = computed(() =>
-  convertToM(unloadRow.value?.actualWtCopy),
-);
+/** 换算前卸载数量（M）：最大值 */
+const preConvertMaxM = computed(() => convertToM(unloadRow.value?.issueWt));
 
 /** 换算前加载数量（M）：当前值 */
 const preConvertCurM = computed(() => convertToM(unloadForm.currentWt));
@@ -530,14 +547,11 @@ function handleUnloadConfirm() {
     message.warning($t('packagingMaterialDrawer.plsInputQty'));
     return;
   }
-  // 卸载数量 = 原加载数量 - 卸载后剩余数量
-  const originWt = Number(row.actualWtCopy ?? row.actualWt ?? 0);
-  const unloadWt = originWt - Number(wt);
-  if (!(unloadWt > 0)) {
+  if (!(wt > 0)) {
     message.warning($t('packagingMaterialDrawer.unloadQtyInvalid'));
     return;
   }
-  updateWeightLabel({ id: row.id, actualWt: unloadWt }).then(() => {
+  updateWeightLabel({ id: row.id, actualWt: wt }).then(() => {
     message.success($t('packagingMaterialDrawer.unloadSuccess'));
     handleUnloadClose();
     // 卸载成功后重新加载加载列表
@@ -781,14 +795,14 @@ defineExpose({ open });
         </div>
       </DescriptionsItem>
 
-      <!-- 第四行：加载数量 占两格，最大值为 actualWtCopy，当前为 actualWt -->
+      <!-- 第四行：卸载数量 占两格，最大值为 issueWt，当前为 unloadForm.currentWt -->
       <DescriptionsItem
-        :label="$t('packagingMaterialDrawer.colLoadQty')"
+        :label="$t('packagingMaterialDrawer.colUnloadQty')"
         :span="2"
       >
         <div class="flex items-center gap-2">
           <InputNumber
-            :value="unloadRow?.actualWtCopy"
+            :value="unloadRow?.issueWt"
             disabled
             class="w-28"
             addon-after="EA"
@@ -796,6 +810,7 @@ defineExpose({ open });
           <Icon icon="mdi:arrow-right" class="ipc-fs-base" />
           <InputNumber
             v-model:value="unloadForm.currentWt"
+            :max="unloadRow?.actualWtCopy"
             class="w-28"
             addon-after="EA"
           />

@@ -27,6 +27,8 @@
   "colRemainQty": "잔여 수량",
   "colUnit": "단위",
   "colEquipmentName": "설비명",
+  "equipCode": "설비",
+  "selectDevice": "설비 선택",
   "materialLoadFailed": "자재 목록 로드 실패",
   "materialLoad": "자재 투입",
   "image": "이미지",

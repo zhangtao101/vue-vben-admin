@@ -295,6 +295,7 @@ function handleConfirm() {
     :destroy-on-close="true"
     :footer-style="{ textAlign: 'right' }"
     @close="handleClose"
+    class="z-3000!"
   >
     <!-- 查询区域 -->
     <Card :body-style="{ padding: '4px' }" class="!mb-4">

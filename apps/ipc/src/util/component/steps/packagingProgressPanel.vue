@@ -196,7 +196,9 @@ const gridOptions: VxeGridProps<any> = {
       query: () => {
         // 请求序号：连续触发的查询中，只采用最后一次请求的结果，避免旧响应覆盖新数据
         const token = ++queryToken;
-        if (!panelState.value.form.id) {
+        // 工单 id 或设备编号（异步接口返回）尚未就绪时不发请求，避免 equipCode 缺失；
+        // 设备编号写入后 loadMaterials 会再次触发 reload 完成真正的查询
+        if (!panelState.value.form.id || !panelState.value.form.equipCode) {
           lastResult = { items: [], total: 0 };
           return Promise.resolve(lastResult);
         }

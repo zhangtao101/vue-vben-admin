@@ -27,6 +27,8 @@
   "colRemainQty": "剩余数量",
   "colUnit": "单位",
   "colEquipmentName": "设备名称",
+  "equipCode": "设备",
+  "selectDevice": "选择设备",
   "materialLoadFailed": "材料列表加载失败",
   "materialLoad": "材料加载",
   "image": "图像",

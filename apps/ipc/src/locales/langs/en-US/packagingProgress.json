@@ -27,6 +27,8 @@
   "colRemainQty": "Remaining Qty",
   "colUnit": "Unit",
   "colEquipmentName": "Equipment Name",
+  "equipCode": "Equipment",
+  "selectDevice": "Select Equipment",
   "materialLoadFailed": "Failed to load material list",
   "materialLoad": "Load Material",
   "image": "Image",

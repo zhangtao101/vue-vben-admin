@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { VxeGridListeners, VxeGridProps } from '#/adapter/vxe-table';
 
-import { onMounted, reactive, ref } from 'vue';
+import { onMounted, reactive, ref, watch } from 'vue';
 
 import {
   Button,
@@ -27,11 +27,12 @@ import {
   selectWorkSheet,
 } from '#/api';
 import { $t } from '#/locales';
+import { useProductionPerformanceStore } from '#/store';
 
 /**
  * 工序步骤组件标准入参（与作业平台其它 steps 组件保持一致）
  */
-defineProps({
+const props = defineProps({
   functionId: { type: Number, default: 0 },
   workstationCode: { type: String, default: '' },
   /** 工序编号，由外部传入 */
@@ -42,6 +43,27 @@ defineProps({
 const queryForm = reactive<any>({
   workSheetCode: '',
 });
+
+/** 查询条件持久化 store（离开后再次进入时恢复并自动查询） */
+const performanceStore = useProductionPerformanceStore();
+
+/**
+ * 取当前工作站的状态存储 key：优先工作站编码，缺失时回退工序编码
+ * @returns {string} 存储 key
+ * @throws 不主动抛出异常
+ * @since 2026-11-18 00:00:00
+ */
+function getStationKey() {
+  return props.workstationCode || props.processCode || 'default';
+}
+
+// 查询条件变化时同步持久化到 store，下次进入页面时恢复
+watch(
+  () => queryForm.workSheetCode,
+  (val) => {
+    performanceStore.setQuery(getStationKey(), { workSheetCode: val });
+  },
+);
 
 /** 工单下拉选项（selectWorkSheet，包装工序 processType 固定为 4） */
 const workSheetOptions = ref<{ label: string; value: string }[]>([]);
@@ -58,7 +80,17 @@ function loadWorkSheetOptions() {
 }
 
 onMounted(() => {
-  loadWorkSheetOptions();
+  loadWorkSheetOptions().then(() => {
+    // 恢复上次保存的搜索条件：仅当下拉选项中存在该工单时回显并自动查询
+    const saved = performanceStore.getQuery(getStationKey());
+    if (
+      saved?.workSheetCode &&
+      workSheetOptions.value.some((item) => item.value === saved.workSheetCode)
+    ) {
+      queryForm.workSheetCode = saved.workSheetCode;
+      handleQuery();
+    }
+  });
 });
 
 function handleQuery() {
