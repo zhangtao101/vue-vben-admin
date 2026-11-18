@@ -130,6 +130,7 @@
   "qualified": "합격",
   "unqualified": "불합격",
   "deviceSelection": "설비 선택",
+  "labelCode": "라벨 번호",
   "seq": "번호",
   "workOrderCode": "작업지시 번호",
   "materialCode": "자재 코드",

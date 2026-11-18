@@ -12,7 +12,7 @@ import { onBeforeUnmount, ref, watch } from 'vue';
 
 import { $t } from '@vben/locales';
 
-import { Button, InputNumber, message, Modal, Select, Spin } from 'ant-design-vue';
+import { Button, Input, InputNumber, message, Modal, Select, Spin } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
@@ -53,6 +53,8 @@ const selectedEquipCode = ref<string>('');
 const equipList = ref<any[]>([]);
 // 投料设备下拉加载中状态
 const equipFetching = ref(false);
+// 标签编号查询条件
+const labelCodeQuery = ref<string>('');
 
 /**
  * 根据工单编号获取对应的投料设备列表。
@@ -83,6 +85,15 @@ function queryEquipList() {
  * @since 2026-09-11 10:00:00
  */
 function equipCodeChange() {
+  gridApi.query();
+}
+
+/**
+ * 标签编号查询回调：回车或输入变化后重新查询余料明细列表。
+ * @returns {void} 无返回值，直接触发 gridApi.query()。
+ * @since 2026-11-18 10:00:00
+ */
+function labelCodeChange() {
   gridApi.query();
 }
 
@@ -145,7 +156,7 @@ const gridOptions: VxeGridProps<any> = {
       width: 110,
     },
     {
-      field: '_downNumber',
+      field: 'unFeedNumber',
       slots: { default: 'downNumber' },
       fixed: 'right',
       title: $t('productionOperation.downNumber'),
@@ -189,9 +200,9 @@ const [Grid, gridApi] = useVbenVxeGrid({ gridEvents, gridOptions });
 
 // region 数据加载
 /**
- * 查询余料记录明细（不分页，加载全部），并为每条记录追加 _downNumber 字段用于下料数量输入。
+ * 查询余料记录明细（不分页，加载全部），并为每条记录追加 unFeedNumber 字段用于下料数量输入。
  * 未选中投料设备时直接返回空数据，不发起请求。
- * @returns {Promise<{ total: number; items: any[] }>} 返回 total（记录总数）与 items（含 _downNumber 的余料列表）。
+ * @returns {Promise<{ total: number; items: any[] }>} 返回 total（记录总数）与 items（含 unFeedNumber 的余料列表）。
  * @throws 当接口请求失败时，Promise 被 reject 原始错误。
  * @since 2026-06-01 09:10:00
  */
@@ -211,15 +222,12 @@ function queryData() {
       bindingId: props.bindingId,
       functionId: props.functionId,
       equipCode: selectedEquipCode.value,
+      labelCode: labelCodeQuery.value,
     })
       .then((data: any) => {
-        const list = (data || []).map((item: any) => ({
-          ...item,
-          _downNumber: undefined as number | undefined,
-        }));
         resolve({
-          total: list.length,
-          items: list,
+          total: data.length,
+          items: data,
         });
       })
       .catch((error) => {
@@ -244,10 +252,10 @@ const submitting = ref(false);
 function submitAllDown() {
   const tableData = gridApi.grid.getTableData().fullData as any[];
   const downList = tableData
-    .filter((row: any) => row._downNumber && row._downNumber > 0)
+    .filter((row: any) => row.unFeedNumber && row.unFeedNumber > 0)
     .map((row: any) => ({
       materialPlateCode: row.materialPlateCode,
-      downNumber: row._downNumber,
+      downNumber: row.unFeedNumber,
       materialCode: row.materialCode,
       materialName: row.materialName,
       workSheetCode: row.worksheetCode,
@@ -258,7 +266,7 @@ function submitAllDown() {
   }
 
   // 校验下料数量不超过可下料数量
-  const invalidRow = tableData.find((row: any) => row._downNumber > row.number);
+  const invalidRow = tableData.find((row: any) => row.unFeedNumber > row.number);
   if (invalidRow) {
     message.warning(
       $t('productionOperation.downNumberExceedAvailable', {
@@ -318,7 +326,7 @@ onBeforeUnmount(() => {
 
 <template>
   <Grid>
-    <!-- 工具栏左侧：投料设备选择，数据来源为扫码输入工单获取的投料设备列表 -->
+    <!-- 工具栏左侧：投料设备选择与标签编号查询，数据来源为扫码输入工单获取的投料设备列表 -->
     <template #toolbar-actions>
       <span class="mr-2">{{ $t('productionOperation.deviceSelection') }}</span>
       <Select
@@ -336,6 +344,14 @@ onBeforeUnmount(() => {
           <Spin size="small" />
         </template>
       </Select>
+      <span class="ml-4 mr-2">{{ $t('productionOperation.labelCode') }}</span>
+      <Input
+        v-model:value="labelCodeQuery"
+        allow-clear
+        :placeholder="$t('productionOperation.labelCode')"
+        style="width: 200px"
+        @press-enter="labelCodeChange"
+      />
     </template>
     <template #toolbar-tools>
       <Button type="primary" :loading="submitting" @click="submitAllDown">
@@ -344,7 +360,7 @@ onBeforeUnmount(() => {
     </template>
     <template #downNumber="{ row }">
       <InputNumber
-        v-model:value="row._downNumber"
+        v-model:value="row.unFeedNumber"
         :max="row.number"
         :min="0"
         style="width: 100%"

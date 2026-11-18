@@ -135,6 +135,7 @@
   "productNameInExecution": "正在执行的产品名称",
   "productModelInExecution": "正在执行的产品型号",
   "deviceSelection": "设备选择",
+  "labelCode": "标签编号",
   "seq": "序号",
   "workOrderCode": "工单号",
   "materialCode": "料号",

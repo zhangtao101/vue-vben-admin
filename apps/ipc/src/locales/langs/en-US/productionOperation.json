@@ -130,6 +130,7 @@
   "qualified": "Qualified",
   "unqualified": "Unqualified",
   "deviceSelection": "Device Selection",
+  "labelCode": "Label Code",
   "seq": "No.",
   "workOrderCode": "Work Order No.",
   "materialCode": "Material No.",
