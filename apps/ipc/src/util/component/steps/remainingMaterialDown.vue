@@ -225,6 +225,9 @@ function queryData() {
       labelCode: labelCodeQuery.value,
     })
       .then((data: any) => {
+        data.forEach((item: any) => {
+          item.unFeedNumber = item.unFeedNumber || undefined;
+        });
         resolve({
           total: data.length,
           items: data,
@@ -252,7 +255,7 @@ const submitting = ref(false);
 function submitAllDown() {
   const tableData = gridApi.grid.getTableData().fullData as any[];
   const downList = tableData
-    .filter((row: any) => row.unFeedNumber && row.unFeedNumber > 0)
+    .filter((row: any) => row.unFeedNumber && row.unFeedNumber >= 0)
     .map((row: any) => ({
       materialPlateCode: row.materialPlateCode,
       downNumber: row.unFeedNumber,
