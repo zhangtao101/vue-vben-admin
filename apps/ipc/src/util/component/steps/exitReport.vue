@@ -397,14 +397,14 @@ onBeforeUnmount(() => {
         <!-- region 人时 -->
         <div class="!mb-4 mr-8 inline-block">
           <span :class="getLabelClass()">
-            {{ $t('productionOperation.whenPeopleArePresent') }}：
+            {{ $t('productionOperation.personCount') }}：
           </span>
           <span :class="getValueClass()" class="border-0 align-middle">
             <InputNumber
               v-model:value="details.personTime"
               :min="0"
               class="!w-full"
-              addon-after="H"
+              addon-after="个"
             />
           </span>
         </div>
