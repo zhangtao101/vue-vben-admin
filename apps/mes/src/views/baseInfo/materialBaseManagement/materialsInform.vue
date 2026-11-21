@@ -157,7 +157,7 @@ const gridOptions: VxeGridProps<any> = {
     },
     {
       field: 'materialDrawingCode',
-      title: $t('baseInfo.materialDrawingNumber'),
+      title: $t('baseInfo.packagingSpec'),
       minWidth: 150,
     },
     {
@@ -345,14 +345,14 @@ const editRules = ref({
   materialCode: [
     {
       message: $t('page.common.requiredField'),
-      required: true,
+      required: false,
       trigger: 'change',
     },
   ],
   materialName: [
     {
       message: $t('page.common.requiredField'),
-      required: true,
+      required: false,
       trigger: 'change',
     },
   ],
@@ -967,6 +967,13 @@ function downloadTemplate() {
           name="materialNameEn"
         >
           <Input v-model:value="editMessage.materialNameEn" disabled />
+        </FormItem>
+        <!-- 包装规格 -->
+        <FormItem
+          :label="$t('baseInfo.packagingSpec')"
+          name="materialDrawingCode"
+        >
+          <Input v-model:value="editMessage.materialDrawingCode" />
         </FormItem>
         <!-- 安全量上限 -->
         <FormItem
