@@ -294,6 +294,31 @@ const gridOptions: VxeGridProps<any> = {
           },
         ]
       : []),
+    // 喷码模板/单包喷码/多包喷码/箱包喷码：仅 4 包装工单显示，其余单别隐藏
+    ...(props.processType === 4
+      ? [
+          {
+            field: 'batchPrint',
+            title: $t('packingWorkOrderManage.batchPrintTemplate'),
+            minWidth: 120,
+          },
+          {
+            field: 'printInfo',
+            title: $t('packingWorkOrderManage.printInfo'),
+            minWidth: 120,
+          },
+          {
+            field: 'multiPrintInfo',
+            title: $t('packingWorkOrderManage.multiPrintInfo'),
+            minWidth: 120,
+          },
+          {
+            field: 'boxPrintInfo',
+            title: $t('packingWorkOrderManage.boxPrintInfo'),
+            minWidth: 120,
+          },
+        ]
+      : []),
     {
       field: 'goodBatch',
       title: $t('packingWorkOrderManage.goodBatch'),
@@ -434,7 +459,7 @@ function updateSelection() {
 /** 混合水工单单别：显示指示/良品/不良/剩余批次数 */
 const MIX_PROCESS_TYPE = 1;
 /** 包装类单别：显示交货处名与三个喷码 */
-const PACK_PROCESS_TYPES = [4, 5];
+const PACK_PROCESS_TYPES = new Set([4, 5]);
 
 /**
  * 按单别组装生产指示序列表格列
@@ -511,7 +536,7 @@ function buildInstructionColumns() {
         minWidth: 110,
       },
     );
-  } else if (PACK_PROCESS_TYPES.includes(props.processType)) {
+  } else if (PACK_PROCESS_TYPES.has(props.processType)) {
     columns.push(
       {
         field: 'deliverPlaceName',

@@ -89,6 +89,18 @@ const isAsc = ref<boolean>(false);
 // endregion
 
 // region 表格配置
+/**
+ * 数量格式化：保留两位小数，空值原样返回
+ * @param {{ cellValue: any }} params - vxe-table formatter 参数
+ * @returns {string} 格式化后的数值文本
+ * @since 2026-11-21
+ */
+function qtyFormatter({ cellValue }: { cellValue: any }) {
+  return cellValue === null || cellValue === undefined || cellValue === ''
+    ? ''
+    : Number(cellValue).toFixed(2);
+}
+
 const gridOptions: VxeGridProps<any> = {
   align: 'center',
   border: true,
@@ -135,6 +147,7 @@ const gridOptions: VxeGridProps<any> = {
       title: $t('SMTmanagement.workSheetPlanNumber'),
       minWidth: 110,
       fixed: 'right',
+      formatter: qtyFormatter,
     },
     {
       field: 'workSheetFinishNumber',
@@ -210,18 +223,21 @@ const gridOptions: VxeGridProps<any> = {
       title: $t('SMTmanagement.goodQty'),
       minWidth: 110,
       fixed: 'right',
+      formatter: qtyFormatter,
     },
     {
       field: 'defectQty',
       title: $t('SMTmanagement.defectQty'),
       minWidth: 110,
       fixed: 'right',
+      formatter: qtyFormatter,
     },
     {
       field: 'remainQty',
       title: $t('SMTmanagement.remainQty'),
       minWidth: 110,
       fixed: 'right',
+      formatter: qtyFormatter,
     },
     {
       field: 'action',
@@ -254,11 +270,18 @@ const gridOptions: VxeGridProps<any> = {
     return [
       columns.map((col: any) => {
         if (col.type === 'seq') return $t('SMTmanagement.total');
-        if (col.field === 'workSheetPlanNumber')
-          return s.workSheetPlanNumber ?? '';
-        if (col.field === 'goodQty') return s.goodQty ?? '';
-        if (col.field === 'defectQty') return s.defectQty ?? '';
-        if (col.field === 'remainQty') return s.remainQty ?? '';
+        if (col.field === 'workSheetPlanNumber') {
+          return qtyFormatter({ cellValue: s.workSheetPlanNumber });
+        }
+        if (col.field === 'goodQty') {
+          return qtyFormatter({ cellValue: s.goodQty });
+        }
+        if (col.field === 'defectQty') {
+          return qtyFormatter({ cellValue: s.defectQty });
+        }
+        if (col.field === 'remainQty') {
+          return qtyFormatter({ cellValue: s.remainQty });
+        }
         return '-';
       }),
     ];
