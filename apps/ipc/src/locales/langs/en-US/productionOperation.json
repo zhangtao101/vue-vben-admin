@@ -141,6 +141,7 @@
   "feedUser": "Feeding Operator",
   "feedTime": "Feeding Time",
   "availableDownNumber": "Available Down Quantity",
+  "theoreticalDownNumber": "Theoretical Down Quantity",
   "downNumber": "Required Down Quantity",
   "selectFeedingEquipment": "Please select feeding equipment",
   "down": "Down",

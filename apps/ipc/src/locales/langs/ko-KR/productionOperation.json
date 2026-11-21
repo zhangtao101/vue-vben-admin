@@ -141,6 +141,7 @@
   "feedUser": "투입자",
   "feedTime": "투입 시간",
   "availableDownNumber": "하料 가능 수량",
+  "theoreticalDownNumber": "이론 하料 수량",
   "downNumber": "하料 필요 수량",
   "selectFeedingEquipment": "투입 설비를 선택하세요",
   "down": "하料",

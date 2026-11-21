@@ -146,6 +146,7 @@
   "feedUser": "投料人",
   "feedTime": "上料时间",
   "availableDownNumber": "可下数量",
+  "theoreticalDownNumber": "理论下料数量",
   "downNumber": "应下数量",
   "selectFeedingEquipment": "请选择投料设备",
   "down": "下料",

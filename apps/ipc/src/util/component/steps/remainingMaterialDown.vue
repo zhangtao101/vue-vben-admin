@@ -150,13 +150,19 @@ const gridOptions: VxeGridProps<any> = {
       width: 160,
     },
     {
+      field: 'unFeedNumber',
+      title: $t('productionOperation.theoreticalDownNumber'),
+      fixed: 'right',
+      width: 130,
+    },
+    {
       field: 'number',
       title: $t('productionOperation.availableDownNumber'),
       fixed: 'right',
       width: 110,
     },
     {
-      field: 'unFeedNumber',
+      field: '_downNumber',
       slots: { default: 'downNumber' },
       fixed: 'right',
       title: $t('productionOperation.downNumber'),
@@ -200,9 +206,9 @@ const [Grid, gridApi] = useVbenVxeGrid({ gridEvents, gridOptions });
 
 // region 数据加载
 /**
- * 查询余料记录明细（不分页，加载全部），并为每条记录追加 unFeedNumber 字段用于下料数量输入。
+ * 查询余料记录明细（不分页，加载全部），并为每条记录追加 _downNumber 字段用于下料数量输入。
  * 未选中投料设备时直接返回空数据，不发起请求。
- * @returns {Promise<{ total: number; items: any[] }>} 返回 total（记录总数）与 items（含 unFeedNumber 的余料列表）。
+ * @returns {Promise<{ total: number; items: any[] }>} 返回 total（记录总数）与 items（含理论下料数量 unFeedNumber 及 _downNumber 的余料列表）。
  * @throws 当接口请求失败时，Promise 被 reject 原始错误。
  * @since 2026-06-01 09:10:00
  */
@@ -226,7 +232,8 @@ function queryData() {
     })
       .then((data: any) => {
         data.forEach((item: any) => {
-          item.unFeedNumber = item.unFeedNumber || undefined;
+          // 下料数量输入初始为空，理论下料数量 unFeedNumber 直接展示后端返回值
+          item._downNumber = undefined;
         });
         resolve({
           total: data.length,
@@ -255,10 +262,10 @@ const submitting = ref(false);
 function submitAllDown() {
   const tableData = gridApi.grid.getTableData().fullData as any[];
   const downList = tableData
-    .filter((row: any) => row.unFeedNumber && row.unFeedNumber >= 0)
+    .filter((row: any) => row._downNumber && row._downNumber >= 0)
     .map((row: any) => ({
       materialPlateCode: row.materialPlateCode,
-      downNumber: row.unFeedNumber,
+      downNumber: row._downNumber,
       materialCode: row.materialCode,
       materialName: row.materialName,
       workSheetCode: row.worksheetCode,
@@ -269,7 +276,7 @@ function submitAllDown() {
   }
 
   // 校验下料数量不超过可下料数量
-  const invalidRow = tableData.find((row: any) => row.unFeedNumber > row.number);
+  const invalidRow = tableData.find((row: any) => row._downNumber > row.number);
   if (invalidRow) {
     message.warning(
       $t('productionOperation.downNumberExceedAvailable', {
@@ -363,7 +370,7 @@ onBeforeUnmount(() => {
     </template>
     <template #downNumber="{ row }">
       <InputNumber
-        v-model:value="row.unFeedNumber"
+        v-model:value="row._downNumber"
         :max="row.number"
         :min="0"
         style="width: 100%"
