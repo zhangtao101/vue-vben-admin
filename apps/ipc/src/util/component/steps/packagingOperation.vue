@@ -21,6 +21,7 @@ import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
   cancelCartInput,
   cancelPerformance,
+  cartInput,
   getLoadingLotList,
   listFeedBySheet,
   queryWorkSheetInfo,
@@ -411,6 +412,31 @@ function getSelectedRows(): any[] {
   return gridApi.grid.getCheckboxRecords();
 }
 
+/**
+ * 大车投入：推车编码有值时调用 cartInput 接口，成功后刷新工单详情（连带刷新推车列表）
+ * 操作人编号取工单信息区的操作工输入值，允许为空
+ * @returns {void} 无返回值
+ * @throws 接口失败时由请求层提示错误信息
+ * @since 2026-11-20 00:00:00
+ */
+function handleCartInput() {
+  // 推车编码必填
+  if (!queryParams.cartCode) {
+    message.warning($t('packagingOperation.cartCodeRequired'));
+    return;
+  }
+  cartInput({
+    cartCode: queryParams.cartCode,
+    // 操作人编号可以为空
+    operatorCode: form.operator ?? '',
+    workSheetCode: form.workSheetCode,
+  }).then(() => {
+    message.success($t('packagingOperation.cartInputSuccess'));
+    // 操作完成后重新获取工单详情（详情刷新会连带刷新推车与材料列表）
+    loadWorkSheetDetail();
+  });
+}
+
 function handleCartDelete() {
   const rows = getSelectedRows();
   if (rows.length === 0) {
@@ -750,6 +776,9 @@ onMounted(() => {
           </Form>
         </template>
         <template #toolbar-tools>
+          <Button class="mr-2" @click="handleCartInput">
+            {{ $t('packagingOperation.cartInput') }}
+          </Button>
           <Button class="mr-2" @click="handleCartDelete">
             {{ $t('packagingOperation.cartDelete') }}
           </Button>

@@ -93,6 +93,26 @@ export function getLoadingLotList(workSheetCode: string) {
 }
 
 /**
+ * 大车投入
+ * @param data 提交数据
+ * @param data.cartCode 大车编码
+ * @param data.operatorCode 操作人编号
+ * @param data.workSheetCode 工单号
+ * @returns 操作结果
+ * @since 2026-11-20
+ */
+export function cartInput(data: {
+  cartCode: string;
+  operatorCode: string;
+  workSheetCode: string;
+}) {
+  return requestClient.post(
+    `${import.meta.env.VITE_GLOB_MES_MAIN}/human/packing/cartInput`,
+    data,
+  );
+}
+
+/**
  * 大车删除
  * @param data 提交数据
  * @param data.cartCode 大车编码
