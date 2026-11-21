@@ -80,6 +80,12 @@ export interface EndWorkSheetItem {
   id: number;
   /** 工单编号 */
   workSheetCode: string;
+  /** 产品编号 */
+  productCode?: string;
+  /** 产品名称 */
+  productName?: string;
+  /** 指示日期 */
+  planDateStart?: string;
 }
 
 /** 已完成工单查询参数 */

@@ -1,7 +1,8 @@
 <script lang="ts" setup>
 import type { VxeGridListeners, VxeGridProps } from '#/adapter/vxe-table';
+import type { EndWorkSheetItem } from '#/api';
 
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 
 import { Page } from '@vben/common-ui';
 
@@ -53,11 +54,11 @@ const processTypeOptions = [
   },
 ];
 
-/** 已完成工单下拉选项（中间表格 toolbar-actions 中使用） */
-const workSheetOptions = ref<{ label: string; value: number }[]>([]);
+/** 已完成工单列表（左侧卡片列表数据，保留接口原始字段用于展示） */
+const workSheetList = ref<EndWorkSheetItem[]>([]);
 
 /**
- * 查询已完成工单列表，用于中间表格的工单下拉选项。
+ * 查询已完成工单列表，用于左侧工单卡片列表。
  */
 function handleSearch() {
   getEndWorkSheets({
@@ -65,12 +66,9 @@ function handleSearch() {
     planDateStart: queryParams.value.planDateStart || undefined,
     productCode: queryParams.value.productCode || undefined,
   }).then((res: any) => {
-    workSheetOptions.value = (res ?? []).map((item: any) => ({
-      label: item.workSheetCode,
-      value: item.id,
-    }));
-    // 查询后清空当前选择（选项可能已变化）
-    handleWorkSheetChange();
+    workSheetList.value = res ?? [];
+    // 查询后默认选中第一条工单，联动刷新右侧汇总表格（列表可能已变化）
+    handleWorkSheetChange(workSheetList.value[0]?.id);
   });
 }
 
@@ -83,9 +81,17 @@ function handleReset() {
   handleSearch();
 }
 
-// ========== 中间表格：物料投入数据（allocQty 可编辑，单选） ==========
-/** 当前选中的工单 id（工单下拉联动中间表格数据） */
+// ========== 中间区域：左侧工单列表 + 右侧物料投入数据（allocQty 可编辑，单选） ==========
+/** 当前选中的工单 id（点击左侧工单卡片联动右侧表格数据） */
 const selectedWorkSheetId = ref<number | undefined>(undefined);
+
+/** 当前选中工单编号（右侧表格标题展示） */
+const selectedWorkSheetCode = computed(() => {
+  const hit = workSheetList.value.find(
+    (item) => item.id === selectedWorkSheetId.value,
+  );
+  return hit?.workSheetCode ?? '';
+});
 
 const summaryGridOptions: VxeGridProps<any> = {
   align: 'center',
@@ -104,6 +110,11 @@ const summaryGridOptions: VxeGridProps<any> = {
       minWidth: 110,
     },
     {
+      title: $t('mesInputQuantitySummary.realQty'),
+      field: 'realQty',
+      minWidth: 110,
+    },
+    {
       title: $t('mesInputQuantitySummary.uomkey'),
       field: 'uomkey',
       minWidth: 80,
@@ -117,6 +128,9 @@ const summaryGridOptions: VxeGridProps<any> = {
     },
   ],
   height: 360,
+  // 物料可用性为 E（错误）的行标红
+  rowClassName: ({ row }: any) =>
+    String(row?.sflag) === 'E' ? 'sflag-error-row' : '',
   pagerConfig: {
     enabled: true,
     pageSize: 10,
@@ -229,23 +243,36 @@ function handleSaveAllocQty() {
 }
 
 /**
- * SAP可用性检查：按当前选中工单调用。
+ * SAP可用性检查：按指定工单调用（列表卡片按钮传入工单 id），未指定时使用当前选中工单。
+ * @param {number} workSheetId - 待检查的工单 id。
  * @returns {void} 无返回值。
  * @throws 接口失败时由统一错误处理层提示，此处不额外捕获。
  * @since 2026-11-11 00:00:00
  */
-function handleSapCheck() {
-  if (
-    selectedWorkSheetId.value === null ||
-    selectedWorkSheetId.value === undefined
-  ) {
+function handleSapCheck(workSheetId?: number) {
+  const id = workSheetId ?? selectedWorkSheetId.value;
+  if (id === null || id === undefined) {
     message.warning($t('mesInputQuantitySummary.selectWorkSheetFirst'));
     return;
   }
-  pushIwipConDat(selectedWorkSheetId.value).then(() => {
+  pushIwipConDat(id).then(() => {
     message.success($t('mesInputQuantitySummary.checkSuccess'));
-    summaryGridApi.reload();
+    // 检查的是当前选中工单时刷新右侧汇总表格
+    if (id === selectedWorkSheetId.value) {
+      summaryGridApi.reload();
+    }
   });
+}
+
+/**
+ * 点击工单卡片：切换当前工单并联动刷新右侧汇总表格与下方已分配表格。
+ * @param {EndWorkSheetItem} item - 点击的工单项。
+ * @returns {void} 无返回值。
+ * @since 2026-11-21 00:00:00
+ */
+function handleSelectWorkSheet(item: EndWorkSheetItem) {
+  if (item.id === selectedWorkSheetId.value) return;
+  handleWorkSheetChange(item.id);
 }
 
 // ========== 下方表格：已分配数据（qtyord 可编辑，多选发送） ==========
@@ -258,16 +285,16 @@ const allocatedGridOptions: VxeGridProps<any> = {
   checkboxConfig: { trigger: 'row', highlight: true },
   columns: [
     { type: 'checkbox', width: 50, title: '' },
-    {
-      title: $t('mesInputQuantitySummary.orddat'),
-      field: 'orddat',
-      minWidth: 110,
-    },
-    {
-      title: $t('mesInputQuantitySummary.wareky'),
-      field: 'wareky',
-      minWidth: 100,
-    },
+    // {
+    //   title: $t('mesInputQuantitySummary.orddat'),
+    //   field: 'orddat',
+    //   minWidth: 110,
+    // },
+    // {
+    //   title: $t('mesInputQuantitySummary.wareky'),
+    //   field: 'wareky',
+    //   minWidth: 100,
+    // },
     {
       title: $t('mesInputQuantitySummary.skukey'),
       field: 'skukey',
@@ -278,11 +305,11 @@ const allocatedGridOptions: VxeGridProps<any> = {
       field: 'uomkey',
       minWidth: 80,
     },
-    {
-      title: $t('mesInputQuantitySummary.swerks'),
-      field: 'swerks',
-      minWidth: 110,
-    },
+    // {
+    //   title: $t('mesInputQuantitySummary.swerks'),
+    //   field: 'swerks',
+    //   minWidth: 110,
+    // },
     {
       title: $t('mesInputQuantitySummary.slgort'),
       field: 'slgort',
@@ -293,11 +320,11 @@ const allocatedGridOptions: VxeGridProps<any> = {
       field: 'gift',
       minWidth: 130,
     },
-    {
-      title: $t('mesInputQuantitySummary.orderCs'),
-      field: 'orderCs',
-      minWidth: 110,
-    },
+    // {
+    //   title: $t('mesInputQuantitySummary.orderCs'),
+    //   field: 'orderCs',
+    //   minWidth: 110,
+    // },
     {
       title: $t('mesInputQuantitySummary.trnuid'),
       field: 'trnuid',
@@ -327,9 +354,13 @@ const allocatedGridOptions: VxeGridProps<any> = {
     },
   ],
   height: 300,
-  // 物料可用性为 E（错误）的行标红
-  rowClassName: ({ row }: any) =>
-    String(row?.sflag) === 'E' ? 'sflag-error-row' : '',
+  // 物料可用性为 E（错误）的行标红，为 S（成功）的行标绿
+  rowClassName: ({ row }: any) => {
+    const sflag = String(row?.sflag);
+    if (sflag === 'E') return 'sflag-error-row';
+    if (sflag === 'S') return 'sflag-success-row';
+    return '';
+  },
   pagerConfig: {
     enabled: true,
     pageSize: 10,
@@ -517,41 +548,98 @@ function handleSend() {
       </Form>
     </Card>
 
-    <!-- 2. 物料投入数据（工单下拉联动，allocQty 可编辑保存，单选联动下方表格） -->
-    <Card :body-style="{ padding: '4px' }">
-      <SummaryGrid>
-        <template #toolbar-actions>
-          <span class="mr-2">{{
-            $t('mesInputQuantitySummary.workSheet')
-          }}</span>
-          <Select
-            v-model:value="selectedWorkSheetId"
-            :options="workSheetOptions"
-            :placeholder="$t('mesInputQuantitySummary.workSheetPlaceholder')"
-            style="width: 220px"
-            allow-clear
-            @change="(val: any) => handleWorkSheetChange(val)"
-          />
+    <!-- 2. 工单列表（左）+ 物料投入数据（右，allocQty 可编辑保存，单选联动下方表格） -->
+    <div class="flex items-start gap-4">
+      <!-- 左侧：工单卡片列表 -->
+      <Card
+        class="w-80 shrink-0"
+        :title="$t('mesInputQuantitySummary.workSheetList')"
+        :body-style="{ padding: '0' }"
+      >
+        <template #extra>
+          <span class="text-xs text-gray-500">
+            {{
+              $t('mesInputQuantitySummary.totalWorkSheets', {
+                count: workSheetList.length,
+              })
+            }}
+          </span>
         </template>
-        <template #toolbar-tools>
-          <Button type="primary" @click="handleSaveAllocQty">
-            {{ $t('mesInputQuantitySummary.save') }}
-          </Button>
-          <Button type="primary" @click="handleSapCheck" class="ml-4!">
-            {{ $t('mesInputQuantitySummary.sapCheck') }}
-          </Button>
-        </template>
-        <!-- allocQty（预估差值）可编辑 -->
-        <template #allocQtyEdit="{ row }">
-          <InputNumber
-            v-model:value="row.allocQty"
-            size="small"
-            class="w-full"
-            @change="() => handleAllocQtyChange(row)"
-          />
-        </template>
-      </SummaryGrid>
-    </Card>
+        <div class="h-78 overflow-y-auto">
+          <div
+            v-for="item in workSheetList"
+            :key="item.id"
+            class="cursor-pointer border-b border-gray-100 px-4 py-3 last:border-b-0"
+            :class="
+              selectedWorkSheetId === item.id
+                ? 'bg-blue-50'
+                : 'hover:bg-gray-50'
+            "
+            @click="handleSelectWorkSheet(item)"
+          >
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-semibold text-blue-600">
+                {{ item.workSheetCode }}
+              </span>
+              <Button
+                ghost
+                size="small"
+                type="primary"
+                @click.stop="handleSapCheck(item.id)"
+              >
+                {{ $t('mesInputQuantitySummary.sapCheck') }}
+              </Button>
+            </div>
+            <div
+              class="mt-1 flex items-center justify-between gap-2 text-xs text-gray-500"
+            >
+              <span class="truncate">
+                {{ item.productCode
+                }}{{ item.productName ? ` ${item.productName}` : '' }}
+              </span>
+              <span class="shrink-0">
+                {{ $t('mesInputQuantitySummary.planDateStart') }}:
+                {{ item.planDateStart || '-' }}
+              </span>
+            </div>
+          </div>
+          <div
+            v-if="workSheetList.length === 0"
+            class="py-8 text-center text-xs text-gray-400"
+          >
+            {{ $t('mesInputQuantitySummary.noWorkSheet') }}
+          </div>
+        </div>
+      </Card>
+
+      <!-- 右侧：当前工单的物料投入数据 -->
+      <Card class="min-w-0 flex-1" :body-style="{ padding: '4px' }">
+        <SummaryGrid>
+          <template #toolbar-actions>
+            <span class="font-medium">
+              {{ $t('mesInputQuantitySummary.currentWorkSheet') }}
+              <span class="ml-1 font-bold">{{
+                selectedWorkSheetCode || '-'
+              }}</span>
+            </span>
+          </template>
+          <template #toolbar-tools>
+            <Button type="primary" @click="handleSaveAllocQty">
+              {{ $t('mesInputQuantitySummary.save') }}
+            </Button>
+          </template>
+          <!-- allocQty（预估差值）可编辑 -->
+          <template #allocQtyEdit="{ row }">
+            <InputNumber
+              v-model:value="row.allocQty"
+              size="small"
+              class="w-full"
+              @change="() => handleAllocQtyChange(row)"
+            />
+          </template>
+        </SummaryGrid>
+      </Card>
+    </div>
 
     <!-- 3. 已分配数据（随中间表格单选/工单变动刷新，qtyord 可编辑保存） -->
     <Card class="mt-4!" :body-style="{ padding: '4px' }">
@@ -582,5 +670,10 @@ function handleSend() {
 /* 物料可用性 sflag 为 E 的行显示红色背景 */
 :deep(.sflag-error-row) {
   background-color: rgb(255 77 79 / 25%) !important;
+}
+
+/* 物料可用性 sflag 为 S 的行显示绿色背景 */
+:deep(.sflag-success-row) {
+  background-color: rgb(82 196 26 / 25%) !important;
 }
 </style>
