@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { VxeGridListeners, VxeGridProps } from '#/adapter/vxe-table';
 
-import { onMounted, onUnmounted, ref, watch } from 'vue';
+import { onMounted, ref, watch } from 'vue';
 
 import {
   Button,
@@ -28,7 +28,6 @@ import {
 } from '#/api';
 import { $t } from '#/locales';
 import PalletChangeDrawer from '#/util/component/drawers/PalletChangeDrawer.vue';
-import useWebSocket from '#/util/websocket-util';
 
 defineOptions({
   name: 'GravityFreeMixerTrayInput',
@@ -436,33 +435,8 @@ function handlePalletChangeClosed() {
 }
 // endregion
 
-// region websocket
-/**
- * 初始化 WebSocket 连接（type=8），并传入消息处理函数。
- */
-const { close: websocketClose } = useWebSocket(readMessage, {
-  webSocketType: 8,
-});
-
-/**
- * 处理 WebSocket 接收到的消息
- * 当接收到消息时，重新加载工单列表与批次 LOT 列表数据
- */
-function readMessage() {
-  gridApi.reload();
-  if (selectedWorkSheet.value) {
-    lotGridApi.reload();
-  }
-}
-// endregion
-
 onMounted(() => {
   gridApi.reload();
-});
-
-onUnmounted(() => {
-  // 组件卸载时主动关闭 WebSocket 连接
-  websocketClose();
 });
 </script>
 

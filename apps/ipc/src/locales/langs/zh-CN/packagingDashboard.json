@@ -3,5 +3,6 @@
   "feedInQty": "进料",
   "manualRejectQty": "排除手动",
   "sublineQty": "子产线",
-  "noData": "暂无数据"
+  "noData": "暂无数据",
+  "subLineCodeMissing": "该产线缺少子产线编码，无法打开"
 }

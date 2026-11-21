@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { VxeGridListeners, VxeGridProps } from '#/adapter/vxe-table';
 
-import { onMounted, ref } from 'vue';
+import { onMounted, onUnmounted, ref } from 'vue';
 
 import {
   Button,
@@ -29,6 +29,7 @@ import {
   updateStae,
 } from '#/api';
 import { $t } from '#/locales';
+import useWebSocket from '#/util/websocket-util';
 
 /**
  * 工序步骤组件标准入参（与作业平台其它 steps 组件保持一致）
@@ -400,6 +401,31 @@ onMounted(() => {
   // 获取当前工序状态，返回 1 时自动模式默认选中
   loadProcessState();
   gridApi.reload();
+});
+
+// region websocket
+/**
+ * 初始化 WebSocket 连接（type=8），并传入消息处理函数。
+ */
+const { close: websocketClose } = useWebSocket(readMessage, {
+  webSocketType: 8,
+});
+
+/**
+ * 处理 WebSocket 接收到的消息
+ * 当接收到消息时，重新加载工单列表与批次 LOT 列表数据
+ */
+function readMessage() {
+  gridApi.reload();
+  if (selectedWorkSheet.value) {
+    lotGridApi.reload();
+  }
+}
+// endregion
+
+onUnmounted(() => {
+  // 组件卸载时主动关闭 WebSocket 连接
+  websocketClose();
 });
 </script>
 

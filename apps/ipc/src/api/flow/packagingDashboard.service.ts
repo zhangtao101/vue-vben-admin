@@ -17,6 +17,10 @@ export interface PackagingDashboardItem {
   subLineNameA: string;
   /** 下面的包装产线名称 */
   subLineNameB: null | string;
+  /** 上面的子产线编码（点击看板上栏打开包装进度抽屉时使用） */
+  subLineCodeA?: null | string;
+  /** 下面的子产线编码（点击看板下栏打开包装进度抽屉时使用） */
+  subLineCodeB?: null | string;
   /** 上面的子产线 */
   sublineQtyA: null | number;
   /** 下面的子产线 */

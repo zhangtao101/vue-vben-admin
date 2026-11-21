@@ -3,5 +3,6 @@
   "feedInQty": "Feed In",
   "manualRejectQty": "Manual Reject",
   "sublineQty": "Sub Line",
-  "noData": "No Data"
+  "noData": "No Data",
+  "subLineCodeMissing": "The sub line code is missing and cannot be opened"
 }

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { VxeGridListeners, VxeGridProps } from '#/adapter/vxe-table';
 
-import { onMounted, reactive, ref, watch } from 'vue';
+import { onMounted, onUnmounted, reactive, ref, watch } from 'vue';
 
 import {
   Button,
@@ -28,6 +28,7 @@ import {
 } from '#/api';
 import { $t } from '#/locales';
 import { useProductionPerformanceStore } from '#/store';
+import useWebSocket from '#/util/websocket-util';
 
 /**
  * 工序步骤组件标准入参（与作业平台其它 steps 组件保持一致）
@@ -326,6 +327,31 @@ function handleCancelPerformance() {
   });
 }
 // endregion
+
+// region websocket
+/**
+ * 初始化 WebSocket 连接（type=7），并传入消息处理函数。
+ */
+const { close: websocketClose } = useWebSocket(readMessage, {
+  webSocketType: 7,
+});
+
+/**
+ * 处理 WebSocket 接收到的消息
+ * 当接收到消息时，重新加载子工单列表（其查询会清空选中并连带刷新右侧完工记录列表）
+ */
+function readMessage() {
+  loadWorkSheetOptions();
+  if (queryForm.workSheetCode) {
+    lotGridApi.reload();
+  }
+}
+// endregion
+
+onUnmounted(() => {
+  // 组件卸载时主动关闭 WebSocket 连接
+  websocketClose();
+});
 </script>
 
 <template>

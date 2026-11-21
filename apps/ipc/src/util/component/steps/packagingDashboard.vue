@@ -2,18 +2,20 @@
 import type { PackagingDashboardItem } from '#/api';
 
 /**
- * [INPUT]: 依赖 vue、ant-design-vue（Card/Col/Empty/Row/Spin）、#/api 的 getPackagingDashboard 接口、#/locales 国际化。
+ * [INPUT]: 依赖 vue、ant-design-vue（Card/Col/Drawer/Empty/Row/Spin）、#/api 的 getPackagingDashboard 接口、#/locales 国际化、packagingProgress 包装工作进度步骤组件。
  * [OUTPUT]: 对外提供 PackagingDashboard 包装看板步骤组件（步骤组件标准入参 functionId/workstationCode/processCode）。
- * [POS]: 属于包装工序步骤组件，页面为四栏 Row 布局，每栏展示上下两条包装产线的名称与三个指标数，并按 stateA/stateB 渲染状态背景色。
+ * [POS]: 属于包装工序步骤组件，页面为四栏 Row 布局，每栏展示上下两条包装产线的名称与三个指标数，并按 stateA/stateB 渲染状态背景色；点击上/下栏区块按对应子产线编码打开包装工作进度抽屉（从上向下展开、高度铺满）。
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  * [TIME]: 2026-10-08 00:00:00
  */
 import { onMounted, ref } from 'vue';
 
-import { Card, Col, Empty, Row, Spin } from 'ant-design-vue';
+import { Card, Col, Drawer, Empty, message, Row, Spin } from 'ant-design-vue';
 
 import { getPackagingDashboard } from '#/api';
 import { $t } from '#/locales';
+
+import PackagingProgress from './packagingProgress.vue';
 
 defineOptions({
   name: 'PackagingDashboard',
@@ -86,7 +88,11 @@ function getPositionClassList(
   positionIndex: number,
 ) {
   const bgClass = getStateBgClass(item, position);
-  const classes = [bgClass, bgClass ? 'rounded-md px-3 pt-2 pb-3' : 'pb-3'];
+  const classes = [
+    bgClass,
+    'cursor-pointer',
+    bgClass ? 'rounded-md px-3 pt-2 pb-3' : 'pb-3',
+  ];
   if (positionIndex < positions.length - 1) {
     classes.push('mb-3');
     if (!bgClass) classes.push('border-b border-gray-200');
@@ -148,6 +154,30 @@ function loadDashboard() {
     });
 }
 
+/** 包装工作进度抽屉显示状态 */
+const progressDrawerVisible = ref(false);
+/** 当前点击的子产线编码（传入包装进度组件，优先于其本地记录的子产线） */
+const activeSubLineCode = ref('');
+
+/**
+ * 点击看板上/下栏区块：记录对应子产线编码并打开包装工作进度抽屉。
+ * @param item 看板单条数据
+ * @param position A 上栏 / B 下栏
+ */
+function handlePositionClick(
+  item: PackagingDashboardItem,
+  position: 'A' | 'B',
+) {
+  const subLineCode = String((item as any)?.[`subLineCode${position}`] ?? '');
+  // 无子产线编码时提示并不打开抽屉
+  if (!subLineCode) {
+    message.warning($t('packagingDashboard.subLineCodeMissing'));
+    return;
+  }
+  activeSubLineCode.value = subLineCode;
+  progressDrawerVisible.value = true;
+}
+
 onMounted(() => {
   loadDashboard();
 });
@@ -176,6 +206,7 @@ onMounted(() => {
               v-for="(position, positionIndex) in positions"
               :key="position"
               :class="getPositionClassList(item, position, positionIndex)"
+              @click="handlePositionClick(item, position)"
             >
               <!-- 产线名称 -->
               <div
@@ -218,6 +249,24 @@ onMounted(() => {
         </Col>
       </Row>
     </Spin>
+
+    <!-- 包装工作进度抽屉：从上向下展开、高度铺满，按点击的子产线编码打开 -->
+    <Drawer
+      v-model:open="progressDrawerVisible"
+      :title="$t('packagingProgress.title')"
+      placement="top"
+      height="100%"
+      :destroy-on-close="true"
+      :body-style="{ padding: '16px' }"
+    >
+      <PackagingProgress
+        :workstation-code="workstationCode"
+        :function-id="functionId"
+        :process-type="4"
+        :process-code="processCode"
+        :initial-sub-line-code="activeSubLineCode"
+      />
+    </Drawer>
   </div>
 </template>
 

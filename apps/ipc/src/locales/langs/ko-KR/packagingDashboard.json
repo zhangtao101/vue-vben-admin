@@ -3,5 +3,6 @@
   "feedInQty": "투입",
   "manualRejectQty": "수동 배제",
   "sublineQty": "하위 라인",
-  "noData": "데이터 없음"
+  "noData": "데이터 없음",
+  "subLineCodeMissing": "해당 라인에 하위 라인 코드가 없어 열 수 없습니다"
 }

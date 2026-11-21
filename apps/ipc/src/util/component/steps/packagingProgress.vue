@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * [INPUT]: 依赖 #/api 的 getPlanWorkSheet/palletizTransfer/searchSubLinePairsByProcessType/selectLineByWorkSheetId/updateStae 接口、#/store 的 usePackagingProgressStore（已选工单持久化）、#/locales 国际化、ant-design-vue 组件、PackagingMaterialDrawer 包装材料加载/卸载抽屉、SopImageDrawer SOP 图像抽屉、packagingProgressPanel 左右两栏面板子组件。
+ * [INPUT]: 依赖 #/api 的 getPlanWorkSheet/palletizTransfer/searchSubLinePairsByProcessType/selectLineByWorkSheetId/updateStae 接口、#/store 的 usePackagingProgressStore（已选工单持久化）、#/locales 国际化、ant-design-vue 组件、PackagingMaterialDrawer 包装材料加载/卸载抽屉、SopImageDrawer SOP 图像抽屉、packagingProgressPanel 左右两栏面板子组件；支持外部传入 initialSubLineCode 指定初始子产线（优先级高于本地记录）。
  * [OUTPUT]: 对外提供 packagingProgress 包装工序步骤组件（步骤组件标准入参 functionId/bindingId/worksheetCode/equipCode/workstationCode/processType）。
  * [POS]: 属于包装工序步骤组件，负责按工序类型加载左右子产线配对（左栏子产线可选、右栏取配对的 subBLine 字段）、左右两栏各自绑定子产线与工单选择（面板展示由 packagingProgressPanel 子组件渲染）、选中工单的本地持久化与再次进入时的自动恢复、工作开始/结束控制、喷码传输弹窗与 SOP 图像查看。
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
@@ -55,6 +55,8 @@ const props = defineProps({
   processType: { type: Number, default: 4 },
   /** 工序编号，由外部传入 */
   processCode: { type: String, default: '' },
+  /** 外部指定的初始子产线编码，优先级高于本地记录的子产线（包装看板点击产线进入时传入） */
+  initialSubLineCode: { type: String, default: '' },
 });
 
 // region 按钮权限：作业平台开始/结束作业
@@ -517,13 +519,13 @@ function restorePanelSelections() {
     getStationKey(),
     'left',
   );
+  // 外部传入的初始子产线优先级最高，其次为本地记录的左栏子产线
+  const targetSubLineCode =
+    props.initialSubLineCode || leftSaved?.subLineCode || '';
   let tasks: Promise<any>[] = [];
-  if (
-    leftSaved?.subLineCode &&
-    leftSaved.subLineCode !== leftPanel.subLineCode
-  ) {
+  if (targetSubLineCode && targetSubLineCode !== leftPanel.subLineCode) {
     const item = subLineList.value.find(
-      (line: any) => line.subLineCode === leftSaved.subLineCode,
+      (line: any) => line.subLineCode === targetSubLineCode,
     );
     if (item) {
       bindSubLinePair(item);
@@ -714,10 +716,38 @@ const transferForm = ref<any>({
   equipCode: '',
   subLineCode: undefined,
   workSheetCode: '',
+  /** 工单状态（打开弹窗时由来源面板带入，仅用于状态指示灯展示） */
+  state: '',
+  /** 作业状态（打开弹窗时由来源面板带入，仅用于状态指示灯展示） */
+  workState: '',
   /** 包装类型：单包 1 / 多包 2 / 箱包 3 / 全部 4 */
   type: 1,
   isInit: false,
 });
+
+/**
+ * 取传输弹窗工单状态指示灯颜色类：state 为 2 显示绿色实心圆，否则灰色。
+ * @returns {string} 圆点背景色类名（bg-green-500 / bg-gray-400）
+ * @throws 不主动抛出异常。
+ * @since 2026-11-21 00:00:00
+ */
+function getTransferStateDotClass() {
+  return String(transferForm.value.state) === WORK_ORDER_RUNNING_STATE
+    ? 'bg-green-500'
+    : 'bg-gray-400';
+}
+
+/**
+ * 取传输弹窗作业状态指示灯颜色类：workState 为 2 显示绿色实心圆，否则灰色。
+ * @returns {string} 圆点背景色类名（bg-green-500 / bg-gray-400）
+ * @throws 不主动抛出异常。
+ * @since 2026-11-21 00:00:00
+ */
+function getTransferWorkStateDotClass() {
+  return String(transferForm.value.workState) === WORK_ORDER_RUNNING_STATE
+    ? 'bg-green-500'
+    : 'bg-gray-400';
+}
 
 /** 设备选择抽屉引用 */
 const equipmentDrawerRef = ref();
@@ -822,6 +852,8 @@ function openTransfer(panel: any) {
     equipCode: '',
     subLineCode: panel.form.subLineCode,
     workSheetCode,
+    state: panel.form.state ?? '',
+    workState: panel.form.workState ?? '',
     type: 1,
     isInit: false,
   };
@@ -842,6 +874,8 @@ function handleTransferClose() {
     equipCode: '',
     subLineCode: undefined,
     workSheetCode: '',
+    state: '',
+    workState: '',
     type: 1,
     isInit: false,
   };
@@ -996,12 +1030,21 @@ onUnmounted(() => {
         :wrapper-col="{ span: 18 }"
       >
         <FormItem :label="$t('packagingProgress.subLine')" name="subLineCode">
-          <Select
-            v-model:value="transferForm.subLineCode"
-            :options="transferSubLineOptions"
-            :placeholder="$t('packagingProgress.subLinePlaceholder')"
-            allow-clear
-          />
+          <div class="flex items-center gap-2">
+            <Select
+              v-model:value="transferForm.subLineCode"
+              :options="transferSubLineOptions"
+              :placeholder="$t('packagingProgress.subLinePlaceholder')"
+              allow-clear
+              class="flex-1"
+              disabled
+            />
+            <!-- 工单状态指示灯：state === 2 绿色，其余灰色 -->
+            <span
+              class="size-3 shrink-0 rounded-full"
+              :class="getTransferStateDotClass()"
+            ></span>
+          </div>
         </FormItem>
         <FormItem
           :label="$t('packagingProgress.workOrder')"
@@ -1018,12 +1061,14 @@ onUnmounted(() => {
             <span class="shrink-0 ipc-fs-sm text-muted-foreground">
               {{ selectedPlanDateStart }}
             </span>
+            <!-- 工单状态指示灯：workState === 2 绿色，其余灰色 -->
+            <span
+              class="size-3 shrink-0 rounded-full"
+              :class="getTransferWorkStateDotClass()"
+            ></span>
           </div>
         </FormItem>
-        <FormItem
-          :label="$t('packagingProgress.equipCode')"
-          name="equipCode"
-        >
+        <FormItem :label="$t('packagingProgress.equipCode')" name="equipCode">
           <div class="flex items-center gap-2">
             <Input
               :value="transferEquipmentName"
@@ -1062,5 +1107,5 @@ onUnmounted(() => {
         @select="handleTransferEquipmentSelect"
       />
     </Modal>
-</div>
+  </div>
 </template>
