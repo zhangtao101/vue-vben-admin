@@ -31,6 +31,8 @@
   "ifProcessedCannotSend": "处理标记为 Y 的数据不允许发送",
   "orddat": "生产日期",
   "wareky": "中心",
+  "ordnum": "SAP指示单号",
+  "orditm": "SAP指示单号项号",
   "skukey": "投料料号",
   "qtyord": "投料量",
   "realQty": "真实投入量",
@@ -43,5 +45,6 @@
   "matnr": "原材料投入对象",
   "allocQty": "预估差值",
   "sflag": "物料可用性",
-  "ifProcessFlag": "发送状态"
+  "ifProcessFlag": "发送状态",
+  "ifErrorMsg": "发送信息"
 }

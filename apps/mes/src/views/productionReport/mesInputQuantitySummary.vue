@@ -296,6 +296,16 @@ const allocatedGridOptions: VxeGridProps<any> = {
     //   minWidth: 100,
     // },
     {
+      title: $t('mesInputQuantitySummary.ordnum'),
+      field: 'ordnum',
+      minWidth: 130,
+    },
+    {
+      title: $t('mesInputQuantitySummary.orditm'),
+      field: 'orditm',
+      minWidth: 130,
+    },
+    {
       title: $t('mesInputQuantitySummary.skukey'),
       field: 'skukey',
       minWidth: 110,
@@ -341,16 +351,21 @@ const allocatedGridOptions: VxeGridProps<any> = {
       minWidth: 110,
     },
     {
-      title: $t('mesInputQuantitySummary.ifProcessFlag'),
-      field: 'ifProcessFlag',
-      minWidth: 110,
-    },
-    {
       title: $t('mesInputQuantitySummary.qtyord'),
       field: 'qtyord',
       minWidth: 120,
       slots: { default: 'qtyordEdit' },
       fixed: 'right',
+    },
+    {
+      title: $t('mesInputQuantitySummary.ifProcessFlag'),
+      field: 'ifProcessFlag',
+      minWidth: 110,
+    },
+    {
+      title: $t('mesInputQuantitySummary.ifErrorMsg'),
+      field: 'ifErrorMsg',
+      minWidth: 160,
     },
   ],
   height: 300,

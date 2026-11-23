@@ -31,6 +31,8 @@
   "ifProcessedCannotSend": "처리 플래그가 Y인 데이터는 전송할 수 없습니다",
   "orddat": "생산일자",
   "wareky": "센터",
+  "ordnum": "SAP 지시 번호",
+  "orditm": "SAP 지시 항목 번호",
   "skukey": "투입자재코드",
   "qtyord": "투입량",
   "realQty": "실제 투입량",
@@ -43,5 +45,6 @@
   "matnr": "원자재 투입대상",
   "allocQty": "예상차액",
   "sflag": "자재 가용성",
-  "ifProcessFlag": "전송상태"
+  "ifProcessFlag": "전송상태",
+  "ifErrorMsg": "전송 메시지"
 }

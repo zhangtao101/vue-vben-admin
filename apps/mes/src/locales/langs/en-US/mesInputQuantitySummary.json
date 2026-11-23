@@ -31,6 +31,8 @@
   "ifProcessedCannotSend": "Data with process flag Y cannot be sent",
   "orddat": "Produce Date",
   "wareky": "Center",
+  "ordnum": "SAP Order No.",
+  "orditm": "SAP Order Item No.",
   "skukey": "Input Material No.",
   "qtyord": "Input Qty",
   "realQty": "Actual Input Qty",
@@ -43,5 +45,6 @@
   "matnr": "Raw Material Target",
   "allocQty": "Est. Difference",
   "sflag": "Material Availability",
-  "ifProcessFlag": "Send Status"
+  "ifProcessFlag": "Send Status",
+  "ifErrorMsg": "Send Message"
 }
