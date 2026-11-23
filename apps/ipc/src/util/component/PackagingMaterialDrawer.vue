@@ -428,44 +428,43 @@ function handleScan() {
     message.warning($t('packagingMaterialDrawer.scanEmpty'));
     return;
   }
-  selectPalletLabel(label)
-    .then((res: any) => {
-      if (!res) {
-        message.error($t('packagingMaterialDrawer.scanFail'));
-        return;
-      }
-      // 校验物料是否属于当前工序 BOM：BOM 中不存在该物料编码则提示并不入列表
-      const bomRows: any[] = bomGridApi.grid?.getTableData().fullData ?? [];
-      const matched = bomRows.some(
-        (b: any) => b.materialCode === res.materialCode,
-      );
-      if (!matched) {
-        message.warning($t('packagingMaterialDrawer.labelNotApplicable'));
-        return;
-      }
-      const row = {
-        ...res,
-        loadQty: res.actualWt ?? res.loadQty ?? 1,
-        // 包装类型取当前选中设备的 model
-        packType: Number(selectedEquipments.value[0]?.model),
-      };
-      // 根据 scanLabel 判重：已存在则覆盖原记录，否则追加
-      const index = loadData.value.findIndex(
-        (r) => r.scanLabel === row.scanLabel,
-      );
-      // 记录扫码时的加载数量快照，仅用于卸载输入框的最大值判断
-      row.actualWtCopy = row.actualWt;
-      if (index === -1) {
-        loadData.value.push(row);
-        message.success($t('packagingMaterialDrawer.scanSuccess'));
-      } else {
-        loadData.value.splice(index, 1, row);
-        message.info($t('packagingMaterialDrawer.scanUpdated'));
-      }
-      loadGridApi.grid.loadData([...loadData.value]);
-      // 清空扫码框，便于连续扫码
-      drawerQuery.tagId = '';
-    });
+  selectPalletLabel(label).then((res: any) => {
+    if (!res) {
+      message.error($t('packagingMaterialDrawer.scanFail'));
+      return;
+    }
+    // 校验物料是否属于当前工序 BOM：BOM 中不存在该物料编码则提示并不入列表
+    const bomRows: any[] = bomGridApi.grid?.getTableData().fullData ?? [];
+    const matched = bomRows.some(
+      (b: any) => b.materialCode === res.materialCode,
+    );
+    if (!matched) {
+      message.warning($t('packagingMaterialDrawer.labelNotApplicable'));
+      return;
+    }
+    const row = {
+      ...res,
+      loadQty: res.actualWt ?? res.loadQty ?? 1,
+      // 包装类型取当前选中设备的 model
+      packType: Number(selectedEquipments.value[0]?.model),
+    };
+    // 根据 scanLabel 判重：已存在则覆盖原记录，否则追加
+    const index = loadData.value.findIndex(
+      (r) => r.scanLabel === row.scanLabel,
+    );
+    // 记录扫码时的加载数量快照，仅用于卸载输入框的最大值判断
+    row.actualWtCopy = row.actualWt;
+    if (index === -1) {
+      loadData.value.push(row);
+      message.success($t('packagingMaterialDrawer.scanSuccess'));
+    } else {
+      loadData.value.splice(index, 1, row);
+      message.info($t('packagingMaterialDrawer.scanUpdated'));
+    }
+    loadGridApi.grid.loadData([...loadData.value]);
+    // 清空扫码框，便于连续扫码
+    drawerQuery.tagId = '';
+  });
 }
 
 /**
@@ -556,6 +555,8 @@ function handleUnloadConfirm() {
     handleUnloadClose();
     // 卸载成功后重新加载加载列表
     loadGridApi.reload();
+    // 通知父组件刷新（与加载成功后的 refresh 事件保持一致）
+    emit('refresh');
   });
 }
 

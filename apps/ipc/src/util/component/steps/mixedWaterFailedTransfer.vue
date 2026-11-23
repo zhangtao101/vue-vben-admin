@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
-import { onMounted, ref } from 'vue';
+import { onMounted, onUnmounted, ref } from 'vue';
 
 // eslint-disable-next-line n/no-extraneous-import
 import { Icon } from '@iconify/vue';
@@ -33,6 +33,7 @@ import {
   selectTranseLot,
 } from '#/api';
 import { $t } from '#/locales';
+import useWebSocket from '#/util/websocket-util';
 
 defineOptions({ name: 'MixedWaterFailedTransfer' });
 
@@ -230,7 +231,7 @@ async function queryRightList() {
       } else {
         // 无有效 seqNo 的行顺次放入第一个空位
         const idx = slots.findIndex((r: any) => isEmptyRightRow(r));
-        if (idx >= 0) {
+        if (idx !== -1) {
           row.seqNo = idx + 1;
           slots[idx] = row;
         }
@@ -492,6 +493,28 @@ function handleDeviceTransfer() {
 onMounted(() => {
   // 产线查询仅页面加载时执行一次
   loadLineTabs();
+});
+
+// region websocket
+/**
+ * 初始化 WebSocket 连接（type=13），并传入消息处理函数。
+ */
+const { close: websocketClose } = useWebSocket(readMessage, {
+  webSocketType: 13,
+});
+
+/**
+ * 处理 WebSocket 接收到的消息
+ * 当接收到消息时，重新加载左右两表数据
+ */
+function readMessage() {
+  reloadTables();
+}
+// endregion
+
+onUnmounted(() => {
+  // 组件卸载时主动关闭 WebSocket 连接
+  websocketClose();
 });
 </script>
 

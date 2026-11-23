@@ -28,6 +28,7 @@
   "fullLabel": "팔레트 번호",
   "fullUse": "종이 포대 투입 여부",
   "looseUse": "산적 투입 여부",
+  "isStart": "시작 여부",
   "looseLabel": "산적 팔레트 번호",
   "loadList": "로드 목록",
   "palletLabel": "팔레트 번호",

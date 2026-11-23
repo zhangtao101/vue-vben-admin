@@ -8,12 +8,13 @@ import type { PackagingDashboardItem } from '#/api';
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  * [TIME]: 2026-10-08 00:00:00
  */
-import { onMounted, ref } from 'vue';
+import { onMounted, onUnmounted, ref } from 'vue';
 
 import { Card, Col, Drawer, Empty, message, Row, Spin } from 'ant-design-vue';
 
 import { getPackagingDashboard } from '#/api';
 import { $t } from '#/locales';
+import useWebSocket from '#/util/websocket-util';
 
 import PackagingProgress from './packagingProgress.vue';
 
@@ -180,6 +181,30 @@ function handlePositionClick(
 
 onMounted(() => {
   loadDashboard();
+});
+
+// region websocket
+/**
+ * 初始化 WebSocket 连接（type=7），并传入消息处理函数。
+ */
+const { close: websocketClose } = useWebSocket(readMessage, {
+  webSocketType: 7,
+});
+
+/**
+ * 处理 WebSocket 接收到的消息
+ * 当接收到消息时，重新加载看板数据（抽屉打开期间不刷新，避免打断操作）
+ */
+function readMessage() {
+  if (!progressDrawerVisible.value) {
+    loadDashboard();
+  }
+}
+// endregion
+
+onUnmounted(() => {
+  // 组件卸载时主动关闭 WebSocket 连接
+  websocketClose();
 });
 </script>
 

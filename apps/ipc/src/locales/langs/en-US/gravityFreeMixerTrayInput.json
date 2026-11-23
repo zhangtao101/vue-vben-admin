@@ -28,6 +28,7 @@
   "fullLabel": "Pallet No.",
   "fullUse": "Paper Bag Used",
   "looseUse": "Loose Used",
+  "isStart": "Started",
   "looseLabel": "Loose Pallet Label",
   "loadList": "Load List",
   "palletLabel": "Pallet No.",

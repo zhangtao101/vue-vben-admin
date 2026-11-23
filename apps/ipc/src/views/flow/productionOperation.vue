@@ -86,6 +86,7 @@ function operationItemChange() {
     (data: any[]) => {
       // 接口数据转工步列表格式：id 对应 id，functionType 对应 type，
       // functionTypeName 对应 title，status 默认 1
+      // 测试状态下会注释, 提交的时候需要打开
       stepList.value = (data || []).map((item: any) => ({
         id: item.id,
         title: item.functionTypeName,

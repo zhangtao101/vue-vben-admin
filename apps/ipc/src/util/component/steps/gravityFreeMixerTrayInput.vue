@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { VxeGridListeners, VxeGridProps } from '#/adapter/vxe-table';
 
-import { onMounted, ref, watch } from 'vue';
+import { onMounted, onUnmounted, ref, watch } from 'vue';
 
 import {
   Button,
@@ -28,6 +28,7 @@ import {
 } from '#/api';
 import { $t } from '#/locales';
 import PalletChangeDrawer from '#/util/component/drawers/PalletChangeDrawer.vue';
+import useWebSocket from '#/util/websocket-util';
 
 defineOptions({
   name: 'GravityFreeMixerTrayInput',
@@ -217,6 +218,15 @@ function getLotColumns(): any[] {
       title: $t('gravityFreeMixerTrayInput.looseUse'),
       minWidth: 120,
       slots: { default: 'useCell' },
+    });
+  }
+  // 混合水（processType === 1）末尾新增"是否开始"列：state != 1 时选中
+  if (props.processType === 1) {
+    columns.push({
+      field: 'state',
+      title: $t('gravityFreeMixerTrayInput.isStart'),
+      minWidth: 120,
+      slots: { default: 'startCell' },
     });
   }
   return columns;
@@ -438,6 +448,46 @@ function handlePalletChangeClosed() {
 onMounted(() => {
   gridApi.reload();
 });
+
+// region websocket
+/**
+ * 初始化 WebSocket 连接（type=8），并传入消息处理函数。
+ * 仅混合水工序（processType === 1）需要连接，其余工序不自动连接。
+ */
+const { close: websocketClose, connect: websocketConnect } = useWebSocket(
+  readMessage,
+  { webSocketType: 8 },
+  props.processType === 1,
+);
+
+// 工序类型变化时，按需建立/关闭 WebSocket 连接
+watch(
+  () => props.processType,
+  (val) => {
+    if (val === 1) {
+      void websocketConnect();
+    } else {
+      websocketClose();
+    }
+  },
+);
+
+/**
+ * 处理 WebSocket 接收到的消息
+ * 当接收到消息时，重新加载工单列表与批次 LOT 列表数据
+ */
+function readMessage() {
+  gridApi.reload();
+  if (selectedWorkSheet.value) {
+    lotGridApi.reload();
+  }
+}
+// endregion
+
+onUnmounted(() => {
+  // 组件卸载时主动关闭 WebSocket 连接
+  websocketClose();
+});
 </script>
 
 <template>
@@ -517,6 +567,10 @@ onMounted(() => {
             </template>
             <template #useCell="{ row, column }">
               <Checkbox :checked="Number(row[column.field]) === 1" disabled />
+            </template>
+            <!-- 是否开始：state != 1 时选中（不可选择） -->
+            <template #startCell="{ row }">
+              <Checkbox :checked="Number(row.state) !== 1" disabled />
             </template>
           </LotGrid>
         </Card>

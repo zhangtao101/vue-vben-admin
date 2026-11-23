@@ -28,6 +28,7 @@
   "fullLabel": "托盘编号",
   "fullUse": "纸袋是否投入",
   "looseUse": "散装是否投入",
+  "isStart": "是否开始",
   "looseLabel": "散装托盘编号",
   "loadList": "装载列表",
   "palletLabel": "托盘编号",

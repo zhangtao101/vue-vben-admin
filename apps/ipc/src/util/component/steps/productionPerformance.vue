@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { VxeGridListeners, VxeGridProps } from '#/adapter/vxe-table';
 
-import { onMounted, onUnmounted, reactive, ref, watch } from 'vue';
+import { nextTick, onMounted, onUnmounted, reactive, ref, watch } from 'vue';
 
 import {
   Button,
@@ -83,28 +83,33 @@ function loadWorkSheetOptions() {
 onMounted(() => {
   loadWorkSheetOptions().then(() => {
     // 恢复上次保存的搜索条件：仅当下拉选项中存在该工单时回显并自动查询
+    // 选中子工单由 query 回调中的恢复逻辑按保存的 lotCode 回显
     const saved = performanceStore.getQuery(getStationKey());
     if (
       saved?.workSheetCode &&
       workSheetOptions.value.some((item) => item.value === saved.workSheetCode)
     ) {
       queryForm.workSheetCode = saved.workSheetCode;
-      handleQuery();
+      lotGridApi.reload();
     }
   });
 });
 
 function handleQuery() {
-  // 重新查询时清空左侧选中，右侧未选中则不再请求数据
+  // 重新查询时清空左侧选中（含保存的选中记录），右侧未选中则不再请求数据
   selectedLot.value = null;
+  lotGridApi.grid?.clearRadioRow?.();
+  performanceStore.setSelection(getStationKey(), undefined);
   productionGridApi.reload();
   lotGridApi.reload();
 }
 
 function handleReset() {
   queryForm.workSheetCode = '';
-  // 重置时同样清空左侧选中
+  // 重置时同样清空左侧选中（含保存的选中记录）
   selectedLot.value = null;
+  lotGridApi.grid?.clearRadioRow?.();
+  performanceStore.setSelection(getStationKey(), undefined);
   productionGridApi.reload();
   lotGridApi.reload();
 }
@@ -145,21 +150,50 @@ const lotGridOptions: VxeGridProps<any> = {
   height: 550,
   stripe: true,
   pagerConfig: { enabled: false },
-  radioConfig: { highlight: true, trigger: 'row' },
-  rowConfig: { isHover: true },
+  // reserve 配合 keyField：重新加载后按 lotCode 自动恢复单选状态
+  radioConfig: { highlight: true, trigger: 'row', reserve: true },
+  rowConfig: { isHover: true, keyField: 'lotCode' },
   toolbarConfig: { custom: false, refresh: false, zoom: false },
   proxyConfig: {
     ajax: {
       query: () => {
-        // 左侧列表重新加载后原选中行失效，清空选中并同步刷新右侧
-        selectedLot.value = null;
-        productionGridApi.reload();
         if (!queryForm.workSheetCode) {
+          // 未选择工单：清空左侧数据与选中，并刷新右侧为空
+          selectedLot.value = null;
+          lotGridApi.grid?.clearRadioRow?.();
+          productionGridApi.reload();
           return Promise.resolve({ items: [] });
         }
-        return getWorkLot(queryForm.workSheetCode).then((res: any) => ({
-          items: Array.isArray(res) ? res : [],
-        }));
+        return getWorkLot(queryForm.workSheetCode).then((res: any) => {
+          const items = Array.isArray(res) ? res : [];
+          // 等数据加载完成后校验/恢复单选状态
+          nextTick(() => {
+            const current = lotGridApi.grid?.getRadioRecord?.();
+            if (current) {
+              // 选中行仍存在（reserve 已恢复高亮）：同步为最新行对象
+              selectedLot.value = current;
+              return;
+            }
+            // 当前无选中：尝试按 store 中保存的 lotCode 恢复（再次进入页面时）
+            const savedLotCode = performanceStore.getSelection(getStationKey());
+            const hit = savedLotCode
+              ? items.find((item: any) => item?.lotCode === savedLotCode)
+              : null;
+            if (hit) {
+              lotGridApi.grid?.setRadioRow?.(hit);
+              selectedLot.value = hit;
+              productionGridApi.reload();
+              return;
+            }
+            if (selectedLot.value) {
+              // 原选中行已不在新数据中：清空选中（含保存记录）并刷新右侧
+              selectedLot.value = null;
+              performanceStore.setSelection(getStationKey(), undefined);
+              productionGridApi.reload();
+            }
+          });
+          return { items };
+        });
       },
     },
   },
@@ -169,6 +203,8 @@ const lotGridOptions: VxeGridProps<any> = {
 const lotGridEvents: VxeGridListeners<any> = {
   radioChange: ({ row }: any) => {
     selectedLot.value = row ?? null;
+    // 保存选中的子工单，关闭页面后再次进入时自动恢复
+    performanceStore.setSelection(getStationKey(), row?.lotCode);
     productionGridApi.reload();
   },
 };

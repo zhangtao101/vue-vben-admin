@@ -5,8 +5,8 @@ import { defineStore } from 'pinia';
 /** 本地持久化存储 key */
 const STORAGE_KEY = 'ipc_production_performance_query';
 
-/** 工作站编码 → 查询条件 */
-type QueryMap = Record<string, { workSheetCode?: string }>;
+/** 工作站编码 → 查询条件与左侧选中子工单 */
+type QueryMap = Record<string, { workSheetCode?: string; lotCode?: string }>;
 
 /**
  * 从 localStorage 读取已保存的查询条件
@@ -60,8 +60,36 @@ export const useProductionPerformanceStore = defineStore(
      * @since 2026-11-18 00:00:00
      */
     function setQuery(stationKey: string, query: { workSheetCode?: string }) {
-      queries.value = { ...queries.value, [stationKey]: { ...query } };
+      queries.value = {
+        ...queries.value,
+        [stationKey]: { ...queries.value[stationKey], ...query },
+      };
       persist();
+    }
+
+    /**
+     * 保存指定工作站左栏选中的子工单（用于关闭页面后再次打开时恢复）
+     * @param {string} stationKey - 工作站标识
+     * @param {string | undefined} lotCode - 子工单 lotCode，清空时传 undefined
+     * @returns {void} 无返回值，写入后立即持久化
+     * @since 2026-11-23 00:00:00
+     */
+    function setSelection(stationKey: string, lotCode?: string) {
+      queries.value = {
+        ...queries.value,
+        [stationKey]: { ...queries.value[stationKey], lotCode },
+      };
+      persist();
+    }
+
+    /**
+     * 查询指定工作站左栏已保存的选中子工单
+     * @param {string} stationKey - 工作站标识
+     * @returns {string | undefined} 已保存的 lotCode，未保存时返回 undefined
+     * @since 2026-11-23 00:00:00
+     */
+    function getSelection(stationKey: string) {
+      return queries.value[stationKey]?.lotCode;
     }
 
     /**
@@ -78,6 +106,8 @@ export const useProductionPerformanceStore = defineStore(
       queries,
       getQuery,
       setQuery,
+      setSelection,
+      getSelection,
       $reset,
     };
   },
