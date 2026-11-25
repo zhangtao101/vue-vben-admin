@@ -326,5 +326,15 @@
   "manufacturerName": "공급업체 명칭",
   "inputManufacturerCode": "공급업체 코드를 입력하세요",
   "inputManufacturerName": "공급업체 명칭을 입력하세요",
-  "supplierDetail": "공급업체 상세"
+  "supplierDetail": "공급업체 상세",
+  "productClassCode": "제품 유형 코드",
+  "productClassName": "제품 유형명",
+  "productFeature": "특징",
+  "inputProductClassCode": "제품 유형 코드를 입력하세요",
+  "inputProductClassName": "제품 유형명을 입력하세요",
+  "inputProductFeature": "특징을 입력하세요",
+  "viewProducts": "연관 제품 조회",
+  "associatedProducts": "연관 제품",
+  "bindProduct": "제품 바인딩",
+  "pleaseSelectProduct": "제품을 먼저 선택하세요"
 }

@@ -326,5 +326,15 @@
   "manufacturerName": "Supplier Name",
   "inputManufacturerCode": "Please input supplier code",
   "inputManufacturerName": "Please input supplier name",
-  "supplierDetail": "Supplier Detail"
+  "supplierDetail": "Supplier Detail",
+  "productClassCode": "Product Type Code",
+  "productClassName": "Product Type Name",
+  "productFeature": "Feature",
+  "inputProductClassCode": "Please input product type code",
+  "inputProductClassName": "Please input product type name",
+  "inputProductFeature": "Please input feature",
+  "viewProducts": "View Products",
+  "associatedProducts": "Associated Products",
+  "bindProduct": "Bind Product",
+  "pleaseSelectProduct": "Please select products first"
 }

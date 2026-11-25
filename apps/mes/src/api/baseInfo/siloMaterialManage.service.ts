@@ -153,3 +153,14 @@ export async function listMaterialInfos(params: MaterialInfoParams) {
     `${import.meta.env.VITE_GLOB_MES_MAIN}/base/materialInfo/list/search?${qs.stringify(params)}`,
   );
 }
+
+/**
+ * 展示所有未绑定产品类型的物料（下拉选择）
+ * @param params 物料查询参数（与 listMaterialInfos 一致：materialCode 物料编号、materialName 物料名称）
+ * @returns 物料列表
+ */
+export async function listUnboundMaterialInfos(params: MaterialInfoParams) {
+  return requestClient.get<MaterialInfoResult>(
+    `${import.meta.env.VITE_GLOB_MES_MAIN}/base/materialInfo/list/unbound?${qs.stringify(params)}`,
+  );
+}

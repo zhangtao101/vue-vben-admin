@@ -166,6 +166,15 @@ const editRules = ref<any>({
 const equipmentTypeOptions = [
   { value: 1, label: $t('equip.workEquipment') },
   { value: 2, label: $t('equip.palletizer') },
+  { value: 3, label: $t('equip.singleJetPrinter') },
+  { value: 4, label: $t('equip.multiJetPrinter') },
+  { value: 5, label: $t('equip.boxJetPrinter') },
+  { value: 6, label: $t('equip.singleCodeReader') },
+  { value: 7, label: $t('equip.multiCodeReader') },
+  { value: 8, label: $t('equip.boxCodeReader') },
+  { value: 9, label: $t('equip.singleWeigher') },
+  { value: 10, label: $t('equip.multiWeigher') },
+  { value: 11, label: $t('equip.boxWeigher') },
 ];
 
 // 参数模式选项：单包 3 / 多包 4 / 料包 5（仅打包机 processType=4 时展示）

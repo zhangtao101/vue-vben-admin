@@ -326,5 +326,15 @@
   "manufacturerName": "供应商名称",
   "inputManufacturerCode": "请输入供应商编码",
   "inputManufacturerName": "请输入供应商名称",
-  "supplierDetail": "供应商详情"
+  "supplierDetail": "供应商详情",
+  "productClassCode": "产品类型编号",
+  "productClassName": "产品类型名称",
+  "productFeature": "特征",
+  "inputProductClassCode": "请输入产品类型编号",
+  "inputProductClassName": "请输入产品类型名称",
+  "inputProductFeature": "请输入特征",
+  "viewProducts": "查看关联产品",
+  "associatedProducts": "关联产品",
+  "bindProduct": "绑定产品",
+  "pleaseSelectProduct": "请先选择产品"
 }

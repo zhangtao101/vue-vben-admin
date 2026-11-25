@@ -21,6 +21,7 @@ export * from './productionLineManage.service';
 export * from './productionLineStaffBind.service';
 export * from './productionLineStaffRegister.service';
 export * from './productLineSet.service';
+export * from './productTypeManagement.service';
 export * from './siloMaterialManage.service';
 export * from './subProductionLineHangTray.service';
 export * from './subProductionLineManage.service';
