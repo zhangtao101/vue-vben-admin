@@ -8,13 +8,11 @@
  */
 import type { Rule } from 'ant-design-vue/es/form';
 
-import type { EquipSelectItem } from '#/api';
 import type { PackagingPanelKey } from '#/store';
 
 import { computed, nextTick, onMounted, onUnmounted, reactive, ref } from 'vue';
 
 import {
-  Button,
   Col,
   Form,
   FormItem,
@@ -38,7 +36,6 @@ import {
 import { $t } from '#/locales';
 import { usePackagingProgressStore } from '#/store';
 import { queryWorkAuth } from '#/util';
-import EquipmentSelectDrawer from '#/util/component/drawers/EquipmentSelectDrawer.vue';
 import SopImageDrawer from '#/util/component/drawers/SopImageDrawer.vue';
 import PackagingMaterialDrawer from '#/util/component/PackagingMaterialDrawer.vue';
 import useWebSocket from '#/util/websocket-util';
@@ -651,7 +648,13 @@ function handleWorkStart(panel: any) {
     return;
   }
   workStartLoading.value = true;
-  updateStae([panel.form.id], 2, props.processType, panel.form.equipCode)
+  updateStae(
+    [panel.form.id],
+    2,
+    props.processType,
+    panel.form.equipCode,
+    props.workstationCode,
+  )
     .then(() => {
       message.success($t('packagingProgress.startSuccess'));
       // 开始成功后重新查询工单下拉与面板数据，刷新工单状态与面板内容
@@ -688,7 +691,13 @@ function handleWorkEnd(panel: any) {
     return;
   }
   workEndLoading.value = true;
-  updateStae([panel.form.id], 3, props.processType, panel.form.equipCode)
+  updateStae(
+    [panel.form.id],
+    3,
+    props.processType,
+    panel.form.equipCode,
+    props.workstationCode,
+  )
     .then(() => {
       message.success($t('packagingProgress.endSuccess'));
       // 结束成功后重新查询工单下拉与面板数据，刷新工单状态与面板内容
@@ -712,8 +721,6 @@ const transferFormRef = ref<any>();
 const transferSubmitting = ref(false);
 /** 传输表单数据：isInit 为开关布尔值，提交时转换为 1（是）/ 2（否） */
 const transferForm = ref<any>({
-  /** 设备编号（设备选择抽屉回填） */
-  equipCode: '',
   subLineCode: undefined,
   workSheetCode: '',
   /** 工单状态（打开弹窗时由来源面板带入，仅用于状态指示灯展示） */
@@ -747,39 +754,6 @@ function getTransferWorkStateDotClass() {
   return String(transferForm.value.workState) === WORK_ORDER_RUNNING_STATE
     ? 'bg-green-500'
     : 'bg-gray-400';
-}
-
-/** 设备选择抽屉引用 */
-const equipmentDrawerRef = ref();
-
-/** 已选设备列表（打开设备选择抽屉时恢复选中状态） */
-const transferSelectedEquipments = ref<EquipSelectItem[]>([]);
-
-/** 当前选中设备的名称，展示在设备输入框（提交仍使用 equipCode） */
-const transferEquipmentName = computed(
-  () => transferSelectedEquipments.value[0]?.equipmentName ?? '',
-);
-
-/**
- * 打开设备选择抽屉，并传入已选设备用于恢复选中状态。
- * @returns {void} 无返回值。
- * @throws 不主动抛出异常。
- * @since 2026-11-18 00:00:00
- */
-function handleOpenTransferEquipment() {
-  equipmentDrawerRef.value?.open(transferSelectedEquipments.value, true, 1);
-}
-
-/**
- * 设备选择回调：保存已选设备列表并回填设备编号到传输表单。
- * @param {EquipSelectItem[]} rows - 设备选择抽屉返回的已选设备列表。
- * @returns {void} 无返回值。
- * @throws 不主动抛出异常。
- * @since 2026-11-18 00:00:00
- */
-function handleTransferEquipmentSelect(rows: EquipSelectItem[]) {
-  transferSelectedEquipments.value = rows || [];
-  transferForm.value.equipCode = rows?.[0]?.equipmentCode || '';
 }
 
 /** 传输弹窗子产线下拉选项：取自工单对应子产线接口数据，并携带计划开始时间 */
@@ -849,7 +823,6 @@ function openTransfer(panel: any) {
     return;
   }
   transferForm.value = {
-    equipCode: '',
     subLineCode: panel.form.subLineCode,
     workSheetCode,
     state: panel.form.state ?? '',
@@ -857,7 +830,6 @@ function openTransfer(panel: any) {
     type: 1,
     isInit: false,
   };
-  transferSelectedEquipments.value = [];
   transferVisible.value = true;
 }
 
@@ -871,7 +843,6 @@ function handleTransferClose() {
   transferVisible.value = false;
   transferSubmitting.value = false;
   transferForm.value = {
-    equipCode: '',
     subLineCode: undefined,
     workSheetCode: '',
     state: '',
@@ -879,7 +850,6 @@ function handleTransferClose() {
     type: 1,
     isInit: false,
   };
-  transferSelectedEquipments.value = [];
 }
 
 /**
@@ -895,7 +865,6 @@ function handleTransferSubmit() {
     .then(() => {
       transferSubmitting.value = true;
       palletizTransfer({
-        equipCode: transferForm.value.equipCode,
         isInit: transferForm.value.isInit ? 1 : 2,
         subLineCode: transferForm.value.subLineCode,
         type: transferForm.value.type,
@@ -1068,19 +1037,6 @@ onUnmounted(() => {
             ></span>
           </div>
         </FormItem>
-        <FormItem :label="$t('packagingProgress.equipCode')" name="equipCode">
-          <div class="flex items-center gap-2">
-            <Input
-              :value="transferEquipmentName"
-              :placeholder="$t('packagingProgress.equipCode')"
-              disabled
-              class="flex-1"
-            />
-            <Button type="primary" @click="handleOpenTransferEquipment">
-              {{ $t('packagingProgress.selectDevice') }}
-            </Button>
-          </div>
-        </FormItem>
         <FormItem :label="$t('packagingProgress.packType')" name="type">
           <RadioGroup v-model:value="transferForm.type">
             <Radio :value="1">
@@ -1101,11 +1057,6 @@ onUnmounted(() => {
           <Switch v-model:checked="transferForm.isInit" />
         </FormItem>
       </Form>
-      <!-- 设备选择抽屉 -->
-      <EquipmentSelectDrawer
-        ref="equipmentDrawerRef"
-        @select="handleTransferEquipmentSelect"
-      />
     </Modal>
   </div>
 </template>

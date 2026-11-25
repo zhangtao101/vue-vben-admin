@@ -189,7 +189,6 @@ export function deleteFinishRecord(id: number) {
 /**
  * 喷码传输
  * @param data 提交数据
- * @param data.equipCode 设备编号
  * @param data.isInit 是否初始化：1 是 2 否
  * @param data.subLineCode 子产线编号
  * @param data.type 包装类型：单包 1 多包 2 箱包 3 全部 4
@@ -199,7 +198,6 @@ export function deleteFinishRecord(id: number) {
  * @since 2026-09-21
  */
 export function palletizTransfer(data: {
-  equipCode: string;
   isInit: number;
   subLineCode: string;
   type: number;

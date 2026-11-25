@@ -59,6 +59,7 @@ export function getProcessCode(processType: number) {
  * @param state 状态 1确认 2进行中 3结束
  * @param processType 工序类型（自动模式等场景需透传）
  * @param equipCode 堆垛机编号（包装工序开始/结束需透传）
+ * @param workstationCode 工位编号（包装工序开始/结束需透传）
  * @since 2026-08-26
  */
 export function updateStae(
@@ -66,10 +67,11 @@ export function updateStae(
   state: number,
   processType?: number,
   equipCode?: string,
+  workstationCode?: string,
 ) {
   return requestClient.put(
     `${import.meta.env.VITE_GLOB_MES_MAIN}/workSheet/lot/updateStae`,
-    { equipCode, ids, processType, state },
+    { equipCode, ids, processType, state, workstationCode },
   );
 }
 
