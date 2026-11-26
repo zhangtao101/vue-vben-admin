@@ -248,7 +248,15 @@ async function queryRightList() {
 const rightGridOptions: VxeGridProps<any> = {
   align: 'center',
   border: true,
+  // 空占位行不允许勾选
+  checkboxConfig: {
+    checkMethod: ({ row }: any) => !isEmptyRightRow(row),
+  },
   columns: [
+    {
+      type: 'checkbox',
+      width: 50,
+    },
     {
       type: 'seq',
       title: 'SEQ_NO',
@@ -452,14 +460,18 @@ function handleSave() {
     });
 }
 
+/** 右表当前勾选的行 */
+const selectedRows = ref<any[]>([]);
+
 /**
- * 设备传输：将右表中不为空的数据提交传输接口，成功后刷新左右两表。
+ * 设备传输：将右表勾选的行（过滤空占位行）提交传输接口，成功后刷新左右两表。
  * @returns {void} 无返回值。
  * @since 2026-11-17
  */
 function handleDeviceTransfer() {
-  // 过滤右表空占位行后再提交
-  const rows: any[] = (rightData.value ?? []).filter(
+  // 通过多选框获取选中行，再过滤空占位行
+  selectedRows.value = rightGridApi.grid?.getCheckboxRecords() || [];
+  const rows: any[] = (selectedRows.value ?? []).filter(
     (row: any) => !isEmptyRightRow(row),
   );
   if (rows.length === 0) {
@@ -481,6 +493,9 @@ function handleDeviceTransfer() {
   queueTransfer(data)
     .then(async () => {
       message.success($t('mixedWaterFailedTransfer.transferSuccess'));
+      // 提交成功后清空勾选并刷新左右两表
+      rightGridApi.grid?.clearCheckboxRow?.();
+      selectedRows.value = [];
       await rightGridApi.reload();
       leftGridApi.reload();
     })

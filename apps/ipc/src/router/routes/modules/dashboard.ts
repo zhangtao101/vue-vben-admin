@@ -207,47 +207,47 @@ const routes: RouteRecordRaw[] = [
   //     },
   //   ],
   // },
-  // {
-  //   meta: {
-  //     icon: 'mdi:quality-medium',
-  //     order: -1,
-  //     title: $t('menu.poorHandling'),
-  //   },
-  //   name: 'poorHandling',
-  //   path: '/poorHandling',
-  //   children: [
-  //     {
-  //       name: 'qualityInspection',
-  //       path: 'qualityInspection',
-  //       component: () => import('#/views/poorHandling/qualityInspection.vue'),
-  //       meta: {
-  //         icon: 'mdi:quality-medium',
-  //         ignoreAccess: true,
-  //         title: $t('menu.qualityInspection'),
-  //       },
-  //     },
-  //     {
-  //       name: 'badJudgment',
-  //       path: 'badJudgment',
-  //       component: () => import('#/views/poorHandling/badJudgment.vue'),
-  //       meta: {
-  //         icon: 'mdi:error-outline',
-  //         ignoreAccess: true,
-  //         title: $t('menu.badJudgment'),
-  //       },
-  //     },
-  //     {
-  //       name: 'rework',
-  //       path: 'rework/:id',
-  //       component: () => import('#/views/poorHandling/rework.vue'),
-  //       meta: {
-  //         ignoreAccess: true,
-  //         title: $t('menu.rework'),
-  //         hideInMenu: true,
-  //       },
-  //     },
-  //   ],
-  // },
+  {
+    meta: {
+      icon: 'mdi:quality-medium',
+      order: -1,
+      title: $t('menu.poorHandling'),
+    },
+    name: 'poorHandling',
+    path: '/poorHandling',
+    children: [
+      {
+        name: 'qualityInspection',
+        path: 'qualityInspection',
+        component: () => import('#/views/poorHandling/qualityInspection.vue'),
+        meta: {
+          icon: 'mdi:quality-medium',
+          ignoreAccess: true,
+          title: $t('menu.qualityInspection'),
+        },
+      },
+      {
+        name: 'badJudgment',
+        path: 'badJudgment',
+        component: () => import('#/views/poorHandling/badJudgment.vue'),
+        meta: {
+          icon: 'mdi:error-outline',
+          ignoreAccess: true,
+          title: $t('menu.badJudgment'),
+        },
+      },
+      {
+        name: 'rework',
+        path: 'rework/:id',
+        component: () => import('#/views/poorHandling/rework.vue'),
+        meta: {
+          ignoreAccess: true,
+          title: $t('menu.rework'),
+          hideInMenu: true,
+        },
+      },
+    ],
+  },
   // // 报表管理
   // {
   //   meta: {
