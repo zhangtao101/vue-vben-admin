@@ -23,7 +23,12 @@ import {
 } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { queryPrintTemplateDetails, selectIssue, selectMaterial } from '#/api';
+import {
+  queryPrintTemplateDetails,
+  reIssueLabel,
+  selectIssue,
+  selectMaterial,
+} from '#/api';
 
 defineOptions({ name: 'ReIssueDrawer' });
 
@@ -42,21 +47,18 @@ const queryParams = reactive({
 
 /** 查询参数格式化：拆出时间范围并剔除空值 */
 function formatQueryParams() {
-  const params: any = { ...queryParams };
+  const raw: any = { ...queryParams };
+  const params: any = {};
   // 处理时间范围查询
-  if (params.planDateRange && params.planDateRange.length === 2) {
-    params.startTime = params.planDateRange[0];
-    params.endTime = params.planDateRange[1];
+  if (raw.planDateRange && raw.planDateRange.length === 2) {
+    raw.startTime = raw.planDateRange[0];
+    raw.endTime = raw.planDateRange[1];
   }
-  delete params.planDateRange;
-  // 剔除空值字段
-  Object.keys(params).forEach((key) => {
-    if (
-      params[key] === undefined ||
-      params[key] === '' ||
-      params[key] === null
-    ) {
-      delete params[key];
+  // 剔除空值字段后重建对象（避免动态 delete）
+  Object.keys(raw).forEach((key) => {
+    const value = raw[key];
+    if (value !== undefined && value !== '' && value !== null) {
+      params[key] = value;
     }
   });
   return params;
@@ -65,14 +67,16 @@ function formatQueryParams() {
 
 // region 已发行托盘列表
 const gridEvents: VxeGridListeners<any> = {
-  checkboxChange: () => {},
+  radioChange: () => {},
 };
 
 const gridOptions: VxeGridProps<any> = {
   align: 'center',
   border: true,
+  // 单选模式：点击行即可选中并高亮
+  radioConfig: { highlight: true, trigger: 'row' },
   columns: [
-    { type: 'checkbox', width: 50, title: '', fixed: 'left' },
+    { type: 'radio', width: 50, title: '', fixed: 'left' },
     {
       field: 'operation',
       title: $t('reIssue.operation'),
@@ -196,15 +200,12 @@ function open(processTypeValue?: number) {
   });
 }
 
-/** 打印模板名称 */
-const PRINT_TEMPLATE_NAME = '混合水材料标签';
-
-/** 需要附带 lotCode 打印的工序（搅拌机/无重力搅拌） */
-const LOT_CODE_PROCESS_TYPE = 6;
+/** 打印模板编号 */
+const PRINT_TEMPLATE_NAME = '1002';
 
 /**
- * 打印托盘标签：按模板名称取模板，打印传入的打印数据行
- * @param records 打印数据行数组，含 palletLabel，工序为 6 时额外含 lotCode
+ * 打印托盘标签：按模板编号取模板，打印传入的打印数据行
+ * @param records 打印数据行数组（对象内包含所有打印字段）
  * @returns {void} 无返回值
  * @throws 不主动抛出异常，模板解析失败时仅在控制台输出
  * @since 2026-10-10 00:00:00
@@ -225,30 +226,34 @@ function printPalletLabel(records: any[]) {
 }
 
 /**
- * 重新发行：打印当前勾选行的托盘标签
+ * 重新发行：调用标签重打接口获取选中行的打印数据并打印
  * @returns {void} 无返回值
- * @throws 不主动抛出异常，未勾选时给出提示
+ * @throws 不主动抛出异常，未选择行时给出提示
  * @since 2026-10-10 00:00:00
  */
 function handleReIssue() {
-  const rows = gridApi.grid?.getCheckboxRecords() ?? [];
-  if (rows.length === 0) {
+  const row = gridApi.grid?.getRadioRecord?.();
+  if (!row) {
     message.warning($t('reIssue.plsSelectRecord'));
     return;
   }
-  const printData = rows
-    .filter((row: any) => !!row?.palletLabel)
-    .map((row: any) =>
-      processType.value === LOT_CODE_PROCESS_TYPE
-        ? { palletLabel: row.lotCode }
-        : { palletLabel: row.palletLabel },
-    );
-  printPalletLabel(printData);
+  reIssueLabel(row.lotId)
+    .then((res: any) => {
+      // 请求层已解包 data，兼容未解包（res.data）的情况
+      const record = Array.isArray(res) ? res[0] : (res?.data ?? res);
+      if (!record) {
+        return;
+      }
+      printPalletLabel([record]);
+    })
+    .catch(() => {
+      message.error($t('reIssue.reIssueFailed'));
+    });
 }
 
 function handleClose() {
   show.value = false;
-  gridApi.grid?.clearCheckboxRow();
+  gridApi.grid?.clearRadioRow?.();
 }
 
 defineExpose({ open });

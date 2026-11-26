@@ -16,5 +16,6 @@
   "issueWt": "Weight",
   "unit": "Unit",
   "plsSelectRecord": "Please select records to re-issue first",
-  "reIssue": "Re-issue"
+  "reIssue": "Re-issue",
+  "reIssueFailed": "Re-issue failed"
 }

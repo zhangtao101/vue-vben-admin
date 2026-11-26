@@ -116,6 +116,18 @@ export function selectMaterial(params: any) {
 }
 
 /**
+ * 标签重打
+ * @param lotId lot 的 id
+ * @returns 标签打印数据对象（托盘编号、工厂、物料编号、指示单号、产线名称、LOT编号、批次数、资材数、总重量、单位、称重日期）
+ * @since 2026-11-26 10:00:00
+ */
+export function reIssueLabel(lotId: number | string) {
+  return requestClient.get(
+    `${import.meta.env.VITE_GLOB_MES_MAIN}/weight/label/reIssue/${lotId}`,
+  );
+}
+
+/**
  * 展示称重记录
  * @param params 查询参数
  * @param params.id id

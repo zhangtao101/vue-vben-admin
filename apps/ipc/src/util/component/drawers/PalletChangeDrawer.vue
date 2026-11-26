@@ -66,21 +66,18 @@ const queryParams = reactive({
 
 /** 查询参数格式化：拆出时间范围并剔除空值 */
 function formatQueryParams() {
-  const params: any = { ...queryParams };
+  const raw: any = { ...queryParams };
+  const params: any = {};
   // 处理时间范围查询
-  if (params.planDateRange && params.planDateRange.length === 2) {
-    params.startTime = params.planDateRange[0];
-    params.endTime = params.planDateRange[1];
+  if (raw.planDateRange && raw.planDateRange.length === 2) {
+    raw.startTime = raw.planDateRange[0];
+    raw.endTime = raw.planDateRange[1];
   }
-  delete params.planDateRange;
-  // 剔除空值字段
-  Object.keys(params).forEach((key) => {
-    if (
-      params[key] === undefined ||
-      params[key] === '' ||
-      params[key] === null
-    ) {
-      delete params[key];
+  // 剔除空值字段后重建对象（避免动态 delete）
+  Object.keys(raw).forEach((key) => {
+    const value = raw[key];
+    if (value !== undefined && value !== '' && value !== null) {
+      params[key] = value;
     }
   });
   return params;
@@ -312,14 +309,14 @@ defineExpose({ open });
             ]"
           />
         </FormItem>
-        <FormItem :label="$t('palletChange.productCode')">
+        <!-- <FormItem :label="$t('palletChange.productCode')">
           <Input
             v-model:value="queryParams.productCode"
             allow-clear
             class="w-40"
             @press-enter="handleQuery"
           />
-        </FormItem>
+        </FormItem> -->
         <FormItem :label="$t('palletChange.lineCode')">
           <Input
             v-model:value="queryParams.lineCode"

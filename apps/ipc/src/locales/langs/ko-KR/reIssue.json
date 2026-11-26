@@ -16,5 +16,6 @@
   "issueWt": "중량",
   "unit": "단위",
   "plsSelectRecord": "재발행할 기록을 먼저 선택하세요",
-  "reIssue": "재발행"
+  "reIssue": "재발행",
+  "reIssueFailed": "재발행 실패"
 }
