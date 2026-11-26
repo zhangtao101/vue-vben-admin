@@ -214,6 +214,14 @@ export const provider = function () {
           title: '椭圆',
           type: 'oval',
         },
+        {
+          tid: 'providerModule2.image',
+          title: '图片',
+          type: 'image',
+          options: {
+            field: 'image',
+          },
+        },
       ]),
       new hiprint.PrintElementTypeGroup('自定义', [
         {
