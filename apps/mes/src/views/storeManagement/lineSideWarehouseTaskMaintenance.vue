@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { VxeGridListeners, VxeGridProps } from '#/adapter/vxe-table';
 
-import { computed, h, onMounted, ref } from 'vue';
+import { computed, h, onMounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 
 import { Page } from '@vben/common-ui';
@@ -35,11 +35,13 @@ import {
   deleteLinehouseTask,
   queryLinehouseTaskDetail,
   queryLinehouseTaskList,
+  unmergeLinehouseTask,
   updateLinehouseTask,
 } from '#/api';
 import { $t } from '#/locales';
 import { queryAuth } from '#/util';
 import LabelSelectDrawer from '#/util/component/labelPrint/LabelSelectDrawer.vue';
+import MergeTaskDrawer from '#/util/component/storeManagement/MergeTaskDrawer.vue';
 
 // 路由信息
 const route = useRoute();
@@ -61,6 +63,12 @@ const gridOptions: VxeGridProps<any> = {
       title: $t('storeManagement.lineSideWarehouseTask.taskType'),
       minWidth: 100,
       slots: { default: 'taskType' },
+    },
+    {
+      field: 'taskSubType',
+      title: $t('storeManagement.lineSideWarehouseTask.taskSubType'),
+      minWidth: 100,
+      slots: { default: 'taskSubType' },
     },
     {
       field: 'fromCode',
@@ -138,6 +146,8 @@ const queryParams = ref({
   taskCode: '',
   // 任务类型
   taskType: undefined as number | undefined,
+  // 任务子类型
+  taskSubType: undefined as number | undefined,
   // 来源单号
   formCode: '',
   // 任务状态
@@ -160,6 +170,53 @@ const taskTypeOptions = [
   { label: $t('storeManagement.lineSideWarehouseTask.taskTypeDown'), value: -1 },
   { label: $t('storeManagement.lineSideWarehouseTask.taskTypeUp'), value: 1 },
 ];
+
+// 任务子类型选项（查询用）：0 常规，1 合单，2 截料，3 调拨回仓
+const taskSubTypeOptions = [
+  {
+    label: $t('storeManagement.lineSideWarehouseTask.subTypeRegular'),
+    value: 0,
+  },
+  {
+    label: $t('storeManagement.lineSideWarehouseTask.subTypeMerge'),
+    value: 1,
+  },
+  {
+    label: $t('storeManagement.lineSideWarehouseTask.subTypeCutting'),
+    value: 2,
+  },
+  {
+    label: $t('storeManagement.lineSideWarehouseTask.subTypeTransferReturn'),
+    value: 3,
+  },
+];
+
+// 新增表单的子任务类型选项：上架任务只能选常规
+const formSubTypeOptions = computed(() =>
+  formData.value.taskType === 1
+    ? [
+        {
+          label: $t('storeManagement.lineSideWarehouseTask.subTypeRegular'),
+          value: 0,
+        },
+      ]
+    : [
+        {
+          label: $t('storeManagement.lineSideWarehouseTask.subTypeRegular'),
+          value: 0,
+        },
+        {
+          label: $t('storeManagement.lineSideWarehouseTask.subTypeCutting'),
+          value: 2,
+        },
+        {
+          label: $t(
+            'storeManagement.lineSideWarehouseTask.subTypeTransferReturn',
+          ),
+          value: 3,
+        },
+      ],
+);
 
 // 任务状态选项：-1 待领取，1 执行中，2 已完成
 const taskStateOptions = [
@@ -186,6 +243,50 @@ function formatTime(value: any) {
   }
   const date = dayjs(value);
   return date.isValid() ? date.format('YYYY-MM-DD HH:mm:ss') : String(value);
+}
+
+/**
+ * 任务子类型文案：0 常规，1 合单，2 截料，3 调拨回仓
+ * @param {any} value 子任务类型值
+ * @returns {string} 对应文案，未知值返回空字符串
+ * @since 2026-11-27 10:00:00
+ */
+function formatSubType(value: any) {
+  if (value === 0) {
+    return $t('storeManagement.lineSideWarehouseTask.subTypeRegular');
+  }
+  if (value === 1) {
+    return $t('storeManagement.lineSideWarehouseTask.subTypeMerge');
+  }
+  if (value === 2) {
+    return $t('storeManagement.lineSideWarehouseTask.subTypeCutting');
+  }
+  if (value === 3) {
+    return $t('storeManagement.lineSideWarehouseTask.subTypeTransferReturn');
+  }
+  return '';
+}
+
+/**
+ * 任务子类型标签颜色：常规/合单/截料/调拨回仓
+ * @param {any} value 子任务类型值
+ * @returns {string} ant-design-vue Tag 颜色值
+ * @since 2026-11-27 10:00:00
+ */
+function subTypeColor(value: any) {
+  if (value === 0) {
+    return 'default';
+  }
+  if (value === 1) {
+    return 'purple';
+  }
+  if (value === 2) {
+    return 'orange';
+  }
+  if (value === 3) {
+    return 'cyan';
+  }
+  return 'default';
 }
 
 /**
@@ -232,6 +333,7 @@ function handleReset() {
   queryParams.value = {
     taskCode: '',
     taskType: undefined,
+    taskSubType: undefined,
     formCode: '',
     taskState: undefined,
     labelCode: '',
@@ -360,9 +462,20 @@ const isEdit = ref(false);
 const formData = ref<any>({
   id: undefined,
   taskType: undefined,
+  taskSubType: 0,
   formCode: '',
   labels: [] as any[],
 });
+
+// 上架任务子任务类型只能为常规
+watch(
+  () => formData.value.taskType,
+  (val) => {
+    if (val === 1 && formData.value.taskSubType !== 0) {
+      formData.value.taskSubType = 0;
+    }
+  },
+);
 // 表单校验规则
 const formRules = ref({
   taskType: [
@@ -372,11 +485,20 @@ const formRules = ref({
       trigger: 'change',
     },
   ],
+  taskSubType: [
+    {
+      message: $t('storeManagement.lineSideWarehouseTask.selectTaskSubType'),
+      required: true,
+      trigger: 'change',
+    },
+  ],
 } as any);
 // 表单对象
 const formRef = ref();
 // 标签选择抽屉
 const labelSelectRef = ref();
+// 合单抽屉
+const mergeDrawerRef = ref();
 // 当前正在选择标签的行下标
 const activeLabelIndex = ref(0);
 
@@ -389,6 +511,7 @@ function handleAdd() {
   formData.value = {
     id: undefined,
     taskType: undefined,
+    taskSubType: 0,
     formCode: '',
     labels: [{ labelCode: '', number: undefined, packageNumber: undefined }],
   };
@@ -408,6 +531,7 @@ function handleEdit(row: any) {
     formData.value = {
       id: data?.id,
       taskType: data?.taskType,
+      taskSubType: data?.taskSubType ?? 0,
       formCode: data?.fromCode || '',
       labels:
         (data?.details || []).map((item: any) => ({
@@ -489,6 +613,26 @@ function onClose() {
  */
 function submitForm() {
   formRef.value?.validate().then(() => {
+    // 新增时按子任务类型校验来源单号：常规必填，截料/调拨回仓必须为空
+    if (!isEdit.value) {
+      const subType = formData.value.taskSubType ?? 0;
+      if (subType === 0 && !formData.value.formCode) {
+        message.warning(
+          $t(
+            'storeManagement.lineSideWarehouseTask.formCodeRequiredForRegular',
+          ),
+        );
+        return;
+      }
+      if ((subType === 2 || subType === 3) && formData.value.formCode) {
+        message.warning(
+          $t(
+            'storeManagement.lineSideWarehouseTask.formCodeNotAllowedForSubType',
+          ),
+        );
+        return;
+      }
+    }
     const labels = (formData.value.labels || [])
       .filter((item: any) => item.labelCode)
       .map((item: any) => ({
@@ -511,6 +655,7 @@ function submitForm() {
       ? updateLinehouseTask(params)
       : createLinehouseTask({
           taskType: params.taskType,
+          taskSubType: formData.value.taskSubType ?? 0,
           formCode: params.formCode,
           labels: params.labels,
         });
@@ -543,6 +688,39 @@ function handleDelete(row: any) {
       deleteLinehouseTask(row.id).then(() => {
         message.success(
           $t('storeManagement.lineSideWarehouseTask.deleteSuccess'),
+        );
+        gridApi.reload();
+      });
+    },
+  });
+}
+
+/**
+ * 是否为未执行的合单任务
+ * 合单任务（task_sub_type=1）且任务未执行（taskState=-1）时，
+ * 操作列显示解除合单按钮，不再显示删除（合单任务不允许删除）
+ * @param {any} row 当前行数据
+ * @returns {boolean} true 表示未执行的合单任务
+ * @since 2026-11-27 10:00:00
+ */
+function isPendingMergeTask(row: any) {
+  return row.taskSubType === 1 && row.taskState === -1;
+}
+
+/**
+ * 解除合单
+ * 仅未执行的合单任务可解除，后端事务内还原成员任务并删除合单任务
+ * @param {any} row 当前行数据
+ * @since 2026-11-27 10:00:00
+ */
+function handleUnmerge(row: any) {
+  Modal.confirm({
+    title: $t('common.prompt'),
+    content: $t('storeManagement.lineSideWarehouseTask.confirmUnmerge'),
+    onOk: () => {
+      unmergeLinehouseTask(row.id).then(() => {
+        message.success(
+          $t('storeManagement.lineSideWarehouseTask.unmergeSuccess'),
         );
         gridApi.reload();
       });
@@ -588,6 +766,18 @@ onMounted(() => {
           <Select
             v-model:value="queryParams.taskType"
             :options="taskTypeOptions"
+            allow-clear
+            style="min-width: 120px"
+          />
+        </FormItem>
+        <!-- 任务子类型 -->
+        <FormItem
+          :label="$t('storeManagement.lineSideWarehouseTask.taskSubType')"
+          style="margin-bottom: 1em"
+        >
+          <Select
+            v-model:value="queryParams.taskSubType"
+            :options="taskSubTypeOptions"
             allow-clear
             style="min-width: 120px"
           />
@@ -659,13 +849,22 @@ onMounted(() => {
     <Card>
       <Grid>
         <template #toolbar-tools>
-          <Button
-            v-if="author.includes('新增')"
-            type="primary"
-            @click="handleAdd"
-          >
-            {{ $t('common.add') }}
-          </Button>
+          <Space>
+            <Button
+              v-if="author.includes('合单')"
+              type="primary"
+              @click="mergeDrawerRef?.open()"
+            >
+              {{ $t('storeManagement.lineSideWarehouseTask.mergeTask') }}
+            </Button>
+            <Button
+              v-if="author.includes('新增')"
+              type="primary"
+              @click="handleAdd"
+            >
+              {{ $t('common.add') }}
+            </Button>
+          </Space>
         </template>
         <!-- 任务类型 -->
         <template #taskType="{ row }">
@@ -675,6 +874,12 @@ onMounted(() => {
                 ? $t('storeManagement.lineSideWarehouseTask.taskTypeUp')
                 : $t('storeManagement.lineSideWarehouseTask.taskTypeDown')
             }}
+          </Tag>
+        </template>
+        <!-- 任务子类型 -->
+        <template #taskSubType="{ row }">
+          <Tag :color="subTypeColor(row.taskSubType)">
+            {{ formatSubType(row.taskSubType) }}
           </Tag>
         </template>
         <!-- 任务状态 -->
@@ -732,8 +937,10 @@ onMounted(() => {
               />
             </Tooltip>
 
-            <!-- 删除 -->
-            <Tooltip v-if="author.includes('删除')">
+            <!-- 删除：未执行的合单任务不显示删除，走解除合单 -->
+            <Tooltip
+              v-if="author.includes('删除') && !isPendingMergeTask(row)"
+            >
               <template #title>{{ $t('common.delete') }}</template>
               <Button
                 :icon="
@@ -746,6 +953,27 @@ onMounted(() => {
                 danger
                 type="link"
                 @click="handleDelete(row)"
+              />
+            </Tooltip>
+
+            <!-- 解除合单：仅未执行的合单任务显示，权限为合单 -->
+            <Tooltip
+              v-if="author.includes('合单') && isPendingMergeTask(row)"
+            >
+              <template #title>
+                {{ $t('storeManagement.lineSideWarehouseTask.unmerge') }}
+              </template>
+              <Button
+                :icon="
+                  h(Icon, {
+                    icon: 'mdi:link-variant-off',
+                    class: 'inline-block size-6',
+                  })
+                "
+                class="mx-1"
+                danger
+                type="link"
+                @click="handleUnmerge(row)"
               />
             </Tooltip>
           </Space>
@@ -863,6 +1091,19 @@ onMounted(() => {
             :options="taskTypeOptions"
             :placeholder="
               $t('storeManagement.lineSideWarehouseTask.selectTaskType')
+            "
+          />
+        </FormItem>
+        <!-- 任务子类型：上架任务只能选常规 -->
+        <FormItem
+          :label="$t('storeManagement.lineSideWarehouseTask.taskSubType')"
+          name="taskSubType"
+        >
+          <Select
+            v-model:value="formData.taskSubType"
+            :options="formSubTypeOptions"
+            :placeholder="
+              $t('storeManagement.lineSideWarehouseTask.selectTaskSubType')
             "
           />
         </FormItem>
@@ -989,6 +1230,9 @@ onMounted(() => {
 
     <!-- 标签选择抽屉 -->
     <LabelSelectDrawer ref="labelSelectRef" @select="handleLabelSelected" />
+
+    <!-- 合单抽屉 -->
+    <MergeTaskDrawer ref="mergeDrawerRef" @success="gridApi.reload()" />
   </Page>
 </template>
 
