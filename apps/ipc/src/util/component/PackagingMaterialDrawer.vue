@@ -33,6 +33,7 @@ import {
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
   addLabelBatch,
+  queryScadaEquipLedgerByCode,
   searchWeightRecordList,
   selectBom,
   selectPalletLabel,
@@ -120,6 +121,35 @@ function handleEquipmentSelect(rows: EquipSelectItem[]) {
   if (rows && rows.length > 0) {
     drawerQuery.deviceCode = rows[0]?.equipmentCode || '';
   }
+}
+
+/**
+ * 设备编码回车查询：按输入的设备编码查询台账详情，
+ * 将返回的设备对象回填到已选设备列表并回显设备编码。
+ * @returns {void} 无返回值。
+ * @throws 不主动抛出异常，查询失败时由请求层统一提示。
+ * @since 2026-11-27 00:00:00
+ */
+function handleDeviceCodeEnter() {
+  const code = drawerQuery.deviceCode?.trim();
+  if (!code) {
+    return;
+  }
+  queryScadaEquipLedgerByCode(code).then((res: any) => {
+    if (!res) {
+      return;
+    }
+    selectedEquipments.value = [
+      {
+        equipmentCode: res.equipmentCode,
+        equipmentName: res.equipmentName,
+        location: res.location,
+        model: res.model,
+        useDepartmentName: res.useDepartmentName,
+      },
+    ];
+    drawerQuery.deviceCode = res.equipmentCode ?? code;
+  });
 }
 // endregion
 
@@ -672,8 +702,8 @@ defineExpose({ open });
                         :placeholder="
                           $t('packagingMaterialDrawer.deviceCodePlaceholder')
                         "
-                        disabled
                         allow-clear
+                        @press-enter="handleDeviceCodeEnter"
                       />
                       <Button @click="handleOpenEquipmentSelect">
                         {{ $t('packagingMaterialDrawer.select') }}

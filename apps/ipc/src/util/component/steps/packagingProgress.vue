@@ -94,8 +94,10 @@ const leftWorkOrderOptions = ref<
 const rightWorkOrderOptions = ref<
   { label: string; state: any; value: number }[]
 >([]);
-/** 右栏工单是否可自选：左栏查询返回两条（由左栏带出）时禁止自选 */
+/** 右栏工单是否可自选：另一栏查询返回两条（由另一栏带出）时禁止自选 */
 const rightWorkOrderSelectable = ref(true);
+/** 左栏工单是否可自选：右栏查询返回两条（由右栏带出）时禁止自选 */
+const leftWorkOrderSelectable = ref(true);
 /** 工单对应的子产线/产线原始数据，作为喷码传输弹窗的子产线下拉选项来源 */
 const lineList = ref<any[]>([]);
 
@@ -134,29 +136,48 @@ function getWorkOrderOptionsRef(panel: any) {
  * @throws 接口失败时由统一错误处理层提示，此处不额外捕获。
  * @since 2026-11-09 00:00:00
  */
+/** loadSubLines 是否执行中：防止 onMounted 与 WebSocket 连接建立同时触发重复初始化 */
+let subLinesLoading = false;
+/** 执行中再次触发的标记：加载完成后补执行一次，避免丢失加载期间的新消息 */
+let subLinesPending = false;
+
 function loadSubLines() {
-  return searchSubLinePairsByProcessType(props.processType).then((res: any) => {
-    const list = res ?? [];
-    if (list.length === 0) {
-      message.warning($t('packagingProgress.subLineNotBound'));
-      return;
-    }
-    subLineList.value = list;
-    // 左栏子产线可选，选项取每条配对的左边子产线
-    subLineOptions.value = list.map((item: any) => ({
-      label: `${item.subLineCode}(${item.subLineName})`,
-      value: item.subLineCode,
-    }));
-    // 默认绑定第一条配对
-    bindSubLinePair(list[0]);
-    // 两栏工单下拉加载完成后，恢复上次选中的工单并重新查询相关信息
-    return Promise.all([
-      loadWorkOrdersForPanel(leftPanel),
-      loadWorkOrdersForPanel(rightPanel),
-    ]).then(() => {
-      restorePanelSelections();
+  if (subLinesLoading) {
+    subLinesPending = true;
+    return;
+  }
+  subLinesLoading = true;
+  return searchSubLinePairsByProcessType(props.processType)
+    .then((res: any) => {
+      const list = res ?? [];
+      if (list.length === 0) {
+        message.warning($t('packagingProgress.subLineNotBound'));
+        return;
+      }
+      subLineList.value = list;
+      // 左栏子产线可选，选项取每条配对的左边子产线
+      subLineOptions.value = list.map((item: any) => ({
+        label: `${item.subLineCode}(${item.subLineName})`,
+        value: item.subLineCode,
+      }));
+      // 默认绑定第一条配对
+      bindSubLinePair(list[0]);
+      // 两栏工单下拉加载完成后，恢复上次选中的工单并重新查询相关信息
+      return Promise.all([
+        loadWorkOrdersForPanel(leftPanel),
+        loadWorkOrdersForPanel(rightPanel),
+      ]).then(() => {
+        restorePanelSelections();
+      });
+    })
+    .finally(() => {
+      subLinesLoading = false;
+      // 加载期间又有新触发（如 WebSocket 消息），补执行一次
+      if (subLinesPending) {
+        subLinesPending = false;
+        loadSubLines();
+      }
     });
-  });
 }
 
 /**
@@ -260,18 +281,15 @@ function loadWorkOrdersForPanel(panel: any) {
  */
 function handlePanelWorkOrderChange(panel: any, workSheetId: any) {
   if (!workSheetId) {
-    resetPanel(panel);
-    // 恢复面板绑定的子产线回显
-    panel.form.subLine = panel.subLineCode ?? '';
-    // 清空工单选择时同步清除已保存的选中记录
-    clearPanelSelection(panel);
-    // 左栏清空工单时，右栏同步清空并恢复可自选
-    if (panel === leftPanel) {
-      resetPanel(rightPanel);
-      rightPanel.form.subLine = rightPanel.subLineCode ?? '';
-      clearPanelSelection(rightPanel);
-      rightWorkOrderSelectable.value = true;
-    }
+    // 左右两栏一起清空并恢复可自选
+    resetPanel(leftPanel);
+    leftPanel.form.subLine = leftPanel.subLineCode ?? '';
+    clearPanelSelection(leftPanel);
+    leftWorkOrderSelectable.value = true;
+    resetPanel(rightPanel);
+    rightPanel.form.subLine = rightPanel.subLineCode ?? '';
+    clearPanelSelection(rightPanel);
+    rightWorkOrderSelectable.value = true;
     // 两栏状态均已确定后再统一刷新，避免用旧工单参数发起查询
     loadMaterials();
     return;
@@ -287,27 +305,32 @@ function handlePanelWorkOrderChange(panel: any, workSheetId: any) {
       addLineToLineList(lines[0]);
       // 保存已选工单，供离开页面后再次进入时恢复
       savePanelSelection(panel, lines[0]);
+      // 自己有数据时先恢复另一栏可自选（另一栏后续若被第二条带出会再置为禁止）
+      const otherSelectable =
+        panel === leftPanel
+          ? leftWorkOrderSelectable
+          : rightWorkOrderSelectable;
+      otherSelectable.value = true;
     }
-    // 右栏自身选择工单：左栏状态不变，直接刷新两栏
-    if (panel !== leftPanel) {
-      loadMaterials();
-      return;
-    }
-    // 左栏工单变动时右栏先重置并恢复可自选；返回第二条时带出填充右栏，
-    // 同时右栏工单禁止自选
-    resetPanel(rightPanel);
-    rightPanel.form.subLine = rightPanel.subLineCode ?? '';
-    clearPanelSelection(rightPanel);
-    rightWorkOrderSelectable.value = true;
+    // 无论返回几条数据，都先恢复另一栏可自选
+    const otherPanel = panel === leftPanel ? rightPanel : leftPanel;
+    const otherSelectableRef =
+      panel === leftPanel ? rightWorkOrderSelectable : leftWorkOrderSelectable;
+    otherSelectableRef.value = true;
     if (lines[1]) {
+      // 接口返回第二条时：先重置另一栏并清除其选中记录，再带出填充并禁止其自选；
+      // 仅返回一条时仅修改自己，另一栏保持原状且可自选
+      resetPanel(otherPanel);
+      otherPanel.form.subLine = otherPanel.subLineCode ?? '';
+      clearPanelSelection(otherPanel);
       lines[1].packTypes = Number(lines[1].packTypes);
-      fillPanel(rightPanel, lines[1]);
-      rightPanel.form.id = lines[1].id;
+      fillPanel(otherPanel, lines[1]);
+      otherPanel.form.id = lines[1].id;
       addLineToLineList(lines[1]);
-      savePanelSelection(rightPanel, lines[1]);
-      rightWorkOrderSelectable.value = false;
+      savePanelSelection(otherPanel, lines[1]);
+      otherSelectableRef.value = false;
     }
-    // 两栏状态全部确定后统一刷新（右栏无工单时刷新为空数据，避免残留旧数据）
+    // 两栏状态全部确定后统一刷新
     loadMaterials();
   });
 }
@@ -503,15 +526,23 @@ function clearPanelSelection(panel: any) {
   packagingProgressStore.clearSelection(getStationKey(), getPanelKey(panel));
 }
 
+/** 是否已恢复过上次选中：恢复只需在首次加载后执行一次 */
+let selectionRestored = false;
+
 /**
  * 恢复左右两栏上次选中的工单并重新查询工单信息、刷新称重记录。
  * 若上次左栏绑定的子产线与默认绑定不同，先按保存的子产线编码重新绑定配对
  * （右栏随配对联动），并重新加载两栏工单下拉后再恢复工单选中。
+ * 仅首次加载时执行一次，后续重复触发（如 WebSocket 消息）不再恢复。
  * @returns {Promise<void>} 无返回值
  * @throws 不主动抛出异常
  * @since 2026-11-09 00:00:00
  */
 function restorePanelSelections() {
+  if (selectionRestored) {
+    return;
+  }
+  selectionRestored = true;
   const leftSaved = packagingProgressStore.getSelection(
     getStationKey(),
     'left',
@@ -658,6 +689,7 @@ function handleWorkStart(panel: any) {
     .then(() => {
       message.success($t('packagingProgress.startSuccess'));
       // 开始成功后重新查询工单下拉与面板数据，刷新工单状态与面板内容
+      loadWorkOrdersForPanel(panel);
       reloadPanel(panel);
     })
     .catch(() => {
@@ -701,6 +733,7 @@ function handleWorkEnd(panel: any) {
     .then(() => {
       message.success($t('packagingProgress.endSuccess'));
       // 结束成功后重新查询工单下拉与面板数据，刷新工单状态与面板内容
+      loadWorkOrdersForPanel(panel);
       reloadPanel(panel);
     })
     .catch(() => {
@@ -931,6 +964,7 @@ onUnmounted(() => {
           :panel="leftPanel"
           :work-order-options="leftWorkOrderOptions"
           :sub-line-options="subLineOptions"
+          :work-order-selectable="leftWorkOrderSelectable"
           :pack-type-options="packTypeOptions"
           :work-start-loading="workStartLoading"
           :work-end-loading="workEndLoading"

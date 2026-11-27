@@ -489,6 +489,7 @@ function handleDeviceTransfer() {
     productCode: row.productCode ?? '',
     productName: row.productName ?? '',
     seqNo: row.seqNo,
+    workstationCode: props.workstationCode,
   }));
   queueTransfer(data)
     .then(async () => {

@@ -296,3 +296,33 @@ export function queryMeasureRecordList(params: {
     `${import.meta.env.VITE_GLOB_MES_MAIN}/human/packing/queryMeasureRecordList?${qs.stringify(params)}`,
   );
 }
+
+/**
+ * 设备台账详情
+ */
+export interface EquipmentLedgerInfo {
+  /** 主键ID */
+  id?: number;
+  /** 设备编码 */
+  equipmentCode?: string;
+  /** 设备名称 */
+  equipmentName?: string;
+  /** 型号 */
+  model?: string;
+  /** 位置 */
+  location?: string;
+  /** 使用部门 */
+  useDepartmentName?: string;
+}
+
+/**
+ * 根据设备编号查询设备台账详情
+ * @param code 设备编码
+ * @returns 设备台账详情
+ * @since 2026-08-11
+ */
+export function queryScadaEquipLedgerByCode(code: string) {
+  return requestClient.get<EquipmentLedgerInfo>(
+    `${import.meta.env.VITE_GLOB_MES_MAIN}/equipment/equipmentLedger/selectByCode?code=${code}`,
+  );
+}
