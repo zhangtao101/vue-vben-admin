@@ -59,6 +59,8 @@ export interface LinehouseLabelCandidate {
   storageCode: string;
   /** 库区名称 */
   wareAreaName?: null | string;
+  /** 1=所在库区不可领，标签不可选且分配量/领用类型不可改 */
+  areaAvailable?: number;
   /** 1=在架可领 2=有库存但不在架(产线/在途) 3=无库存(仅标签记录) */
   positionType: 1 | 2 | 3;
   /** 标签创建时间，FIFO 末级 */

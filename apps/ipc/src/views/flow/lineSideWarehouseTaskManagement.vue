@@ -229,6 +229,10 @@ const applyTypeOptions = [
 const assignGridOptions: VxeGridProps<any> = {
   align: 'center',
   border: true,
+  // 所在库区不可领（areaAvailable=1）的标签不允许勾选
+  checkboxConfig: {
+    checkMethod: ({ row }: any) => row.areaAvailable !== 1,
+  },
   columns: [
     { type: 'checkbox', width: 50 },
     {
@@ -506,21 +510,25 @@ function handleBindAssign() {
           </Tag>
         </template>
 
-        <!-- 分配数量插槽：已有分配数量时锁定不可编辑 -->
+        <!-- 分配数量插槽：已有分配数量或所在库区不可领时锁定不可编辑 -->
         <template #assignNumber="{ row }">
           <InputNumber
             v-model:value="row.assignNumber"
-            :disabled="row.labelTodoNumber !== null && row.labelTodoNumber !== undefined"
+            :disabled="
+              row.areaAvailable === 1 ||
+              (row.labelTodoNumber !== null && row.labelTodoNumber !== undefined)
+            "
             :max="row.labelTodoNumber ?? row.availableNumber"
             :min="0"
             style="width: 100%"
           />
         </template>
 
-        <!-- 领用类型插槽：必填 -->
+        <!-- 领用类型插槽：必填，所在库区不可领时锁定 -->
         <template #applyType="{ row }">
           <Select
             v-model:value="row.applyType"
+            :disabled="row.areaAvailable === 1"
             :options="applyTypeOptions"
             :status="row.applyType ? undefined : 'error'"
             :placeholder="$t('lineSideWarehouseTaskManagement.pleaseSelect')"
