@@ -19,5 +19,6 @@
   "batchPrinting": "Batch Printing",
   "errorLog": "Error Log",
   "cartonCodeQuery": "Carton Code Query",
-  "lineSideWarehouseTaskManagement": "Line-Side Warehouse Task Management"
+  "lineSideWarehouseTaskManagement": "Line-Side Warehouse Task Management",
+  "quickChange": "Quick Change"
 }

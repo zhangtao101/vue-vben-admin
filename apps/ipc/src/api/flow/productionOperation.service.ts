@@ -594,3 +594,35 @@ export function getOpFunctionsByOpdetail(params: any) {
     `${import.meta.env.VITE_GLOB_MES_MAIN}/workstation/setRecord/getOpFunctionsByOpdetail?${qs.stringify(params)}`,
   );
 }
+/**
+ * 快速换型预检比对
+ * 新旧工单 plan_code 的 BOM 逐料号比对：同料号同料站自动承接(1)、
+ * 同料号不同料站人工调整(2)、新工单 BOM 不含下料(3)
+ * @param params 参数 { oldWorksheetCode, nextWorksheetCode, workstationCode? }
+ * @since 2026-11-27
+ */
+export function quickChangeCompare(params: {
+  oldWorksheetCode: string;
+  nextWorksheetCode: string;
+  workstationCode?: string;
+}) {
+  return requestClient.get(
+    `${import.meta.env.VITE_GLOB_MES_MAIN}/workstation/opfunction/quickChange/compare?${qs.stringify(params)}`,
+  );
+}
+/**
+ * 快速换型执行
+ * 逐标签执行承接投料/补绑定投料/下料；失败时 data 返回具体校验错误提示
+ * @param data 参数 { oldWorksheetCode, nextWorksheetCode, workstationCode? }
+ * @since 2026-11-27
+ */
+export function quickChangeExecute(data: {
+  oldWorksheetCode: string;
+  nextWorksheetCode: string;
+  workstationCode?: string;
+}) {
+  return requestClient.post(
+    `${import.meta.env.VITE_GLOB_MES_MAIN}/workstation/opfunction/quickChange/execute`,
+    data,
+  );
+}

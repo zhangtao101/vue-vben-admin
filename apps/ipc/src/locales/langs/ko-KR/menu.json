@@ -19,5 +19,6 @@
   "batchPrinting": "일괄 인쇄",
   "errorLog": "오류 로그",
   "cartonCodeQuery": "박스 코드 조회",
-  "lineSideWarehouseTaskManagement": "라인사이드 창고 작업 관리"
+  "lineSideWarehouseTaskManagement": "라인사이드 창고 작업 관리",
+  "quickChange": "신속 교체"
 }

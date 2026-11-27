@@ -175,6 +175,16 @@ const routes: RouteRecordRaw[] = [
           title: $t('menu.lineSideWarehouseTaskManagement'),
         },
       },
+      {
+        name: 'quickChange',
+        path: 'quickChange',
+        component: () => import('#/views/flow/quickChange.vue'),
+        meta: {
+          icon: 'mdi:swap-horizontal',
+          ignoreAccess: true,
+          title: $t('menu.quickChange'),
+        },
+      },
     ],
   },
   {

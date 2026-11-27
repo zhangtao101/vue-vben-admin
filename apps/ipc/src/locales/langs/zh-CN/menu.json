@@ -19,5 +19,6 @@
   "batchPrinting": "批量打印",
   "errorLog": "错误日志",
   "cartonCodeQuery": "箱码查询",
-  "lineSideWarehouseTaskManagement": "线边仓任务管理"
+  "lineSideWarehouseTaskManagement": "线边仓任务管理",
+  "quickChange": "快速换型"
 }
