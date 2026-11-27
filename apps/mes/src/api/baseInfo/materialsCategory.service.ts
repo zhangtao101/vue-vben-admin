@@ -149,6 +149,47 @@ export function updatePASFile(data: any) {
   );
 }
 
+/**
+ * 修改PAS描述
+ * 修改已有PAS记录的描述，不要求选择或上传文件
+ * @param data id 必填（查询接口返回的PAS记录主键），material_code / pas_describe 可选
+ */
+export function updatePASFileNew(data: {
+  id: number;
+  material_code?: string;
+  pas_describe?: string;
+}) {
+  return requestClient.put(
+    `${import.meta.env.VITE_GLOB_MES_MAIN}/base/materialInfo/updatePASFileNew`,
+    qs.stringify(data),
+    {
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+      },
+    },
+  );
+}
+
+/**
+ * 新增PAS描述
+ * 首次保存物料的PAS描述，不要求选择或上传文件
+ * @param data material_code 必填，pas_describe 可选
+ */
+export function addPASFileNew(data: {
+  material_code: string;
+  pas_describe?: string;
+}) {
+  return requestClient.post(
+    `${import.meta.env.VITE_GLOB_MES_MAIN}/base/materialInfo/addPASFileNew`,
+    qs.stringify(data),
+    {
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+      },
+    },
+  );
+}
+
 // ==================== MSD 信息相关 ====================
 
 /** MSD 信息 */

@@ -86,6 +86,7 @@
   "operator": "操作人",
   "emissionFactor": "排放因子",
   "saveSuccess": "保存成功",
+  "pasRecordNotExist": "该物料暂无PAS记录,请先新增",
   "modifySuccess": "修改成功",
   "uploadSuccessMessage": "上传成功",
   "uploadFailMessage": "上传失败",

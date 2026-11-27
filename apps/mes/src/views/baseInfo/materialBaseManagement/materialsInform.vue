@@ -34,6 +34,7 @@ import {
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
+  addPASFileNew,
   downloadMaterialsTemplate,
   materialUpDownSafe,
   queryMaterialInfoById,
@@ -43,6 +44,7 @@ import {
   queryMaterialTree,
   queryPasFile,
   updateNameToLabelAndIQC,
+  updatePASFileNew,
 } from '#/api';
 import { $t } from '#/locales';
 import { queryAuth } from '#/util';
@@ -348,10 +350,19 @@ function pasClose() {
  */
 function submitPasForm() {
   pasFormRef.value?.validate().then(() => {
-    // TODO: 实现PAS文件上传逻辑
-    message.success($t('baseInfo.saveSuccess'));
-    pasClose();
-    gridApi.reload();
+    // 有记录主键走修改接口，无记录走新增接口，成功后刷新表格重新回显
+    const params = {
+      material_code: editPasMessage.value.materialCode,
+      pas_describe: editPasMessage.value.pas_describe,
+    };
+    const request = editPasMessage.value.id
+      ? updatePASFileNew({ ...params, id: editPasMessage.value.id })
+      : addPASFileNew(params);
+    request.then(() => {
+      message.success($t('baseInfo.saveSuccess'));
+      pasClose();
+      gridApi.reload();
+    });
   });
 }
 

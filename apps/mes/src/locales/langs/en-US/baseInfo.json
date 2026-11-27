@@ -86,6 +86,7 @@
   "operator": "Operator",
   "emissionFactor": "Emission Factor",
   "saveSuccess": "Save successful",
+  "pasRecordNotExist": "No PAS record for this material, please add one first",
   "modifySuccess": "Modify successful",
   "uploadSuccessMessage": "Upload successful",
   "uploadFailMessage": "Upload failed",
