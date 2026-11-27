@@ -45,6 +45,7 @@
   "matnr": "Raw Material Target",
   "allocQty": "Est. Difference",
   "sflag": "Material Availability",
+  "message": "Response Message",
   "ifProcessFlag": "Send Status",
   "ifErrorMsg": "Send Message"
 }

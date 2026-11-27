@@ -45,6 +45,7 @@
   "matnr": "原材料投入对象",
   "allocQty": "预估差值",
   "sflag": "物料可用性",
+  "message": "返回信息",
   "ifProcessFlag": "发送状态",
   "ifErrorMsg": "发送信息"
 }

@@ -45,6 +45,7 @@
   "matnr": "원자재 투입대상",
   "allocQty": "예상차액",
   "sflag": "자재 가용성",
+  "message": "응답 메시지",
   "ifProcessFlag": "전송상태",
   "ifErrorMsg": "전송 메시지"
 }

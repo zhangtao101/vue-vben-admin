@@ -175,6 +175,9 @@ const equipmentTypeOptions = [
   { value: 9, label: $t('equip.singleWeigher') },
   { value: 10, label: $t('equip.multiWeigher') },
   { value: 11, label: $t('equip.boxWeigher') },
+  { value: 12, label: $t('equip.singlePacker') },
+  { value: 13, label: $t('equip.multiPacker') },
+  { value: 14, label: $t('equip.boxPacker') },
 ];
 
 // 参数模式选项：单包 3 / 多包 4 / 料包 5（仅打包机 processType=4 时展示）
@@ -247,7 +250,6 @@ function queryDetails(row: any) {
   queryScadaEquipLedgerById({ id: row.id }).then((data: any) => {
     data.supplier = Number(data.supplier);
     data.model = Number(data.model);
-    console.log(data);
     checkedRow.value = { ...data };
   });
 }
@@ -478,10 +480,7 @@ onMounted(() => {
           <Col :span="12">
             <!-- 设备名称 -->
             <FormItem :label="$t('equip.equipName')" name="equipmentName">
-              <Input
-                v-model:value="checkedRow.equipmentName"
-                :maxlength="50"
-              />
+              <Input v-model:value="checkedRow.equipmentName" :maxlength="50" />
             </FormItem>
           </Col>
         </Row>

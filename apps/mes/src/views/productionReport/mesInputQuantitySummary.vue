@@ -358,6 +358,11 @@ const allocatedGridOptions: VxeGridProps<any> = {
       fixed: 'right',
     },
     {
+      title: $t('mesInputQuantitySummary.message'),
+      field: 'message',
+      minWidth: 160,
+    },
+    {
       title: $t('mesInputQuantitySummary.ifProcessFlag'),
       field: 'ifProcessFlag',
       minWidth: 110,
