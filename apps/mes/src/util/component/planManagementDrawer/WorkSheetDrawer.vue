@@ -147,6 +147,7 @@ const innerGridOptions: VxeGridProps<any> = {
       field: 'action',
       title: '操作',
       fixed: 'right',
+      minWidth: 80,
       slots: { default: 'action' },
     },
   ],
@@ -247,7 +248,7 @@ function handleBarCancel() {
 function deleteRow(index: number) {
   workSheetList.value.splice(index, 1);
   existingSubPlanCodes.value.splice(index, 1);
-  innerGridApi.reload(workSheetList.value);
+  innerGridApi.grid.reloadData(workSheetList.value);
 }
 // endregion
 
