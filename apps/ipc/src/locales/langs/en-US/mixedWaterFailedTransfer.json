@@ -19,7 +19,7 @@
   "save": "Save",
   "deviceTransfer": "Device Transfer",
   "maxSelected": "The selected list allows a maximum of {max} items and cannot accept more",
-  "replaceConfirm": "The target position already has data. The original data will be moved out after replacement. Are you sure to replace it?",
+  "targetOccupied": "The target position already has data and cannot be replaced",
   "plsSelectRight": "Please select at least one record on the right",
   "deleteSuccess": "Deleted successfully",
   "saveSuccess": "Saved successfully",

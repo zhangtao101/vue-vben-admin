@@ -84,6 +84,21 @@ const drawerQuery = reactive<any>({
   tagId: '',
 });
 
+/**
+ * 格式化加载数量为 3 位小数。
+ * @param {any} value - 原始数量值。
+ * @returns {string} 3 位小数字符串；空值或非数字返回空字符串。
+ * @throws 不主动抛出异常。
+ * @since 2026-11-29 00:00:00
+ */
+function formatLoadWeight(value: any) {
+  if (value === null || value === undefined || value === '') {
+    return '';
+  }
+  const num = Number(value);
+  return Number.isFinite(num) ? num.toFixed(3) : '';
+}
+
 /** 标签输入框实例（打开抽屉后自动聚焦） */
 const tagIdRef = ref();
 
@@ -371,7 +386,8 @@ function handleUnload() {
   unloadRow.value = row;
   unloadForm.ratioM = 1;
   unloadForm.ratioEA = 1;
-  unloadForm.currentWt = row.actualWt;
+  // 卸载数量 EA 对应 issueWt，换算为 M 后作为可编辑输入框的初始值
+  unloadForm.currentM = convertToM(row.issueWt);
   unloadShow.value = true;
 }
 
@@ -524,15 +540,15 @@ function handleClose() {
 const unloadShow = ref(false);
 // 卸载抽屉当前选中行数据
 const unloadRow = ref<any>(null);
-// 卸载表单：换算比（M/EA）与当前加载数量
+// 卸载表单：换算比（M/EA）与可编辑的卸载数量 M
 const unloadForm = reactive<any>({
   ratioM: 1,
   ratioEA: 1,
-  currentWt: undefined,
+  currentM: undefined,
 });
 
 /**
- * 将 EA 数量按换算比转换为 M 数量（ea * ratioM / ratioEA，四舍五入保留两位小数）。
+ * 将 EA 数量按换算比转换为 M 数量（ea * ratioM / ratioEA，四舍五入保留三位小数）。
  * @param {number} ea - EA 数量，可为空值。
  * @returns {number} 换算后的 M 数量；参数或换算比为 0 时返回 0。
  * @throws 不主动抛出异常。
@@ -544,14 +560,33 @@ function convertToM(ea: number | undefined) {
   if (!value || !ratioM || !ratioEA) {
     return 0;
   }
-  return Math.round(value * (ratioM / ratioEA) * 100) / 100;
+  return Math.round(value * (ratioM / ratioEA) * 1000) / 1000;
 }
 
-/** 换算前卸载数量（M）：最大值 */
-const preConvertMaxM = computed(() => convertToM(unloadRow.value?.issueWt));
+/**
+ * 将 M 数量按换算比转换为 EA 数量（m * ratioEA / ratioM，四舍五入保留三位小数）。
+ * @param {number} m - M 数量，可为空值。
+ * @returns {number} 换算后的 EA 数量；参数或换算比为 0 时返回 0。
+ * @throws 不主动抛出异常。
+ * @since 2026-11-29 00:00:00
+ */
+function convertToEA(m: number | undefined) {
+  const value = Number(m ?? 0);
+  const { ratioM, ratioEA } = unloadForm;
+  if (!value || !ratioM || !ratioEA) {
+    return 0;
+  }
+  return Math.round(value * (ratioEA / ratioM) * 1000) / 1000;
+}
 
-/** 换算前加载数量（M）：当前值 */
-const preConvertCurM = computed(() => convertToM(unloadForm.currentWt));
+/** 加载数量换算为 M：只读展示 */
+const loadQtyM = computed(() => convertToM(unloadRow.value?.actualWt));
+
+/** 卸载数量 EA：由可编辑的 M 换算得到，提交时作为 actualWt */
+const unloadQtyEA = computed(() => convertToEA(unloadForm.currentM));
+
+/** 卸载数量 M 的最大值：不超过加载数量快照 */
+const maxUnloadM = computed(() => convertToM(unloadRow.value?.actualWtCopy));
 
 /**
  * 确认卸载：更新加载列表中的加载数量；数量为 0 时从列表移除该行。
@@ -571,11 +606,17 @@ function handleUnloadConfirm() {
     handleUnloadClose();
     return;
   }
-  const wt = unloadForm.currentWt;
-  if (wt === null || wt === undefined || wt === '') {
+  const m = unloadForm.currentM;
+  if (m === null || m === undefined || m === '') {
     message.warning($t('packagingMaterialDrawer.plsInputQty'));
     return;
   }
+  if (!(m > 0)) {
+    message.warning($t('packagingMaterialDrawer.unloadQtyInvalid'));
+    return;
+  }
+  // 接口仍接收 EA 数量，由可编辑的 M 按换算比换算得到
+  const wt = unloadQtyEA.value;
   if (!(wt > 0)) {
     message.warning($t('packagingMaterialDrawer.unloadQtyInvalid'));
     return;
@@ -601,7 +642,7 @@ function handleUnloadClose() {
   unloadRow.value = null;
   unloadForm.ratioM = 1;
   unloadForm.ratioEA = 1;
-  unloadForm.currentWt = undefined;
+  unloadForm.currentM = undefined;
 }
 // endregion
 
@@ -730,7 +771,7 @@ defineExpose({ open });
               <template #toolbar-tools></template>
               <!-- 加载数量：只读展示 -->
               <template #load_actualWt="{ row }">
-                <span>{{ row.actualWt }}</span>
+                <span>{{ formatLoadWeight(row.actualWt) }}</span>
               </template>
               <!-- 单位：只读展示 -->
               <template #load_unit="{ row }">
@@ -804,44 +845,49 @@ defineExpose({ open });
         {{ unloadRow?.materialCode }}__{{ unloadRow?.materialName }}
       </DescriptionsItem>
 
-      <!-- 第三行：换算前加载数量 占两格，数值按换算比计算 -->
+      <!-- 第三行：加载数量 占两格，actualWt 换算为 M 后只读展示 -->
       <DescriptionsItem
         :label="$t('packagingMaterialDrawer.preConvertQty')"
         :span="2"
       >
         <div class="flex items-center gap-2">
           <InputNumber
-            v-model:value="preConvertMaxM"
+            :value="loadQtyM"
+            :precision="3"
             disabled
             class="w-28"
             addon-after="M"
           />
           <Icon icon="mdi:arrow-right" class="ipc-fs-base" />
           <InputNumber
-            v-model:value="preConvertCurM"
+            :value="unloadRow?.actualWt"
+            :precision="3"
             disabled
             class="w-28"
-            addon-after="M"
+            addon-after="EA"
           />
         </div>
       </DescriptionsItem>
 
-      <!-- 第四行：卸载数量 占两格，最大值为 issueWt，当前为 unloadForm.currentWt -->
+      <!-- 第四行：卸载数量 占两格，M 可编辑，EA 对应 issueWt 按换算比联动显示 -->
       <DescriptionsItem
         :label="$t('packagingMaterialDrawer.colUnloadQty')"
         :span="2"
       >
         <div class="flex items-center gap-2">
           <InputNumber
-            :value="unloadRow?.issueWt"
-            disabled
+            v-model:value="unloadForm.currentM"
+            :max="maxUnloadM"
+            :min="0"
+            :precision="3"
             class="w-28"
-            addon-after="EA"
+            addon-after="M"
           />
           <Icon icon="mdi:arrow-right" class="ipc-fs-base" />
           <InputNumber
-            v-model:value="unloadForm.currentWt"
-            :max="unloadRow?.actualWtCopy"
+            :value="unloadQtyEA"
+            :precision="3"
+            disabled
             class="w-28"
             addon-after="EA"
           />

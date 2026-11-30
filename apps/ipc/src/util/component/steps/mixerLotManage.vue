@@ -131,6 +131,8 @@ const gridOptions: VxeGridProps<any> = {
 const gridEvents: any = {
   radioChange: ({ row }: any) => {
     selectedWorkSheet.value = row;
+    // 缓存当前工单的子产线代码，供设备选择抽屉过滤设备
+    subLineCodeVal.value = row?.lineCode ?? '';
     // 切换选中工单时，重新查询下方批次列表
     refreshBatchGrid(false);
   },
@@ -166,12 +168,20 @@ const equipmentDrawerRef = ref();
 /** 已选设备列表（用于打开抽屉时恢复选中状态） */
 const selectedEquipments = ref<EquipSelectItem[]>([]);
 
+/** 子产线代码：打开设备选择抽屉时作为设备查询条件 */
+const subLineCodeVal = ref<string>('');
+
 /**
- * 打开设备选择抽屉。
+ * 打开设备选择抽屉，传入当前工单的子产线代码用于过滤设备。
  * @since 2026-08-31
  */
 function handleOpenEquipSelect() {
-  equipmentDrawerRef.value.open(selectedEquipments.value, true, 1);
+  equipmentDrawerRef.value.open(
+    selectedEquipments.value,
+    true,
+    1,
+    subLineCodeVal.value,
+  );
 }
 
 /**

@@ -15,7 +15,6 @@ import {
   Menu,
   MenuItem,
   message,
-  Modal,
   Row,
   Space,
   TabPane,
@@ -347,8 +346,8 @@ function isEmptyRightRow(row: any) {
 }
 
 /**
- * 移入：将左表当前行直接替换到右表的指定位置（=>1 ~ =>5 对应第 1~5 条）。
- * 目标位置已有数据时弹出确认框，用户确认后替换；替换后该行从左表当前页移除
+ * 移入：将左表当前行直接放入右表的空指定位置（=>1 ~ =>5 对应第 1~5 条）。
+ * 目标位置已有数据时仅提示、不允许替换；放入后该行从左表当前页移除
  * （重新查询时会按右表队列自动过滤）。
  * @param row 左表当前行
  * @param pos 目标位置（1~5）
@@ -381,18 +380,12 @@ function handleMoveIn(row: any, pos: any) {
     );
   };
   const target = rightData.value?.[position - 1];
-  // 目标位置为空占位行时直接替换，否则需用户确认
-  if (isEmptyRightRow(target)) {
-    doReplace();
+  // 目标位置已有数据时仅提示，不允许替换
+  if (!isEmptyRightRow(target)) {
+    message.warning($t('mixedWaterFailedTransfer.targetOccupied'));
     return;
   }
-  Modal.confirm({
-    content: $t('mixedWaterFailedTransfer.replaceConfirm'),
-    okText: $t('common.confirm'),
-    cancelText: $t('common.cancel'),
-    okType: 'danger',
-    onOk: doReplace,
-  });
+  doReplace();
 }
 
 /**

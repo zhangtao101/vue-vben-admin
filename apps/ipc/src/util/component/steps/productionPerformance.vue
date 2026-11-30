@@ -150,9 +150,9 @@ const lotGridOptions: VxeGridProps<any> = {
   height: 550,
   stripe: true,
   pagerConfig: { enabled: false },
-  // reserve 配合 keyField：重新加载后按 lotCode 自动恢复单选状态
+  // reserve 配合 keyField：重新加载后按 id 自动恢复单选状态
   radioConfig: { highlight: true, trigger: 'row', reserve: true },
-  rowConfig: { isHover: true, keyField: 'lotCode' },
+  rowConfig: { isHover: true, keyField: 'id' },
   toolbarConfig: { custom: false, refresh: false, zoom: false },
   proxyConfig: {
     ajax: {

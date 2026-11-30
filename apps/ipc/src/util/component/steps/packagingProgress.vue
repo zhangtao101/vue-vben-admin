@@ -658,7 +658,7 @@ const workEndLoading = ref(false);
 
 /**
  * 开始工作：调用状态更新接口将工单置为进行中（state 2），
- * 以工单 state 判断是否可开始，成功后重新查询面板数据刷新工单状态。
+ * 以工单 state 判断是否可开始，成功后左右两栏一起刷新以同步工单状态。
  * @param {object} panel - 目标面板（leftPanel/rightPanel）。
  * @returns {void} 无返回值，成功后弹出成功提示。
  * @throws 不主动抛出异常，失败时提示开始失败。
@@ -688,9 +688,9 @@ function handleWorkStart(panel: any) {
   )
     .then(() => {
       message.success($t('packagingProgress.startSuccess'));
-      // 开始成功后重新查询工单下拉与面板数据，刷新工单状态与面板内容
-      loadWorkOrdersForPanel(panel);
-      reloadPanel(panel);
+      // 开始成功后左右两栏一起刷新工单下拉与面板数据，同步工单状态与面板内容
+      reloadPanel(leftPanel);
+      reloadPanel(rightPanel);
     })
     .catch(() => {
       message.error($t('packagingProgress.startFailed'));
@@ -702,7 +702,7 @@ function handleWorkStart(panel: any) {
 
 /**
  * 结束工作：调用状态更新接口将工单置为结束（state 3），
- * 以工单 state 判断是否在运行，成功后重新查询面板数据刷新工单状态。
+ * 以工单 state 判断是否在运行，成功后左右两栏一起刷新以同步工单状态。
  * @param {object} panel - 目标面板（leftPanel/rightPanel）。
  * @returns {void} 无返回值，成功后弹出成功提示。
  * @throws 不主动抛出异常，失败时提示结束失败。
@@ -732,9 +732,9 @@ function handleWorkEnd(panel: any) {
   )
     .then(() => {
       message.success($t('packagingProgress.endSuccess'));
-      // 结束成功后重新查询工单下拉与面板数据，刷新工单状态与面板内容
-      loadWorkOrdersForPanel(panel);
-      reloadPanel(panel);
+      // 结束成功后左右两栏一起刷新工单下拉与面板数据，同步工单状态与面板内容
+      reloadPanel(leftPanel);
+      reloadPanel(rightPanel);
     })
     .catch(() => {
       message.error($t('packagingProgress.endFailed'));
