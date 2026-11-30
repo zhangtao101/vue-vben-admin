@@ -21,7 +21,7 @@
   "productionQty": "생산 수량",
   "stackQty": "적재 수량",
   "subLineProductionQty": "하위 라인별 생산 수량",
-  "materialList": "투입 자재 목록",
+  "materialList": "적재 자재 목록",
   "colMaterialName": "자재명",
   "colLoadQty": "투입 수량",
   "colRemainQty": "잔여 수량",

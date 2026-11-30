@@ -2,7 +2,7 @@
   "title": "Material Loading",
   "workSheetList": "Work Sheet List",
   "bomList": "BOM List",
-  "feedList": "Feed List",
+  "feedList": "Load List",
   "subLineCode": "Sub Line Code",
   "deviceCode": "Device Code",
   "deviceCodePlaceholder": "Please input device code",

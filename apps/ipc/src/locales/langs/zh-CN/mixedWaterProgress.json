@@ -31,7 +31,7 @@
   "trayNo": "托盘号",
   "startTime": "开始时间",
   "endTime": "结束时间",
-  "materialLoaded": "材料是否加载",
+  "materialLoaded": "材料是否装载",
   "batchStarted": "BATCH是否开始",
   "batchEnded": "BATCH是否结束",
   "autoMode": "自动模式",

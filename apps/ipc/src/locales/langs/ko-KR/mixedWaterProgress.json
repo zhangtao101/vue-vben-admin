@@ -31,7 +31,7 @@
   "trayNo": "트레이 번호",
   "startTime": "시작 시간",
   "endTime": "종료 시간",
-  "materialLoaded": "자재 로드 여부",
+  "materialLoaded": "자재 적재 여부",
   "batchStarted": "BATCH 시작 여부",
   "batchEnded": "BATCH 종료 여부",
   "autoMode": "자동 모드",
