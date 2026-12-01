@@ -28,10 +28,7 @@ import {
 } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import {
-  bindLinehouseTaskLabels,
-  queryLinehouseToDoTaskList,
-} from '#/api';
+import { bindLinehouseTaskLabels, queryLinehouseToDoTaskList } from '#/api';
 
 // ========== 查询参数 ==========
 const queryParams = ref({
@@ -160,7 +157,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
  */
 function queryData() {
   return new Promise((resolve) => {
-
     queryLinehouseToDoTaskList(queryParams.value)
       .then((list) => {
         resolve({ total: list?.length || 0, items: list || [] });
@@ -208,7 +204,10 @@ const remainingDemand = computed(() => {
   if (!detail) {
     return 0;
   }
-  return Math.max(Number(detail.todoNumber) - Number(detail.boundNumber || 0), 0);
+  return Math.max(
+    Number(detail.todoNumber) - Number(detail.boundNumber || 0),
+    0,
+  );
 });
 
 // 位置状态展示配置：文案
@@ -220,18 +219,24 @@ const positionTypeMap: Record<number, string> = {
 
 // 领用类型选项：1 线边仓料盘 / 2 产线原标签 / 3 截料复刻
 const applyTypeOptions = [
-  { label: $t('lineSideWarehouseTaskManagement.applyTypeLineSideCarton'), value: 1 },
+  {
+    label: $t('lineSideWarehouseTaskManagement.applyTypeLineSideCarton'),
+    value: 1,
+  },
   { label: $t('lineSideWarehouseTaskManagement.applyTypeLineLabel'), value: 2 },
-  { label: $t('lineSideWarehouseTaskManagement.applyTypeCutReplica'), value: 3 },
+  {
+    label: $t('lineSideWarehouseTaskManagement.applyTypeCutReplica'),
+    value: 3,
+  },
 ];
 
 // 任务分配表格配置：候选标签多选 + 分配数量编辑
 const assignGridOptions: VxeGridProps<any> = {
   align: 'center',
   border: true,
-  // 所在库区不可领（areaAvailable=1）的标签不允许勾选
+  // 所在库区不可领（areaAvailable=0）的标签不允许勾选
   checkboxConfig: {
-    checkMethod: ({ row }: any) => row.areaAvailable !== 1,
+    checkMethod: ({ row }: any) => row.areaAvailable === 1,
   },
   columns: [
     { type: 'checkbox', width: 50 },
@@ -326,7 +331,8 @@ function handleViewDetail(row: LinehouseTaskDetail) {
   assignGridApi.setGridOptions({
     data: labels.map((item) => {
       // 已分配数量的标签沿用原分配量且不可编辑，否则默认取剩余需求与可用量的较小值
-      const locked = item.labelTodoNumber !== null && item.labelTodoNumber !== undefined;
+      const locked =
+        item.labelTodoNumber !== null && item.labelTodoNumber !== undefined;
       return {
         ...item,
         assignNumber: locked
@@ -420,7 +426,9 @@ function handleBindAssign() {
         >
           <Input
             v-model:value="queryParams.formCode"
-            :placeholder="$t('lineSideWarehouseTaskManagement.formCodePlaceholder')"
+            :placeholder="
+              $t('lineSideWarehouseTaskManagement.formCodePlaceholder')
+            "
             allow-clear
             class="!w-60"
             @press-enter="handleSearch"
@@ -458,11 +466,7 @@ function handleBindAssign() {
             <template #title>
               {{ $t('lineSideWarehouseTaskManagement.viewDetail') }}
             </template>
-            <Button
-              type="link"
-              class="px-1"
-              @click="handleViewDetail(row)"
-            >
+            <Button type="link" class="px-1" @click="handleViewDetail(row)">
               <Icon
                 icon="mdi:eye-outline"
                 class="inline-block align-middle text-lg"
@@ -503,20 +507,19 @@ function handleBindAssign() {
 
         <!-- 位置状态插槽 -->
         <template #positionType="{ row }">
-          <Tag
-            :color="row.positionType === 1 ? 'success' : 'warning'"
-          >
+          <Tag :color="row.positionType === 1 ? 'success' : 'warning'">
             {{ positionTypeMap[row.positionType] || row.positionType }}
           </Tag>
         </template>
 
-        <!-- 分配数量插槽：已有分配数量或所在库区不可领时锁定不可编辑 -->
+        <!-- 分配数量插槽：已有分配数量或所在库区不可领（areaAvailable=0）时锁定不可编辑 -->
         <template #assignNumber="{ row }">
           <InputNumber
             v-model:value="row.assignNumber"
             :disabled="
-              row.areaAvailable === 1 ||
-              (row.labelTodoNumber !== null && row.labelTodoNumber !== undefined)
+              row.areaAvailable === 0 ||
+              (row.labelTodoNumber !== null &&
+                row.labelTodoNumber !== undefined)
             "
             :max="row.labelTodoNumber ?? row.availableNumber"
             :min="0"
@@ -524,11 +527,11 @@ function handleBindAssign() {
           />
         </template>
 
-        <!-- 领用类型插槽：必填，所在库区不可领时锁定 -->
+        <!-- 领用类型插槽：必填，所在库区不可领（areaAvailable=0）时锁定 -->
         <template #applyType="{ row }">
           <Select
             v-model:value="row.applyType"
-            :disabled="row.areaAvailable === 1"
+            :disabled="row.areaAvailable === 0"
             :options="applyTypeOptions"
             :status="row.applyType ? undefined : 'error'"
             :placeholder="$t('lineSideWarehouseTaskManagement.pleaseSelect')"
