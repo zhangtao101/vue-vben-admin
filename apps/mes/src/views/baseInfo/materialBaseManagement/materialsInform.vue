@@ -26,6 +26,7 @@ import {
   Modal,
   Radio,
   Row,
+  Select,
   Space,
   TabPane,
   Tabs,
@@ -100,7 +101,7 @@ const ZPRGB_TEXT_MAP: Record<string, string> = {
 };
 
 /**
- * 物料分类格式化：A 混合水，B 制面（搅拌），C 包装（完成品），E 汤酱包，Z 原辅材料，F 无重力搅拌半成品
+ * 物料分类格式化：A 配合水，B 制面（搅拌），C 包装（完成品），E 汤酱包，Z 原辅材料，F 无重力搅拌半成品
  * @param {object} params - 单元格参数
  * @param {string} params.cellValue - 单元格值
  * @returns {string} 物料分类文案
@@ -323,7 +324,7 @@ function handleSelect(keys: (number | string)[], _info: any) {
 const showEditDrawer = ref(false);
 // 编辑对象数据
 const editMessage = ref({} as any);
-/** 物料分类可选项取值：A 混合水，B 制面（搅拌），C 包装（完成品），E 汤酱包，F 无重力搅拌半成品，Z 原辅材料 */
+/** 物料分类可选项取值：A 配合水，B 制面（搅拌），C 包装（完成品），E 汤酱包，F 无重力搅拌半成品，Z 原辅材料 */
 const ZPRGB_OPTION_VALUES = ['A', 'B', 'C', 'E', 'F', 'Z'];
 
 /** 物料分类单选选项（按 A/B/C/E/F/Z 顺序生成） */
@@ -333,6 +334,23 @@ const zprgbOptions = computed(() =>
     value,
   })),
 );
+
+/** 物料类型下拉选项：-1 称重，0 扫码，1 倒扣料 */
+const undercutFlagOptions = computed(() => [
+  {
+    label: $t('basic.bomManagement.materialsInform.weighing'),
+    value: -1,
+  },
+  {
+    label: $t('basic.bomManagement.materialsInform.scanCode'),
+    value: 0,
+  },
+  {
+    label: $t('basic.bomManagement.materialsInform.reverseDeduction'),
+    value: 1,
+  },
+]);
+
 // 编辑对象表单验证规则
 const editRules = ref({
   downSafe: [
@@ -989,22 +1007,17 @@ function downloadTemplate() {
         >
           <InputNumber v-model:value="editMessage.downSafe" :max="0" />
         </FormItem>
-        <!-- 物料类型：-1 称重，1 倒扣料 -->
+        <!-- 物料类型：-1 称重，0 扫码，1 倒扣料 -->
         <FormItem
           :label="$t('basic.bomManagement.materialsInform.undercutFlag')"
           name="undercutFlag"
         >
-          <Radio.Group v-model:value="editMessage.undercutFlag">
-            <Radio :value="-1">
-              {{ $t('basic.bomManagement.materialsInform.weighing') }}
-            </Radio>
-            <Radio :value="0">
-              {{ $t('basic.bomManagement.materialsInform.scanCode') }}
-            </Radio>
-            <Radio :value="1">
-              {{ $t('basic.bomManagement.materialsInform.reverseDeduction') }}
-            </Radio>
-          </Radio.Group>
+          <Select
+            v-model:value="editMessage.undercutFlag"
+            class="w-full"
+            :options="undercutFlagOptions"
+            allow-clear
+          />
         </FormItem>
         <!-- 入库方式：V 自动仓，N 非自动仓（暂不展示） -->
 
@@ -1022,7 +1035,7 @@ function downloadTemplate() {
           </Radio.Group>
         </FormItem>
 
-        <!-- 物料分类：A 混合水，B 制面（搅拌），C 包装（完成品），E 汤酱包，F 无重力搅拌半成品，Z 原辅材料 -->
+        <!-- 物料分类：A 配合水，B 制面（搅拌），C 包装（完成品），E 汤酱包，F 无重力搅拌半成品，Z 原辅材料 -->
         <FormItem
           :label="$t('basic.bomManagement.materialsInform.zprgb')"
           name="zprgb"

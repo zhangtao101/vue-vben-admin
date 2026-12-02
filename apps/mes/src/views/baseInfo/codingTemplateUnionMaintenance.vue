@@ -822,19 +822,31 @@ onMounted(() => {
               <!-- 喷码模板1 -->
               <Col :span="8">
                 <FormItem :label="$t('baseInfo.templateOne')">
-                  <Textarea v-model:value="editData.templateOne" :rows="5" />
+                  <Textarea
+                    v-model:value="editData.templateOne"
+                    :rows="5"
+                    :disabled="!isAdd"
+                  />
                 </FormItem>
               </Col>
               <!-- 喷码模板2 -->
               <Col :span="8">
                 <FormItem :label="$t('baseInfo.templateTwo')">
-                  <Textarea v-model:value="editData.templateTwo" :rows="5" />
+                  <Textarea
+                    v-model:value="editData.templateTwo"
+                    :rows="5"
+                    :disabled="!isAdd"
+                  />
                 </FormItem>
               </Col>
               <!-- 喷码模板3 -->
               <Col :span="8">
                 <FormItem :label="$t('baseInfo.templateThree')">
-                  <Textarea v-model:value="editData.templateThree" :rows="5" />
+                  <Textarea
+                    v-model:value="editData.templateThree"
+                    :rows="5"
+                    :disabled="!isAdd"
+                  />
                 </FormItem>
               </Col>
             </Row>
