@@ -4,7 +4,7 @@
  * [OUTPUT]: 对外提供 PackagingMaterialDrawer 物料加载/卸载抽屉组件（defineExpose({ open })）。
  * [POS]: 属于包装材料模块的物料加载/卸载业务组件，负责 BOM 展示、扫码加载、设备选择、加载确认与数量换算卸载。
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- * [TIME]: 2026-09-02 00:00:00
+ * [TIME]: 2026-12-01 00:00:00
  */
 import type { VxeGridProps } from '#/adapter/vxe-table';
 import type { EquipSelectItem } from '#/api';
@@ -140,7 +140,7 @@ function handleEquipmentSelect(rows: EquipSelectItem[]) {
 
 /**
  * 设备编码回车查询：按输入的设备编码查询台账详情，
- * 将返回的设备对象回填到已选设备列表并回显设备编码。
+ * 将返回的设备对象回填到已选设备列表并回显设备编码，查询结果为空时提示。
  * @returns {void} 无返回值。
  * @throws 不主动抛出异常，查询失败时由请求层统一提示。
  * @since 2026-11-27 00:00:00
@@ -151,7 +151,9 @@ function handleDeviceCodeEnter() {
     return;
   }
   queryScadaEquipLedgerByCode(code).then((res: any) => {
-    if (!res) {
+    if (!res?.equipmentCode) {
+      selectedEquipments.value = [];
+      message.warning($t('packagingMaterialDrawer.deviceNotFound'));
       return;
     }
     selectedEquipments.value = [
@@ -514,6 +516,27 @@ function handleScan() {
 }
 
 /**
+ * 关闭前二次确认：确认后清空状态并关闭抽屉
+ * @returns {void} 无返回值。
+ * @throws 不主动抛出异常。
+ * @since 2026-12-01 00:00:00
+ */
+function confirmClose() {
+  Modal.confirm({
+    title: $t('packagingMaterialDrawer.closeConfirmTitle'),
+    content: $t('packagingMaterialDrawer.closeConfirmContent'),
+    okText: $t('common.confirm'),
+    cancelText: $t('common.cancel'),
+    onOk: () => {
+      handleClose();
+    },
+    onCancel: () => {
+      show.value = true;
+    },
+  });
+}
+
+/**
  * 关闭物料加载抽屉：清空基本信息、查询条件与两个表格数据，并连带关闭卸载抽屉。
  * @returns {void} 无返回值。
  * @throws 不主动抛出异常。
@@ -657,7 +680,7 @@ defineExpose({ open });
     height="100%"
     :destroy-on-close="true"
     :title="$t('packagingMaterialDrawer.materialLoadDrawer')"
-    @close="handleClose"
+    @close="confirmClose"
     :footer-style="{ textAlign: 'right' }"
   >
     <div class="flex flex-col gap-4">
@@ -798,7 +821,7 @@ defineExpose({ open });
         <Button type="primary" @click="handleLoad">
           {{ $t('packagingMaterialDrawer.materialLoad') }}
         </Button>
-        <Button @click="handleClose">
+        <Button @click="confirmClose">
           {{ $t('packagingMaterialDrawer.close') }}
         </Button>
       </div>

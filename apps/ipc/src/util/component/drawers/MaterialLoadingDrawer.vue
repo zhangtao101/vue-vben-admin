@@ -1,10 +1,10 @@
 <script setup lang="ts">
 /**
- * [INPUT]: 依赖 vxe-table 适配器（VxeGridProps/useVbenVxeGrid）、#/api 的 searchWorkSheetList/getProductionBomList/checkTagCode/loadMaterial 接口，以及 EquipmentSelectDrawer 设备选择抽屉。
+ * [INPUT]: 依赖 vxe-table 适配器（VxeGridProps/useVbenVxeGrid）、#/api 的 searchWorkSheetList/getProductionBomList/checkTagCode/queryScadaEquipLedgerByCode/listFeedBySheet/loadMaterial 接口，以及 EquipmentSelectDrawer 设备选择抽屉。
  * [OUTPUT]: 对外提供 MaterialLoadingDrawer 材料加载抽屉组件（defineExpose({ open })）。
  * [POS]: 属于包装材料模块的材料加载业务组件，自上而下依次为：工单查询区 → 工单列表 → BOM 列表 + 加载列表。
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- * [TIME]: 2026-09-03 00:00:00
+ * [TIME]: 2026-12-01 00:00:00
  */
 import type { VxeGridProps } from '#/adapter/vxe-table';
 import type { EquipSelectItem } from '#/api';
@@ -31,7 +31,9 @@ import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
   checkTagCode,
   getProductionBomList,
+  listFeedBySheet,
   loadMaterial,
+  queryScadaEquipLedgerByCode,
   searchSubLineByProcessCode,
   searchWorkSheetList,
 } from '#/api';
@@ -52,9 +54,21 @@ const show = ref(false);
 /** 子产线 ID：open(lineId) 传入，作为工单查询固定条件 */
 const lineIdRef = ref<number>();
 
+/**
+ * 获取工单计划日期默认范围：当前日期至三个月后
+ * @returns {[string, string]} [开始日期, 结束日期]，格式 YYYY-MM-DD
+ * @since 2026-12-01
+ */
+function getDefaultPlanDateRange(): [string, string] {
+  return [
+    dayjs().format('YYYY-MM-DD'),
+    dayjs().add(3, 'month').format('YYYY-MM-DD'),
+  ];
+}
+
 // ========== 工单查询条件（上方查询区域） ==========
 const query = reactive({
-  planDateRange: [] as any,
+  planDateRange: getDefaultPlanDateRange(),
   workSheetCode: '',
 });
 
@@ -97,6 +111,35 @@ function handleOpenEquipmentSelect() {
 function handleEquipmentSelect(rows: EquipSelectItem[]) {
   selectedEquipments.value = rows || [];
   feedQuery.deviceCode = rows?.[0]?.equipmentCode ?? '';
+}
+
+/**
+ * 设备编码回车查询：按输入编码查询设备台账，并回填已选设备
+ * @returns 无返回值，查询失败由请求层统一提示，无查询结果时弹出提示
+ * @since 2026-12-01
+ */
+function handleDeviceCodeEnter() {
+  const code = feedQuery.deviceCode?.trim();
+  if (!code) {
+    return;
+  }
+  queryScadaEquipLedgerByCode(code).then((res: any) => {
+    if (!res?.equipmentCode) {
+      selectedEquipments.value = [];
+      message.warning($t('materialLoadingDrawer.deviceNotFound'));
+      return;
+    }
+    selectedEquipments.value = [
+      {
+        equipmentCode: res.equipmentCode,
+        equipmentName: res.equipmentName,
+        location: res.location,
+        model: res.model,
+        useDepartmentName: res.useDepartmentName,
+      },
+    ];
+    feedQuery.deviceCode = res.equipmentCode ?? code;
+  });
 }
 
 // ========== 子产线下拉（右栏加载表单） ==========
@@ -172,11 +215,6 @@ const workSheetGridOptions: VxeGridProps<any> = {
     },
   ],
   height: 220,
-  pagerConfig: {
-    enabled: true,
-    pageSize: 10,
-    pageSizes: [10, 20, 50, 100],
-  },
   proxyConfig: {
     ajax: {
       query: queryWorkSheetList,
@@ -185,6 +223,9 @@ const workSheetGridOptions: VxeGridProps<any> = {
   radioConfig: {
     highlight: true,
     trigger: 'row',
+  },
+  pagerConfig: {
+    enabled: false,
   },
   rowConfig: { keyField: 'workSheetCode' },
   showOverflow: 'tooltip',
@@ -211,8 +252,8 @@ function handleWorkSheetChange(row: any) {
     return;
   }
   currentWorkSheet.value = row;
-  // 切换工单时清空已扫码待装载的数据
-  resetFeedRows();
+  // 切换工单时加载该工单已投入的材料记录
+  loadFeedRows();
   bomGridApi.reload();
 }
 
@@ -223,18 +264,15 @@ const workSheetGridEvents: any = {
 };
 
 /**
- * 查询工单列表：lineId 固定为传入的子产线 ID，isAsc 固定 -1（倒序）
- * @param page 分页信息
- * @param page.currentPage 当前页码
- * @param page.pageSize 每页条数
- * @returns 分页工单列表（items 工单数组、total 总数）
+ * 查询工单列表：lineId 固定为传入的子产线 ID，isAsc 固定 -1（倒序），不分页时每页数量固定 9999
+ * @returns 工单列表（items 工单数组、total 总数）
  * @since 2026-09-03
  */
-function queryWorkSheetList({ page }: any) {
+function queryWorkSheetList() {
   const params: any = {
     isAsc: -1,
-    pageNum: page.currentPage,
-    pageSize: page.pageSize,
+    pageNum: 1,
+    pageSize: 9999,
   };
   if (lineIdRef.value) {
     params.lineId = lineIdRef.value;
@@ -252,8 +290,9 @@ function queryWorkSheetList({ page }: any) {
     if (list.length > 0) {
       autoSelectWorkSheet(list);
     } else {
-      // 无数据时清空选中引用，并刷新 BOM 列表为空
+      // 无数据时清空选中引用，并刷新 BOM 与加载列表为空
       currentWorkSheet.value = null;
+      resetFeedRows();
       bomGridApi.reload();
     }
     return { items: list, total: res?.total ?? 0 };
@@ -317,11 +356,14 @@ const bomGridOptions: VxeGridProps<any> = {
     //   minWidth: 100,
     // },
   ],
-  height: 370,
+  height: 380,
   proxyConfig: {
     ajax: {
       query: queryBomList,
     },
+  },
+  pagerConfig: {
+    enabled: false,
   },
   rowConfig: { keyField: 'materialCode' },
   showOverflow: 'tooltip',
@@ -390,12 +432,15 @@ const feedGridOptions: VxeGridProps<any> = {
       minWidth: 160,
     },
   ],
-  height: 220,
-  // 加载列表不再请求接口，数据全部来自扫码后本地插入
+  height: 300,
+  // 初始数据按当前工单查询已投入记录，扫码后本地插入
   data: [],
   radioConfig: {
     highlight: true,
     trigger: 'row',
+  },
+  pagerConfig: {
+    enabled: false,
   },
   showOverflow: 'tooltip',
   stripe: true,
@@ -414,6 +459,24 @@ const [FeedGrid, feedGridApi] = useVbenVxeGrid({
 function resetFeedRows() {
   selectedFeedRow.value = null;
   feedGridApi.grid?.loadData([]);
+}
+
+/**
+ * 加载加载列表初始数据：按当前工单号查询已投入材料记录
+ * @returns 无返回值，工单号为空时清空列表
+ * @since 2026-12-01
+ */
+function loadFeedRows() {
+  const workSheetCode = currentWorkSheet.value?.workSheetCode;
+  if (!workSheetCode) {
+    resetFeedRows();
+    return;
+  }
+  return listFeedBySheet({ workSheetCode }).then((res: any) => {
+    const list = Array.isArray(res) ? res : [];
+    selectedFeedRow.value = null;
+    feedGridApi.grid?.loadData(list);
+  });
 }
 
 // ========== 扫码（标签ID） ==========
@@ -492,7 +555,7 @@ function handleLoad() {
   }));
   loadMaterial(payload).then(() => {
     message.success($t('materialLoadingDrawer.loadSuccess'));
-    resetFeedRows();
+    loadFeedRows();
   });
 }
 
@@ -538,7 +601,7 @@ function handleQuery() {
  * @since 2026-09-03
  */
 function handleReset() {
-  query.planDateRange = [];
+  query.planDateRange = getDefaultPlanDateRange();
   query.workSheetCode = '';
   workSheetGridApi.reload();
 }
@@ -553,7 +616,7 @@ function handleReset() {
 function open(context?: any) {
   lineIdRef.value = context?.lineId;
   processCodeRef.value = context?.processCode ?? '';
-  query.planDateRange = [];
+  query.planDateRange = getDefaultPlanDateRange();
   query.workSheetCode = context?.workSheetCode ?? '';
   currentWorkSheet.value = null;
   selectedFeedRow.value = null;
@@ -564,10 +627,30 @@ function open(context?: any) {
   show.value = true;
   loadSubLineOptions();
   setTimeout(() => {
-    workSheetGridApi.reload();
-    // 抽屉重建后清空加载列表本地数据
+    // 抽屉重建后先清空加载列表本地数据，工单选中后再加载初始数据
     resetFeedRows();
+    workSheetGridApi.reload();
   }, 100);
+}
+
+/**
+ * 关闭前二次确认：确认后清空状态并关闭抽屉
+ * @returns 无返回值
+ * @since 2026-12-01
+ */
+function confirmClose() {
+  Modal.confirm({
+    title: $t('materialLoadingDrawer.closeConfirmTitle'),
+    content: $t('materialLoadingDrawer.closeConfirmContent'),
+    okText: $t('common.confirm'),
+    cancelText: $t('common.cancel'),
+    onOk: () => {
+      handleClose();
+    },
+    onCancel: () => {
+      show.value = true;
+    },
+  });
 }
 
 /**
@@ -580,7 +663,7 @@ function handleClose() {
   lineIdRef.value = undefined;
   processCodeRef.value = '';
   subLineOptions.value = [];
-  query.planDateRange = [];
+  query.planDateRange = getDefaultPlanDateRange();
   query.workSheetCode = '';
   currentWorkSheet.value = null;
   selectedFeedRow.value = null;
@@ -604,7 +687,7 @@ defineExpose({ open });
     :title="$t('materialLoadingDrawer.title')"
     :destroy-on-close="true"
     :footer-style="{ textAlign: 'right' }"
-    @close="handleClose"
+    @close="confirmClose"
   >
     <div class="flex flex-col gap-4">
       <!-- ① 查询区域（上）：工单查询条件 -->
@@ -658,9 +741,7 @@ defineExpose({ open });
             <div class="mb-2 font-bold">
               {{ $t('materialLoadingDrawer.bomList') }}
             </div>
-            <BomGrid>
-              <template #toolbar-tools></template>
-            </BomGrid>
+            <BomGrid />
           </div>
         </Col>
 
@@ -688,38 +769,49 @@ defineExpose({ open });
                   class="w-full"
                 />
               </FormItem>
-              <FormItem
-                :label="$t('materialLoadingDrawer.deviceCode')"
-                class="mb-2!"
-              >
-                <div class="flex gap-2">
-                  <Input
-                    v-model:value="feedQuery.deviceCode"
-                    :placeholder="
-                      $t('materialLoadingDrawer.deviceCodePlaceholder')
-                    "
-                    disabled
-                  />
-                  <Button @click="handleOpenEquipmentSelect">
-                    {{ $t('materialLoadingDrawer.select') }}
-                  </Button>
-                </div>
-              </FormItem>
-              <FormItem
-                :label="$t('materialLoadingDrawer.tagId')"
-                class="mb-2!"
-              >
-                <Input
-                  v-model:value="feedQuery.tagId"
-                  :placeholder="$t('materialLoadingDrawer.tagIdPlaceholder')"
-                  allow-clear
-                  @press-enter="handleScan"
-                />
-              </FormItem>
+              <Row :gutter="16">
+                <Col :span="12" :offset="2">
+                  <FormItem
+                    :label="$t('materialLoadingDrawer.deviceCode')"
+                    class="mb-2!"
+                  >
+                    <div class="flex gap-2">
+                      <Input
+                        v-model:value="feedQuery.deviceCode"
+                        :placeholder="
+                          $t('materialLoadingDrawer.deviceCodePlaceholder')
+                        "
+                        class="min-w-0 flex-1"
+                        allow-clear
+                        @press-enter="handleDeviceCodeEnter"
+                      />
+                      <Button
+                        class="shrink-0"
+                        @click="handleOpenEquipmentSelect"
+                      >
+                        {{ $t('materialLoadingDrawer.select') }}
+                      </Button>
+                    </div>
+                  </FormItem>
+                </Col>
+                <Col :span="10">
+                  <FormItem
+                    :label="$t('materialLoadingDrawer.tagId')"
+                    class="mb-2!"
+                  >
+                    <Input
+                      v-model:value="feedQuery.tagId"
+                      :placeholder="
+                        $t('materialLoadingDrawer.tagIdPlaceholder')
+                      "
+                      allow-clear
+                      @press-enter="handleScan"
+                    />
+                  </FormItem>
+                </Col>
+              </Row>
             </Form>
-            <FeedGrid>
-              <template #toolbar-tools></template>
-            </FeedGrid>
+            <FeedGrid />
           </div>
         </Col>
       </Row>
@@ -733,7 +825,7 @@ defineExpose({ open });
         <Button @click="handleUnload">
           {{ $t('materialLoadingDrawer.unload') }}
         </Button>
-        <Button @click="handleClose">
+        <Button @click="confirmClose">
           {{ $t('materialLoadingDrawer.close') }}
         </Button>
       </div>

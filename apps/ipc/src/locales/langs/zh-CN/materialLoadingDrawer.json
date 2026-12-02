@@ -6,6 +6,7 @@
   "subLineCode": "子产线代码",
   "deviceCode": "设备代码",
   "deviceCodePlaceholder": "请输入设备代码",
+  "deviceNotFound": "未查询到设备信息",
   "select": "选择",
   "tagId": "标签ID",
   "tagIdPlaceholder": "请扫描标签",
@@ -30,5 +31,7 @@
   "noLoadData": "装载列表暂无数据",
   "unloadConfirmTitle": "确认卸载",
   "unloadConfirmContent": "确认将选中的标签从装载列表中移除？",
-  "close": "关闭"
+  "close": "关闭",
+  "closeConfirmTitle": "确认关闭",
+  "closeConfirmContent": "关闭后将清空当前数据，是否继续？"
 }

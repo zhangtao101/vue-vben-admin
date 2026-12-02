@@ -275,6 +275,9 @@ const materialGridOptions: VxeGridProps<any> = {
       query: queryMaterialList,
     },
   },
+  pagerConfig: {
+    enabled: false,
+  },
   stripe: true,
 };
 
@@ -709,9 +712,7 @@ onMounted(() => {
           <div class="mb-1 font-bold">
             {{ $t('packagingOperation.materialTitle') }}
           </div>
-          <MaterialGrid>
-            <template #toolbar-tools></template>
-          </MaterialGrid>
+          <MaterialGrid />
 
           <div class="mt-2 flex flex-col gap-2">
             <!-- 重量 / 数量：单独一行 -->
@@ -748,7 +749,7 @@ onMounted(() => {
       </Col>
     </Row>
 
-    <!-- 2. 推车列表表格 -->
+    <!-- 2. 周转箱列表表格 -->
     <div class="rounded-lg border border-border bg-card p-2 shadow-sm">
       <div class="mb-1 font-bold">
         {{ $t('packagingOperation.tableTitle') }}
@@ -788,7 +789,11 @@ onMounted(() => {
           <Button class="mr-2" @click="handlePerformanceCancel">
             {{ $t('packagingOperation.performanceCancel') }}
           </Button>
-          <Button type="primary" @click="handlePerformanceRegister" :disabled="Number(form.delayStatus) !== 2">
+          <Button
+            type="primary"
+            @click="handlePerformanceRegister"
+            :disabled="Number(form.delayStatus) !== 2"
+          >
             {{ $t('packagingOperation.performanceRegister') }}
           </Button>
         </template>
@@ -867,7 +872,10 @@ onMounted(() => {
     </Drawer>
 
     <!-- 材料加载抽屉（公共组件）：关闭后刷新投入材料表格 -->
-    <MaterialLoadingDrawer ref="materialDrawerRef" @close="handleMaterialDrawerClose" />
+    <MaterialLoadingDrawer
+      ref="materialDrawerRef"
+      @close="handleMaterialDrawerClose"
+    />
 
     <!-- 工单选择抽屉 -->
     <WorkSheetSelectDrawer

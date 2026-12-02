@@ -6,6 +6,7 @@
   "subLineCode": "Sub Line Code",
   "deviceCode": "Device Code",
   "deviceCodePlaceholder": "Please input device code",
+  "deviceNotFound": "No device information found",
   "select": "Select",
   "tagId": "Tag ID",
   "tagIdPlaceholder": "Please scan the tag",
@@ -30,5 +31,7 @@
   "noLoadData": "No data in the loading list",
   "unloadConfirmTitle": "Confirm unload",
   "unloadConfirmContent": "Remove the selected tag from the loading list?",
-  "close": "Close"
+  "close": "Close",
+  "closeConfirmTitle": "Close Confirmation",
+  "closeConfirmContent": "Closing will clear the current data. Continue?"
 }
