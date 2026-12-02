@@ -15,6 +15,11 @@ import {
 import StepExecution from '#/util/component/stepExecution.vue';
 import VerticalStepBar from '#/util/component/verticalStepBar.vue';
 
+/** 组件名与路由 name 保持一致，用于 keep-alive 页面缓存 */
+defineOptions({
+  name: 'ProductionOperation',
+});
+
 // region 工作站与工序选择（左上角）
 // 当前工作站（由服务端根据IP自动识别，前端只做展示）
 const workstationName = ref<string>();

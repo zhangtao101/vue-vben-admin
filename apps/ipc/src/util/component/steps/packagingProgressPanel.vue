@@ -8,7 +8,7 @@
  *        父组件持有面板数据与业务动作，本组件只负责展示与事件透出；
  *        panel 为父组件共享的响应式状态，本组件内直接读写其字段
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- * [TIME]: 2026-11-09 00:00:00
+ * [TIME]: 2026-12-01 00:00:00
  */
 import type { PropType } from 'vue';
 
@@ -88,6 +88,8 @@ const panelState = computed(() => props.panel);
 
 // 工单状态指示灯：state 为 2 时绿色，其余（含未选中/未开始）灰色
 const WORK_ORDER_RUNNING_STATE = '2';
+/** 工单结束状态：workState 为 3 时开始与结束按钮均不可点击 */
+const WORK_ORDER_FINISHED_STATE = '3';
 
 /**
  * 取面板工单的状态指示灯颜色类：state 为 2 显示绿色实心圆，否则灰色。
@@ -121,6 +123,34 @@ function getWorkStateDotClass() {
  */
 function isPanelReady() {
   return !!(props.panel?.form?.workOrder || props.panel?.form?.id);
+}
+
+/**
+ * 开始作业按钮是否可点击：已选工单且 workState 不是进行中(2)或已结束(3)。
+ * @returns {boolean} 可点击返回 true，否则 false
+ * @throws 不主动抛出异常。
+ * @since 2026-12-01
+ */
+function isWorkStartEnabled() {
+  const workState = String(props.panel?.form?.workState ?? '');
+  return (
+    isPanelReady() &&
+    workState !== WORK_ORDER_RUNNING_STATE &&
+    workState !== WORK_ORDER_FINISHED_STATE
+  );
+}
+
+/**
+ * 结束作业按钮是否可点击：已选工单且 workState 为进行中(2)。
+ * @returns {boolean} 可点击返回 true，否则 false
+ * @throws 不主动抛出异常。
+ * @since 2026-12-01
+ */
+function isWorkEndEnabled() {
+  return (
+    isPanelReady() &&
+    String(props.panel?.form?.workState ?? '') === WORK_ORDER_RUNNING_STATE
+  );
 }
 
 // 指标卡片配置：key 与 panel.metrics 字段一一对应
@@ -308,11 +338,7 @@ defineExpose({ reload });
           :label="$t('packagingProgress.workOrderRemark')"
           class="mb-2!"
         >
-          <Input
-            v-model:value="panelState.form.remark"
-            allow-clear
-            disabled
-          />
+          <Input v-model:value="panelState.form.remark" allow-clear disabled />
         </FormItem>
         <FormItem :label="$t('packagingProgress.printCode')" class="mb-1!">
           <Row :gutter="16">
@@ -337,7 +363,7 @@ defineExpose({ reload });
         </FormItem>
       </Form>
 
-    <!-- 2. 指标数：标题在上、数字在下 -->
+      <!-- 2. 指标数：标题在上、数字在下 -->
       <Row :gutter="16">
         <Col
           v-for="item in metricItems"
@@ -360,7 +386,6 @@ defineExpose({ reload });
         </Col>
       </Row>
     </div>
-
 
     <!-- 3. 加载材料列表 -->
     <div class="rounded-lg border border-border bg-card p-1 shadow-sm">
@@ -386,7 +411,7 @@ defineExpose({ reload });
       <Button
         v-if="canWorkStart"
         type="primary"
-        :disabled="!isPanelReady()"
+        :disabled="!isWorkStartEnabled()"
         :loading="workStartLoading"
         @click="emit('workStart')"
       >
@@ -396,7 +421,7 @@ defineExpose({ reload });
         v-if="canWorkEnd"
         type="primary"
         danger
-        :disabled="!isPanelReady()"
+        :disabled="!isWorkEndEnabled()"
         :loading="workEndLoading"
         @click="emit('workEnd')"
       >

@@ -47,6 +47,10 @@ import { createDmImage } from '#/util';
  * 在无标签模式下，需要手动选择物料和特征
  */
 
+defineOptions({
+  name: 'CtuCartonPicking', // 和路由name保持一致！大小写也要一样
+});
+
 // region 表格信息配置
 // VXE表格配置对象，定义了拣货详情表格的结构和行为
 const gridOptions: VxeGridProps<any> = {

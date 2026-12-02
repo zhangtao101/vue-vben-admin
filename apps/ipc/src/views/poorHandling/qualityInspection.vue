@@ -37,6 +37,11 @@ import {
 import InspectionTaskFilling from '#/util/component/inspectionTaskFilling.vue';
 import ScanTheCode from '#/util/component/scanTheCode.vue';
 
+/** 组件名与路由 name 保持一致，用于 keep-alive 页面缓存 */
+defineOptions({
+  name: 'QualityInspection',
+});
+
 // region 上方事项
 
 // 上方事项列表
@@ -756,4 +761,5 @@ onMounted(() => {
       />
     </Drawer>
   </Page>
-</template>\n
+</template>
+\n

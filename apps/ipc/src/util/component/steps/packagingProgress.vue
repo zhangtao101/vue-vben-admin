@@ -4,7 +4,7 @@
  * [OUTPUT]: 对外提供 packagingProgress 包装工序步骤组件（步骤组件标准入参 functionId/bindingId/worksheetCode/equipCode/workstationCode/processType）。
  * [POS]: 属于包装工序步骤组件，负责按工序类型加载左右子产线配对（左栏子产线可选、右栏取配对的 subBLine 字段）、左右两栏各自绑定子产线与工单选择（面板展示由 packagingProgressPanel 子组件渲染）、选中工单的本地持久化与再次进入时的自动恢复、工作开始/结束控制、喷码传输弹窗与 SOP 图像查看。
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- * [TIME]: 2026-11-09 00:00:00
+ * [TIME]: 2026-12-01 00:00:00
  */
 import type { Rule } from 'ant-design-vue/es/form';
 
@@ -354,26 +354,47 @@ function addLineToLineList(line: any) {
 }
 
 /**
- * 重新加载指定面板的工单下拉与面板数据（开始作业成功后调用）。
+ * 重新加载指定面板的工单下拉与面板数据（开始/结束作业、WebSocket 消息刷新时调用）。
  * @param {object} panel - 目标面板（leftPanel/rightPanel）。
- * @returns {void} 无返回值。
+ * @param {boolean} shouldLoadMaterials - 是否在本方法内刷新称重记录，批量刷新时传 false 统一刷新。
+ * @returns {Promise<void>} 无返回值。
  * @throws 不主动抛出异常。
  * @since 2026-11-04 00:00:00
  */
-function reloadPanel(panel: any) {
-  loadWorkOrdersForPanel(panel);
-  if (panel.form.id) {
-    selectLineByWorkSheetId(panel.form.id, panel.subLineCode).then(
-      (res: any) => {
-        const line = (res ?? [])[0];
-        if (line) {
-          fillPanel(panel, line);
-          addLineToLineList(line);
-        }
-        loadMaterials();
-      },
+function reloadPanel(panel: any, shouldLoadMaterials = true) {
+  const workSheetId = panel.form.id;
+  const tasks: Promise<any>[] = [loadWorkOrdersForPanel(panel)];
+  if (workSheetId) {
+    tasks.push(
+      selectLineByWorkSheetId(workSheetId, panel.subLineCode).then(
+        (res: any) => {
+          const line = (res ?? [])[0];
+          if (line) {
+            fillPanel(panel, line);
+            // 展开字段可能不含 id，显式保留当前选中工单 id
+            panel.form.id = workSheetId;
+            addLineToLineList(line);
+          }
+        },
+      ),
     );
   }
+  const result = Promise.all(tasks).then(() => undefined);
+  return shouldLoadMaterials ? result.then(() => loadMaterials()) : result;
+}
+
+/**
+ * WebSocket 消息到达时只刷新左右两栏数据：保留当前子产线与工单选择，
+ * 不重新绑定默认配对，也不恢复本地持久化的上次选择。
+ * @returns {Promise<void>} 无返回值。
+ * @throws 不主动抛出异常。
+ * @since 2026-12-01
+ */
+function refreshPanelsForMessage() {
+  return Promise.all([
+    reloadPanel(leftPanel, false),
+    reloadPanel(rightPanel, false),
+  ]).then(() => loadMaterials());
 }
 // endregion
 
@@ -931,10 +952,10 @@ const { close: websocketClose } = useWebSocket(readMessage, {
 
 /**
  * 处理 WebSocket 接收到的消息
- * 当接收到消息时，调用 loadSubLines 初始化方法重新加载工单与称重记录数据
+ * 仅刷新左右两栏工单下拉、当前选中工单详情与称重记录，保留当前选择且不恢复本地记录
  */
 function readMessage() {
-  loadSubLines();
+  refreshPanelsForMessage();
 }
 // endregion
 

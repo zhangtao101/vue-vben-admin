@@ -41,6 +41,11 @@ import {
 import { router } from '#/router';
 import ScanTheCode from '#/util/component/scanTheCode.vue';
 
+/** 组件名与路由 name 保持一致，用于 keep-alive 页面缓存 */
+defineOptions({
+  name: 'BadJudgment',
+});
+
 // region 工作站查询信息
 
 // endregion

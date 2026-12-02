@@ -32,6 +32,11 @@ import {
   reowrkConfirm,
 } from '#/api';
 
+/** 组件名与路由 name 保持一致，用于 keep-alive 页面缓存 */
+defineOptions({
+  name: 'Rework',
+});
+
 // 加料状态
 const feedingStatus = ref(false);
 // 是否开立返工工单

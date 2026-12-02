@@ -72,6 +72,7 @@ const routes: RouteRecordRaw[] = [
           icon: 'mdi:file-clock-outline',
           ignoreAccess: true,
           title: $t('menu.productionOperation'),
+          keepAlive: true, // 给A页面单独开启缓存
         },
       },
       // {
@@ -224,6 +225,7 @@ const routes: RouteRecordRaw[] = [
           icon: 'mdi:quality-medium',
           ignoreAccess: true,
           title: $t('menu.qualityInspection'),
+          keepAlive: true, // 给A页面单独开启缓存
         },
       },
       {
@@ -234,6 +236,7 @@ const routes: RouteRecordRaw[] = [
           icon: 'mdi:error-outline',
           ignoreAccess: true,
           title: $t('menu.badJudgment'),
+          keepAlive: true, // 给A页面单独开启缓存
         },
       },
       {
@@ -244,6 +247,7 @@ const routes: RouteRecordRaw[] = [
           ignoreAccess: true,
           title: $t('menu.rework'),
           hideInMenu: true,
+          keepAlive: true, // 给A页面单独开启缓存
         },
       },
     ],

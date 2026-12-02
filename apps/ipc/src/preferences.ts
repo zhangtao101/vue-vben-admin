@@ -13,7 +13,7 @@ export const overridesPreferences = defineOverridesPreferences({
     layout: 'mixed-nav',
     defaultHomePath: '/workFlow/productionOperation',
     preferencesButtonPosition: 'header',
-    locale: 'ko-KR'
+    locale: 'ko-KR',
   },
   sidebar: {
     autoActivateChild: false,
@@ -43,5 +43,9 @@ export const overridesPreferences = defineOverridesPreferences({
   logo: {
     enable: true,
     source: '/logo.png',
+  },
+  tabbar: {
+    enable: true, // 开启多标签页（必填）
+    keepAlive: true, // 全局开启keepAlive缓存能力
   },
 });
