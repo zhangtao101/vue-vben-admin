@@ -73,6 +73,7 @@
   "productCategory": "제품 분류",
   "productCode": "제품 코드",
   "productLineCode": "라인 번호",
+  "lgort": "SAP창고",
   "productName": "제품명",
   "singleDoubleSided": "단면/양면",
   "measurementUnit": "측정 단위",

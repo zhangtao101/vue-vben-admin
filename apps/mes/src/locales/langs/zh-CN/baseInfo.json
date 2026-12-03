@@ -73,6 +73,7 @@
   "productCategory": "产品类别",
   "productCode": "产品编号",
   "productLineCode": "产线编号",
+  "lgort": "SAP仓库",
   "productName": "产品名称",
   "singleDoubleSided": "单/双面",
   "measurementUnit": "计量单位",

@@ -104,6 +104,11 @@ const summaryGridOptions: VxeGridProps<any> = {
   columns: [
     { type: 'radio', width: 50, title: '', fixed: 'left' },
     {
+      title: $t('baseInfo.materialName'),
+      field: 'materialName',
+      minWidth: 140,
+    },
+    {
       title: $t('mesInputQuantitySummary.skukey'),
       field: 'skukey',
       minWidth: 110,
