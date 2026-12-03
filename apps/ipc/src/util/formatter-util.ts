@@ -17,7 +17,7 @@ const thousandsFormatter = new Intl.NumberFormat('en-US');
  */
 export function formatThousands(value: null | number | string | undefined) {
   if (value === null || value === undefined || value === '') {
-    return '';
+    return 0;
   }
   const numericValue = Number(value);
   return Number.isFinite(numericValue)

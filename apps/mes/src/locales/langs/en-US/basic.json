@@ -62,6 +62,7 @@
       "weighing": "Weighing",
       "scanCode": "Scan",
       "reverseDeduction": "Reverse Deduction",
+      "other": "Other",
       "wmsInputType": "Inbound Method",
       "autoWarehouse": "Auto Warehouse",
       "nonAutoWarehouse": "Non-auto Warehouse",

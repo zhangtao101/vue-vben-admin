@@ -1,3 +1,10 @@
+/**
+ * [INPUT]: 依赖 qs 序列化参数与 requestClient 调用 MES 包装作业接口
+ * [OUTPUT]: 对外提供包装作业相关 API 函数
+ * [POS]: IPC API 的 flow 模块，供包装工序组件调用
+ * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
+ * [TIME]: 2026-12-03 16:20:00
+ */
 // eslint-disable-next-line n/no-extraneous-import
 import qs from 'qs';
 
@@ -83,7 +90,7 @@ export function getProductionBomList(workSheetCode: string) {
 /**
  * 大车批次绑定记录查询
  * @param workSheetCode 工单号
- * @returns 大车批次绑定记录列表（cartCode 大车编号、cartBindWorkSheetTime 大车投入工单时间、state 状态：1 wait 待机、2 proc 生产）
+ * @returns 大车批次绑定记录列表（id 大车投入记录ID、cartCode 大车编号、cartBindWorkSheetTime 大车投入工单时间、state 状态：1 wait 待机、2 proc 生产）
  * @since 2026-09-03
  */
 export function getLoadingLotList(workSheetCode: string) {
@@ -170,10 +177,12 @@ export function cancelPerformance(data: { cartCode: string; lotId: string }) {
  * @param data 提交数据
  * @param data.workSheetCode 工单号
  * @param data.status 操作码：1开始、2结束
+ * @param data.operator 操作人工号
  * @returns 操作结果
- * @since 2026-09-03
+ * @since 2026-12-03 15:35:16
  */
 export function startOrEndWork(data: {
+  operator: string;
   status: number;
   workSheetCode: string;
 }) {
@@ -254,19 +263,99 @@ export function deleteCart(data: { cartCode: string; workSheetCode: string }) {
 }
 
 /**
+ * 已投入标签记录
+ */
+export interface FeedBySheetItem {
+  /** 投入设备编号 */
+  feedEquipCode?: string;
+  /** 投入设备名称 */
+  feedEquipName?: string;
+  /** 投入量 */
+  feedNumber?: number;
+  /** 料号 */
+  materialCode?: string;
+  /** 物料名称 */
+  materialName?: null | string;
+  /** 剩余数量 */
+  nowNumber?: number;
+  /** 单位 */
+  unit?: null | string;
+  /** 标签 LOT ID */
+  lotId?: string;
+}
+
+/**
+ * 已投入标签记录查询结果
+ */
+export interface ListFeedBySheetResult {
+  /** 异常内容：errorFlag 为 1 时用于弹窗提示 */
+  alarmMsg: string;
+  /** 异常标记：1 有错误提示，0 正常 */
+  errorFlag: number;
+  /** 已投入标签列表 */
+  result: FeedBySheetItem[];
+}
+
+/**
  * 根据物料清单获取材料加载列表
  * @param params 查询参数
  * @param params.workSheetCode 工单号
  * @param params.materialCode 料号
- * @returns 材料加载列表（labelCode 标签、materialCode 料号、materialName 物料名称、feedNumber 投入数量、feedTime 投入时间）
- * @since 2026-09-03
+ * @returns 已投入标签记录及异常提示信息
+ * @since 2026-12-03 15:42:30
  */
 export function listFeedBySheet(params: {
   materialCode?: string;
   workSheetCode?: string;
-}) {
-  return requestClient.get(
+}): Promise<ListFeedBySheetResult> {
+  return requestClient.get<ListFeedBySheetResult>(
     `${import.meta.env.VITE_GLOB_MES_MAIN}/human/packing/listFeedBySheet?${qs.stringify(params)}`,
+  );
+}
+
+/**
+ * 蔬菜包装打印内容
+ */
+export interface PackagingPrintContent {
+  /** 批次 LOT ID */
+  lotId: string;
+  /** 设备名称 */
+  equipName: string;
+  /** 工厂名称 */
+  gcmc: string;
+  /** 物料名称 */
+  materialName: string;
+  /** 操作人 */
+  opUser: null | string;
+  /** 数量 */
+  number: number;
+  /** 单位 */
+  unit: null | string;
+  /** 设备类型名称 */
+  equipTypeName: string;
+  /** SAP 工单流水号 */
+  sapWorkOrderSerial: string;
+  /** 班次名称 */
+  classTypeName: string;
+  /** 创建时间 */
+  createDate: string;
+  /** 采购日期 */
+  purshDate: string;
+  /** 入库时间 */
+  enterDate: string;
+}
+
+/**
+ * 根据大车投入记录ID查询标签打印内容
+ * @param packingRecordId 大车投入列表的记录ID
+ * @returns 标签打印内容
+ * @since 2026-12-03 16:20:00
+ */
+export function getPrintContent(
+  packingRecordId: string,
+): Promise<PackagingPrintContent[]> {
+  return requestClient.get<PackagingPrintContent[]>(
+    `${import.meta.env.VITE_GLOB_MES_MAIN}/human/packing/getPrintContent?${qs.stringify({ packingRecordId })}`,
   );
 }
 

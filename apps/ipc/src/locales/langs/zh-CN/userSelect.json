@@ -1,0 +1,16 @@
+{
+  "title": "选择用户",
+  "sequence": "序号",
+  "userName": "用户名",
+  "userNamePlaceholder": "请输入用户名",
+  "perName": "关联人员",
+  "perNamePlaceholder": "请输入关联人员",
+  "workNumber": "工号",
+  "status": "状态",
+  "roleManagement": "角色管理",
+  "userDescription": "用户描述",
+  "cancel": "取消",
+  "confirm": "确认",
+  "pleaseSelect": "请选择用户",
+  "onlyOne": "只能选择一位用户"
+}

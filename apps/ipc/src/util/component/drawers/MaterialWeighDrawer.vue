@@ -266,7 +266,7 @@ function handleWsMessage(message: any) {
 // 手动控制连接：扫码校验通过后连接，保存/关闭/取消自动校准时断开
 const { connect: connectWs, close: closeWs } = useWebSocket(
   handleWsMessage,
-  { webSocketType: WEBSOCKET_TYPE },
+  { type: WEBSOCKET_TYPE },
   false,
 );
 

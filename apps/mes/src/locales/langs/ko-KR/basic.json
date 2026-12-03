@@ -62,6 +62,7 @@
       "weighing": "계량",
       "scanCode": "스캔",
       "reverseDeduction": "역공제",
+      "other": "기타",
       "wmsInputType": "입고 방식",
       "autoWarehouse": "자동 창고",
       "nonAutoWarehouse": "비자동 창고",

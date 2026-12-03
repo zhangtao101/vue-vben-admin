@@ -47,7 +47,7 @@ export default function useWebSocket(
     let url: string;
     // 获取 WebSocket 的连接路径，假设这是一个异步函数
     try {
-      url = await getWebSocketPath(params.webSocketType);
+      url = await getWebSocketPath(params);
     } catch (error) {
       // 获取路径失败（如接口异常）：记录日志并启动重连，避免 unhandled rejection
       console.error('获取 WebSocket 路径失败，准备重连', error);

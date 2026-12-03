@@ -15,6 +15,7 @@
   "productC": "Product C",
   "operator": "Operator",
   "operatorPlaceholder": "Enter operator",
+  "operatorPending": "Not selected",
   "workOrderRemark": "Work Order Remark",
   "remarkPlaceholder": "Enter work order remark",
   "metrics": "Metrics",

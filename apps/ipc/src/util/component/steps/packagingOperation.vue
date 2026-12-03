@@ -1,7 +1,16 @@
 <script setup lang="ts">
+/**
+ * [INPUT]: 依赖包装作业 API、工单/材料/用户选择抽屉与 VXE Grid 适配层
+ * [OUTPUT]: 对外提供蔬菜包装工序步骤组件
+ * [POS]: IPC 作业平台 steps 组件，负责包装工单、操作员、材料与报工交互
+ * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
+ * [TIME]: 2026-12-03 16:20:00
+ */
 import type { VxeGridProps } from '#/adapter/vxe-table';
+import type { SysUserItem } from '#/api';
 
-import { onMounted, reactive, ref } from 'vue';
+import { computed, onMounted, reactive, ref } from 'vue';
+import { hiprint } from 'vue-plugin-hiprint';
 
 import {
   Button,
@@ -23,7 +32,9 @@ import {
   cancelPerformance,
   cartInput,
   getLoadingLotList,
+  getPrintContent,
   listFeedBySheet,
+  queryPrintTemplateDetails,
   queryWorkSheetInfo,
   registerPerformance,
   searchSubLineByProcessCode,
@@ -31,7 +42,9 @@ import {
 } from '#/api';
 import { $t } from '#/locales';
 import MaterialLoadingDrawer from '#/util/component/drawers/MaterialLoadingDrawer.vue';
+import UserSelectDrawer from '#/util/component/drawers/UserSelectDrawer.vue';
 import WorkSheetSelectDrawer from '#/util/component/drawers/WorkSheetSelectDrawer.vue';
+import { formatThousands } from '#/util/index.js';
 
 import WeightMeasureList from './weightMeasureList.vue';
 
@@ -92,6 +105,49 @@ function handleSelectWorkSheet() {
   workSheetDrawerRef.value?.open(selectedId.value);
 }
 
+// 用户选择抽屉实例
+const userDrawerRef = ref<any>();
+
+// 当前选中的用户：工号用于提交，用户名仅用于页面展示
+const selectedOperator = ref<null | SysUserItem>(null);
+
+/**
+ * 计算操作员展示文本：用户名(工号)，用户名缺失时仅展示工号
+ * @returns 操作员展示文本
+ * @throws 不主动抛出异常
+ * @since 2026-12-03 14:04:47
+ */
+const operatorDisplay = computed(() => {
+  const user = selectedOperator.value;
+  if (!user?.workNumber) {
+    return '';
+  }
+  return user.userName
+    ? `${user.userName}(${user.workNumber})`
+    : user.workNumber;
+});
+
+/**
+ * 打开用户选择抽屉
+ * @returns 无返回值
+ * @throws 不主动抛出异常
+ * @since 2026-12-03 13:58:25
+ */
+function handleSelectOperator() {
+  userDrawerRef.value?.open();
+}
+
+/**
+ * 选中用户后保存用户数据：提交仅使用工号，展示使用用户名(工号)
+ * @param rows 选中的用户行数据
+ * @returns 无返回值
+ * @throws 不主动抛出异常
+ * @since 2026-12-03 14:04:47
+ */
+function handleOperatorSelected(rows: any[]) {
+  selectedOperator.value = rows?.[0] ?? null;
+}
+
 /**
  * 选中工单后回填工单号，并调用接口查询工单详情
  * @param row 工单行数据
@@ -133,9 +189,9 @@ function loadWorkSheetDetail() {
     // 测量总条数：右下角数量展示
     form.measureCount = info.measureCount ?? 0;
     // 指标赋值：测量总条数、生产数量、推车数量
-    metrics.instructionQty = info.measureCount ?? 0;
-    metrics.productionQty = info.finishNumber ?? 0;
-    metrics.cartQty = info.cartCount ?? 0;
+    metrics.instructionQty = formatThousands(info.planNumber);
+    metrics.productionQty = formatThousands(info.finishNumber);
+    metrics.cartQty = formatThousands(info.cartCount);
     // 刷新投入材料清单与推车列表
     materialGridApi.reload();
     gridApi.reload();
@@ -147,7 +203,6 @@ const form = reactive<any>({
   workSheetCode: '',
   productCode: undefined,
   productName: '',
-  operator: '',
   workOrderRemark: '',
   /** 工单状态： delayStatus 为 2 表示生产中 */
   delayStatus: undefined,
@@ -187,6 +242,32 @@ function getStateDotClass() {
     ? 'bg-green-500'
     : 'bg-gray-400';
 }
+
+/** 推车状态码：1 等待、2 生产 */
+const CART_STATE = {
+  /** 等待 */
+  WAITING: 1,
+  /** 生产 */
+  PRODUCING: 2,
+};
+
+/**
+ * 格式化推车状态：1 显示等待，2 显示生产
+ * @param state 推车状态码
+ * @returns 状态文本，未知状态返回空字符串
+ * @throws 不主动抛出异常
+ * @since 2026-12-03 14:09:30
+ */
+function formatCartState(state: any) {
+  const value = Number(state);
+  if (value === CART_STATE.WAITING) {
+    return $t('packagingOperation.statusWaiting');
+  }
+  if (value === CART_STATE.PRODUCING) {
+    return $t('packagingOperation.statusProducing');
+  }
+  return '';
+}
 // endregion
 
 // region 1.1 指标数（标题在上、数字在下）
@@ -205,10 +286,25 @@ const metricItems = [
 
 // region 1.2 右侧：投入材料（表格）+ 零点/重量控制
 /**
+ * 显示材料查询异常提示
+ * @param alarmMsg 接口返回的异常内容
+ * @returns 无返回值
+ * @throws 不主动抛出异常
+ * @since 2026-12-03 15:42:30
+ */
+function showFeedAlarm(alarmMsg?: string) {
+  Modal.confirm({
+    content: alarmMsg,
+    okText: $t('common.confirm'),
+    title: $t('common.prompt'),
+  });
+}
+
+/**
  * 加载投入材料表格数据：按当前工单号查询已投入标签记录
- * 工单号为空时返回空列表
+ * 工单号为空时返回空列表；errorFlag 为 1 时仅弹窗提示，不影响表格加载
  * @returns 已投入标签列表（lotId 标签LOTID、materialCode 料号、materialName 物料名称、feedNumber 加载数量、nowNumber 剩余数量、unit 单位、feedEquipCode 投入设备号、feedEquipName 投入设备名称）
- * @since 2026-09-03
+ * @since 2026-12-03 15:42:30
  */
 function queryMaterialList() {
   if (!form.workSheetCode) {
@@ -216,7 +312,15 @@ function queryMaterialList() {
   }
   return listFeedBySheet({ workSheetCode: form.workSheetCode }).then(
     (res: any) => {
-      const list = Array.isArray(res) ? res : [];
+      let list: any[] = [];
+      if (Array.isArray(res)) {
+        list = res;
+      } else if (Array.isArray(res?.result)) {
+        list = res.result;
+      }
+      if (Number(res?.errorFlag) === 1) {
+        showFeedAlarm(res?.alarmMsg);
+      }
       return { items: list, total: list.length };
     },
   );
@@ -237,11 +341,16 @@ const materialGridOptions: VxeGridProps<any> = {
       field: 'materialName',
       title: $t('packagingOperation.materialProductName'),
       minWidth: 160,
+      align: 'left',
+      headerAlign: 'center',
     },
     {
       field: 'nowNumber',
       title: $t('packagingOperation.colRemainNumber'),
       minWidth: 100,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'unit',
@@ -257,6 +366,9 @@ const materialGridOptions: VxeGridProps<any> = {
       field: 'feedNumber',
       title: $t('packagingOperation.colLoadNumber'),
       minWidth: 100,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'feedEquipCode',
@@ -430,8 +542,8 @@ function handleCartInput() {
   }
   cartInput({
     cartCode: queryParams.cartCode,
-    // 操作人编号可以为空
-    operatorCode: form.operator ?? '',
+    // 操作人编号可以为空，仅提交工号
+    operatorCode: selectedOperator.value?.workNumber ?? '',
     workSheetCode: form.workSheetCode,
   }).then(() => {
     message.success($t('packagingOperation.cartInputSuccess'));
@@ -458,6 +570,47 @@ function handleCartDelete() {
   });
 }
 
+/** 标签发行打印模板编号 */
+const LABEL_PRINT_TEMPLATE_CODE = '1003';
+
+/**
+ * 打印选中的周转箱标签：按大车投入记录ID查询打印内容后套用模板打印
+ * @param rows 选中的周转箱行数据
+ * @returns 无返回值
+ * @throws 不主动抛出异常，模板解析失败时仅在控制台输出
+ * @since 2026-12-03 16:20:00
+ */
+function printCartLabel(rows: any[]) {
+  const packingRecordIds = rows
+    .map((row: any) => row.packingRecordId ?? row.id)
+    .map(Number)
+    .filter((id: number) => Number.isFinite(id) && id > 0);
+  if (packingRecordIds.length === 0) {
+    return;
+  }
+  return getPrintContent(packingRecordIds.join(',')).then(
+    (printContents: any[]) => {
+      const records = printContents.filter(Boolean);
+      if (records.length === 0) {
+        return;
+      }
+      return queryPrintTemplateDetails(LABEL_PRINT_TEMPLATE_CODE).then(
+        (templateRes: any) => {
+          try {
+            const printData =
+              templateRes?.printData ?? templateRes?.data?.printData;
+            const template = JSON.parse(printData);
+            const hiprintTemplate = new hiprint.PrintTemplate({ template });
+            hiprintTemplate.print(records, { leftOffset: -1, topOffset: -1 });
+          } catch {
+            console.error('模板解析失败');
+          }
+        },
+      );
+    },
+  );
+}
+
 function handleLabelIssue() {
   const rows = getSelectedRows();
   if (rows.length === 0) {
@@ -465,6 +618,7 @@ function handleLabelIssue() {
     return;
   }
   message.success($t('packagingOperation.labelIssueSuccess'));
+  printCartLabel(rows);
   // 操作完成后重新获取工单详情
   loadWorkSheetDetail();
 }
@@ -516,10 +670,6 @@ function handlePerformanceRegister() {
 // region 3. 底部：连接设置（预留）/ 按钮：材料装载 / 开始 / 结束
 const connectModalVisible = ref(false);
 const selectedPrinter = ref<string | undefined>(undefined);
-
-function openConnectModal() {
-  connectModalVisible.value = true;
-}
 
 function handleConnectOk() {
   connectModalVisible.value = false;
@@ -578,6 +728,7 @@ function handleStart() {
   }
   // 调用工单开始接口
   return startOrEndWork({
+    operator: selectedOperator.value?.workNumber ?? '',
     workSheetCode: form.workSheetCode,
     status: 1,
   }).then(() => {
@@ -595,6 +746,7 @@ function handleEnd() {
   }
   // 调用工单结束接口
   return startOrEndWork({
+    operator: selectedOperator.value?.workNumber ?? '',
     workSheetCode: form.workSheetCode,
     status: 2,
   }).then(() => {
@@ -665,11 +817,16 @@ onMounted(() => {
               </div>
             </Form.Item>
             <Form.Item :label="$t('packagingOperation.operator')" class="mb-2!">
-              <Input
-                v-model:value="form.operator"
-                :placeholder="$t('packagingOperation.operatorPlaceholder')"
-                allow-clear
-              />
+              <div class="flex w-full gap-2">
+                <span class="min-w-0 flex-1 self-center ipc-fs-sm leading-8">
+                  {{
+                    operatorDisplay || $t('packagingOperation.operatorPending')
+                  }}
+                </span>
+                <Button @click="handleSelectOperator">
+                  {{ $t('packagingOperation.select') }}
+                </Button>
+              </div>
             </Form.Item>
             <Form.Item
               :label="$t('packagingOperation.workOrderRemark')"
@@ -798,11 +955,7 @@ onMounted(() => {
           </Button>
         </template>
         <template #cartState="{ row }">
-          {{
-            Number(row?.state) === 2
-              ? $t('packagingOperation.statusProducing')
-              : $t('packagingOperation.statusWaiting')
-          }}
+          {{ formatCartState(row?.state) }}
         </template>
       </Grid>
     </div>
@@ -810,9 +963,9 @@ onMounted(() => {
     <!-- 3. 底部：左连接设置（预留）/ 右按钮 -->
     <Row :gutter="16">
       <Col :xs="24" :lg="12">
-        <Button @click="openConnectModal">
+        <!-- <Button @click="openConnectModal">
           {{ $t('packagingOperation.connectTitle') }}
-        </Button>
+        </Button> -->
       </Col>
       <Col
         :xs="24"
@@ -822,10 +975,21 @@ onMounted(() => {
         <Button @click="handleMaterialLoad" class="mr-2">
           {{ $t('packagingOperation.materialLoad') }}
         </Button>
-        <Button type="primary" @click="handleStart" class="mr-2">
+        <Button
+          type="primary"
+          :disabled="!isWorkSheetStatus(WORK_SHEET_STATUS.NOT_STARTED)"
+          class="mr-2"
+          @click="handleStart"
+        >
           {{ $t('packagingOperation.start') }}
         </Button>
-        <Button type="primary" danger @click="handleEnd" class="mr-2">
+        <Button
+          type="primary"
+          danger
+          :disabled="!isWorkSheetStatus(WORK_SHEET_STATUS.PRODUCING)"
+          class="mr-2"
+          @click="handleEnd"
+        >
           {{ $t('packagingOperation.end') }}
         </Button>
       </Col>
@@ -882,5 +1046,8 @@ onMounted(() => {
       ref="workSheetDrawerRef"
       @select="handleWorkSheetSelected"
     />
+
+    <!-- 用户选择抽屉 -->
+    <UserSelectDrawer ref="userDrawerRef" @select="handleOperatorSelected" />
   </div>
 </template>

@@ -509,7 +509,7 @@ onMounted(() => {
  * 初始化 WebSocket 连接（type=13），并传入消息处理函数。
  */
 const { close: websocketClose } = useWebSocket(readMessage, {
-  webSocketType: 13,
+  type: 13,
 });
 
 /**

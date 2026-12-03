@@ -628,7 +628,7 @@ function refreshBatchGrid(isload = true) {
  * 初始化 WebSocket 连接（type=9），并传入消息处理函数。
  */
 const { close: websocketClose } = useWebSocket(readMessage, {
-  webSocketType: props.processType === 1 ? 8 : 9,
+  type: props.processType === 1 ? 8 : 9,
 });
 
 /**

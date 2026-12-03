@@ -1,4 +1,11 @@
 <script setup lang="ts">
+/**
+ * [INPUT]: 依赖 VXE Grid、ant-design-vue、dayjs、托盘相关 API、PalletChangeDrawer 与 WebSocket 封装
+ * [OUTPUT]: 对外提供托盘投入步骤组件
+ * [POS]: IPC 作业平台 steps 组件，处理混合水/无重力搅拌的工单、LOT 与托盘装载
+ * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
+ * [TIME]: 2026-12-03 15:08:01
+ */
 import type { VxeGridListeners, VxeGridProps } from '#/adapter/vxe-table';
 
 import { onMounted, onUnmounted, ref, watch } from 'vue';
@@ -456,7 +463,9 @@ onMounted(() => {
  */
 const { close: websocketClose, connect: websocketConnect } = useWebSocket(
   readMessage,
-  { webSocketType: 8 },
+  {
+    type: 8,
+  },
   props.processType === 1,
 );
 

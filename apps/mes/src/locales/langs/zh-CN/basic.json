@@ -62,6 +62,7 @@
       "weighing": "称重",
       "scanCode": "扫码",
       "reverseDeduction": "倒扣料",
+      "other": "其他",
       "wmsInputType": "入库方式",
       "autoWarehouse": "自动仓",
       "nonAutoWarehouse": "非自动仓",

@@ -18,6 +18,7 @@ import dayjs from 'dayjs';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { searchWorkSheetList } from '#/api';
 import { $t } from '#/locales';
+import { formatThousands } from '#/util';
 
 defineOptions({ name: 'WorkSheetSelectDrawer' });
 
@@ -81,11 +82,17 @@ const gridOptions: VxeGridProps<any> = {
       field: 'workSheetPlanNumber',
       title: $t('workSheetSelect.colPlanNumber'),
       minWidth: 100,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'workSheetFinishNumber',
       title: $t('workSheetSelect.colFinishNumber'),
       minWidth: 100,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'status',
@@ -130,6 +137,8 @@ function queryWorkSheetList({ page }: any) {
     lineId: lineIdRef.value,
     pageNum: page.currentPage,
     pageSize: page.pageSize,
+    delayStatusList: '1,2',
+    status: 2,
   };
   if (query.planDateRange && query.planDateRange.length === 2) {
     params.planDateStart = query.planDateRange[0];

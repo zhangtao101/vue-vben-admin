@@ -56,7 +56,7 @@ import MSDDrawer from '#/util/component/MSDDrawer.vue';
 // region 表格操作
 
 /**
- * 物料类型格式化：-1 称重，0 扫码，1 倒扣料
+ * 物料类型格式化：-1 称重，0 扫码，1 倒扣料，4 其他
  * @param {object} params - 单元格参数
  * @param {number|string} params.cellValue - 单元格值
  * @returns {string} 物料类型文案
@@ -70,6 +70,9 @@ function formatUndercutFlag({ cellValue }: any) {
   }
   if (Number(cellValue) === 1) {
     return $t('basic.bomManagement.materialsInform.reverseDeduction');
+  }
+  if (Number(cellValue) === 4) {
+    return $t('basic.bomManagement.materialsInform.other');
   }
   return '';
 }
@@ -335,7 +338,7 @@ const zprgbOptions = computed(() =>
   })),
 );
 
-/** 物料类型下拉选项：-1 称重，0 扫码，1 倒扣料 */
+/** 物料类型下拉选项：-1 称重，0 扫码，1 倒扣料，4 其他 */
 const undercutFlagOptions = computed(() => [
   {
     label: $t('basic.bomManagement.materialsInform.weighing'),
@@ -348,6 +351,10 @@ const undercutFlagOptions = computed(() => [
   {
     label: $t('basic.bomManagement.materialsInform.reverseDeduction'),
     value: 1,
+  },
+  {
+    label: $t('basic.bomManagement.materialsInform.other'),
+    value: 4,
   },
 ]);
 
@@ -966,24 +973,15 @@ function downloadTemplate() {
           <Input v-model:value="editMessage.materialCode" disabled />
         </FormItem>
         <!-- 物料名称（中文） -->
-        <FormItem
-          :label="$t('baseInfo.materialNameZh')"
-          name="materialName"
-        >
+        <FormItem :label="$t('baseInfo.materialNameZh')" name="materialName">
           <Input v-model:value="editMessage.materialName" disabled />
         </FormItem>
         <!-- 物料名称（韩文） -->
-        <FormItem
-          :label="$t('baseInfo.materialNameKo')"
-          name="materialNameKo"
-        >
+        <FormItem :label="$t('baseInfo.materialNameKo')" name="materialNameKo">
           <Input v-model:value="editMessage.materialNameKo" disabled />
         </FormItem>
         <!-- 物料名称（英文） -->
-        <FormItem
-          :label="$t('baseInfo.materialNameEn')"
-          name="materialNameEn"
-        >
+        <FormItem :label="$t('baseInfo.materialNameEn')" name="materialNameEn">
           <Input v-model:value="editMessage.materialNameEn" disabled />
         </FormItem>
         <!-- 包装规格 -->
@@ -1007,7 +1005,7 @@ function downloadTemplate() {
         >
           <InputNumber v-model:value="editMessage.downSafe" :max="0" />
         </FormItem>
-        <!-- 物料类型：-1 称重，0 扫码，1 倒扣料 -->
+        <!-- 物料类型：-1 称重，0 扫码，1 倒扣料，4 其他 -->
         <FormItem
           :label="$t('basic.bomManagement.materialsInform.undercutFlag')"
           name="undercutFlag"

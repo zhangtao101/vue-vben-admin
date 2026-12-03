@@ -6,7 +6,7 @@ import type { PackagingDashboardItem } from '#/api';
  * [OUTPUT]: 对外提供 PackagingDashboard 包装看板步骤组件（步骤组件标准入参 functionId/workstationCode/processCode）。
  * [POS]: 属于包装工序步骤组件，页面为四栏 Row 布局，每栏展示上下两条包装产线的名称与三个指标数，并按 stateA/stateB 渲染状态背景色；点击上/下栏区块按对应子产线编码打开包装工作进度抽屉（从上向下展开、高度铺满）。
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- * [TIME]: 2026-10-08 00:00:00
+ * [TIME]: 2026-12-03 15:08:01
  */
 import { onMounted, onUnmounted, ref } from 'vue';
 
@@ -188,7 +188,7 @@ onMounted(() => {
  * 初始化 WebSocket 连接（type=7），并传入消息处理函数。
  */
 const { close: websocketClose } = useWebSocket(readMessage, {
-  webSocketType: 7,
+  type: 7,
 });
 
 /**

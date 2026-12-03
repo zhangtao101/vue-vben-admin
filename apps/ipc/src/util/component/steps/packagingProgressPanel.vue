@@ -8,7 +8,7 @@
  *        父组件持有面板数据与业务动作，本组件只负责展示与事件透出；
  *        panel 为父组件共享的响应式状态，本组件内直接读写其字段
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- * [TIME]: 2026-12-01 00:00:00
+ * [TIME]: 2026-12-03 16:40:00
  */
 import type { PropType } from 'vue';
 
@@ -33,6 +33,7 @@ import {
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { searchWeightRecordList } from '#/api';
 import { $t } from '#/locales';
+import { formatThousands } from '#/util';
 
 const props = defineProps({
   /** 面板响应式状态（父组件 createPanel 创建，含 form/metrics/packTypes），与父组件共享 */
@@ -73,7 +74,7 @@ const emit = defineEmits([
   'subLineChange',
   /** 点击喷码传输按钮 */
   'transfer',
-  /** 点击材料加载按钮 */
+  /** 点击材料加载按钮，参数为当前面板已选包装类型数组 */
   'materialLoad',
   /** 点击图像按钮 */
   'sopImage',
@@ -197,16 +198,24 @@ const gridOptions: VxeGridProps<any> = {
       field: 'materialName',
       title: $t('packagingProgress.colMaterialName'),
       minWidth: 140,
+      align: 'left',
+      headerAlign: 'center',
     },
     {
       field: 'actualWt',
       title: $t('packagingProgress.colLoadQty'),
       minWidth: 110,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'issueWt',
       title: $t('packagingProgress.colRemainQty'),
       minWidth: 110,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     { field: 'unit', title: $t('packagingProgress.colUnit'), minWidth: 90 },
     {
@@ -402,7 +411,10 @@ defineExpose({ reload });
 
     <!-- 4. 右对齐按钮 -->
     <div class="flex justify-end gap-2">
-      <Button :disabled="!isPanelReady()" @click="emit('materialLoad')">
+      <Button
+        :disabled="!isPanelReady()"
+        @click="emit('materialLoad', panelState.packTypes)"
+      >
         {{ $t('packagingProgress.materialLoad') }}
       </Button>
       <Button :disabled="!isPanelReady()" @click="emit('sopImage')">

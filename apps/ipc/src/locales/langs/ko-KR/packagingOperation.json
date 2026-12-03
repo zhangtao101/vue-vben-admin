@@ -15,6 +15,7 @@
   "productC": "제품 C",
   "operator": "작업자",
   "operatorPlaceholder": "작업자를 입력하세요",
+  "operatorPending": "선택 대기",
   "workOrderRemark": "작업지시 비고",
   "remarkPlaceholder": "작업지시 비고를 입력하세요",
   "metrics": "지표",

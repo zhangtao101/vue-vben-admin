@@ -1,0 +1,16 @@
+{
+  "title": "Select User",
+  "sequence": "No.",
+  "userName": "Username",
+  "userNamePlaceholder": "Please enter username",
+  "perName": "Associated Person",
+  "perNamePlaceholder": "Please enter associated person",
+  "workNumber": "Employee ID",
+  "status": "Status",
+  "roleManagement": "Role Management",
+  "userDescription": "User Description",
+  "cancel": "Cancel",
+  "confirm": "Confirm",
+  "pleaseSelect": "Please select a user",
+  "onlyOne": "Only one user can be selected"
+}

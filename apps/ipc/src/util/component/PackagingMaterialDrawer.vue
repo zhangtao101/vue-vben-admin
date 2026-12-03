@@ -4,7 +4,7 @@
  * [OUTPUT]: 对外提供 PackagingMaterialDrawer 物料加载/卸载抽屉组件（defineExpose({ open })）。
  * [POS]: 属于包装材料模块的物料加载/卸载业务组件，负责 BOM 展示、扫码加载、设备选择、加载确认与数量换算卸载。
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- * [TIME]: 2026-12-01 00:00:00
+ * [TIME]: 2026-12-03 16:40:00
  */
 import type { VxeGridProps } from '#/adapter/vxe-table';
 import type { EquipSelectItem } from '#/api';
@@ -40,6 +40,8 @@ import {
   updateWeightLabel,
 } from '#/api';
 import EquipmentSelectDrawer from '#/util/component/drawers/EquipmentSelectDrawer.vue';
+
+import { formatThousands } from '../formatter-util';
 
 defineOptions({
   name: 'PackagingMaterialDrawer',
@@ -83,21 +85,6 @@ const drawerQuery = reactive<any>({
   deviceCode: '',
   tagId: '',
 });
-
-/**
- * 格式化加载数量为 3 位小数。
- * @param {any} value - 原始数量值。
- * @returns {string} 3 位小数字符串；空值或非数字返回空字符串。
- * @throws 不主动抛出异常。
- * @since 2026-11-29 00:00:00
- */
-function formatLoadWeight(value: any) {
-  if (value === null || value === undefined || value === '') {
-    return '';
-  }
-  const num = Number(value);
-  return Number.isFinite(num) ? num.toFixed(3) : '';
-}
 
 /** 标签输入框实例（打开抽屉后自动聚焦） */
 const tagIdRef = ref();
@@ -182,26 +169,37 @@ const bomGridOptions: VxeGridProps<any> = {
       field: 'materialName',
       title: $t('packagingMaterialDrawer.colMaterialName'),
       minWidth: 140,
+      align: 'left',
+      headerAlign: 'center',
+    },
+    {
+      field: 'materialCode',
+      title: $t('packagingMaterialDrawer.colMaterialCode'),
+      minWidth: 120,
     },
     {
       field: 'quantity',
       title: $t('packagingMaterialDrawer.colBomQty'),
       minWidth: 120,
+      align: 'right',
+      headerAlign: 'center',
       // 数量保留三位小数
       formatter: ({ cellValue }: any) =>
         cellValue === null || cellValue === undefined || cellValue === ''
           ? ''
-          : Number(cellValue).toFixed(3),
+          : formatThousands(Number(cellValue).toFixed(3)),
     },
     {
       field: 'productWt',
       title: $t('packagingMaterialDrawer.colRequiredQty'),
       minWidth: 120,
+      align: 'right',
+      headerAlign: 'center',
       // 数量保留三位小数
       formatter: ({ cellValue }: any) =>
         cellValue === null || cellValue === undefined || cellValue === ''
           ? ''
-          : Number(cellValue).toFixed(3),
+          : formatThousands(Number(cellValue).toFixed(3)),
     },
     {
       field: 'unit',
@@ -209,7 +207,7 @@ const bomGridOptions: VxeGridProps<any> = {
       minWidth: 80,
     },
   ],
-  height: 320,
+  height: 370,
   proxyConfig: {
     ajax: {
       query: async () => {
@@ -240,6 +238,9 @@ const [BomGrid, bomGridApi] = useVbenVxeGrid({ gridOptions: bomGridOptions });
 // 已扫码加载的物料列表数据
 const loadData = ref<any[]>([]);
 
+/** 打开抽屉时带入的包装类型筛选值（3 单包 / 4 多包 / 5 料包） */
+const selectedPackTypes = ref<number[]>([]);
+
 /** 加载列表查询请求序号（用于丢弃过期响应） */
 let loadQueryToken = 0;
 /** 最近一次成功查询的加载列表结果（过期请求直接复用它，避免表格闪烁清空） */
@@ -269,23 +270,37 @@ const loadGridOptions: VxeGridProps<any> = {
       field: 'materialName',
       title: $t('packagingMaterialDrawer.colMaterialName'),
       minWidth: 140,
+      align: 'left',
+      headerAlign: 'center',
     },
     {
       field: 'actualWt',
       title: $t('packagingMaterialDrawer.colLoadQty'),
       minWidth: 120,
-      slots: { default: 'load_actualWt' },
+      align: 'right',
+      headerAlign: 'center',
+      // 数量保留三位小数
+      formatter: ({ cellValue }: any) =>
+        cellValue === null || cellValue === undefined || cellValue === ''
+          ? ''
+          : formatThousands(Number(cellValue).toFixed(3)),
     },
     {
       field: 'issueWt',
       title: $t('packagingMaterialDrawer.colRemainQty'),
       minWidth: 110,
+      align: 'right',
+      headerAlign: 'center',
+      // 数量保留三位小数
+      formatter: ({ cellValue }: any) =>
+        cellValue === null || cellValue === undefined || cellValue === ''
+          ? ''
+          : formatThousands(Number(cellValue).toFixed(3)),
     },
     {
       field: 'unit',
       title: $t('packagingMaterialDrawer.colUnit'),
       minWidth: 80,
-      slots: { default: 'load_unit' },
     },
     {
       field: 'packType',
@@ -317,6 +332,11 @@ const loadGridOptions: VxeGridProps<any> = {
           workSheetId: baseInfo.id,
           equipCode: baseInfo.equipCode,
         };
+        // 包装类型筛选：外部面板多选值转逗号分隔字符串，未选时不过滤
+        const type = selectedPackTypes.value.join(',');
+        if (type) {
+          params.type = type;
+        }
         return searchWeightRecordList(params)
           .then((res: any) => {
             // 已有更新的查询发出时丢弃本次结果，保留当前展示数据
@@ -347,13 +367,15 @@ const [LoadGrid, loadGridApi] = useVbenVxeGrid({
 /**
  * 打开物料加载抽屉：透传外部行数据到基本信息，并刷新 BOM 与加载列表。
  * @param {object} [row] - 外部传入的工单/批次行数据，含 id 等非展示字段。
+ * @param {number[]} [packTypes] - 外部面板已选包装类型数组，用于加载列表筛选。
  * @returns {void} 无返回值。
  * @throws 不主动抛出异常。
- * @since 2026-09-02 00:00:00
+ * @since 2026-12-03 16:40:00
  */
-function open(row?: any) {
+function open(row?: any, packTypes: number[] = []) {
   // 透传外部表单全部字段（含 id 等非展示字段），未传字段用默认值兜底
   Object.assign(baseInfo, getDefaultBaseInfo(), row);
+  selectedPackTypes.value = Array.isArray(packTypes) ? [...packTypes] : [];
   show.value = true;
   // 抽屉渲染完成后聚焦标签输入框，便于直接扫码
   setTimeout(() => {
@@ -545,6 +567,7 @@ function confirmClose() {
 function handleClose() {
   // 关闭时清空所有状态，回到初始状态
   Object.assign(baseInfo, getDefaultBaseInfo());
+  selectedPackTypes.value = [];
   drawerQuery.deviceCode = '';
   drawerQuery.tagId = '';
   loadData.value = [];
@@ -746,9 +769,7 @@ defineExpose({ open });
             <div class="mb-2 font-bold">
               {{ $t('packagingMaterialDrawer.bomList') }}
             </div>
-            <BomGrid>
-              <template #toolbar-tools></template>
-            </BomGrid>
+            <BomGrid />
           </div>
         </Col>
         <Col :xs="24" :lg="12">
@@ -792,14 +813,6 @@ defineExpose({ open });
             </Form>
             <LoadGrid>
               <template #toolbar-tools></template>
-              <!-- 加载数量：只读展示 -->
-              <template #load_actualWt="{ row }">
-                <span>{{ formatLoadWeight(row.actualWt) }}</span>
-              </template>
-              <!-- 单位：只读展示 -->
-              <template #load_unit="{ row }">
-                <span>{{ row.unit }}</span>
-              </template>
               <!-- 包装类型：直接展示文本（3单包/4多包/5料包） -->
               <template #load_packType="{ row }">
                 {{

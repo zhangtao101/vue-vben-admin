@@ -4,7 +4,7 @@
  * [OUTPUT]: 对外提供 packagingProgress 包装工序步骤组件（步骤组件标准入参 functionId/bindingId/worksheetCode/equipCode/workstationCode/processType）。
  * [POS]: 属于包装工序步骤组件，负责按工序类型加载左右子产线配对（左栏子产线可选、右栏取配对的 subBLine 字段）、左右两栏各自绑定子产线与工单选择（面板展示由 packagingProgressPanel 子组件渲染）、选中工单的本地持久化与再次进入时的自动恢复、工作开始/结束控制、喷码传输弹窗与 SOP 图像查看。
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- * [TIME]: 2026-12-01 00:00:00
+ * [TIME]: 2026-12-03 16:40:00
  */
 import type { Rule } from 'ant-design-vue/es/form';
 
@@ -651,14 +651,15 @@ const materialDrawerRef = ref();
 const sopImageDrawerRef = ref();
 
 /**
- * 打开材料加载抽屉，透传面板表单数据。
+ * 打开材料加载抽屉，透传面板表单数据与已选包装类型。
  * @param {object} panel - 目标面板（leftPanel/rightPanel）。
+ * @param {number[]} packTypes - 面板已选包装类型数组。
  * @returns {void} 无返回值。
  * @throws 不主动抛出异常。
- * @since 2026-09-02 00:00:00
+ * @since 2026-12-03 16:40:00
  */
-function handleMaterialLoad(panel: any) {
-  materialDrawerRef.value.open(panel?.form);
+function handleMaterialLoad(panel: any, packTypes: number[] = []) {
+  materialDrawerRef.value.open(panel?.form, packTypes);
 }
 
 /**
@@ -947,7 +948,7 @@ function handleTransferSubmit() {
  * 初始化 WebSocket 连接（type=7），并传入消息处理函数。
  */
 const { close: websocketClose } = useWebSocket(readMessage, {
-  webSocketType: 7,
+  type: 7,
 });
 
 /**
@@ -997,7 +998,9 @@ onUnmounted(() => {
           "
           @sub-line-change="handleLeftSubLineChange"
           @transfer="openTransfer(leftPanel)"
-          @material-load="handleMaterialLoad(leftPanel)"
+          @material-load="
+            (packTypes: number[]) => handleMaterialLoad(leftPanel, packTypes)
+          "
           @sop-image="handleSopImage(leftPanel)"
           @work-start="handleWorkStart(leftPanel)"
           @work-end="handleWorkEnd(leftPanel)"
@@ -1021,7 +1024,9 @@ onUnmounted(() => {
             (val: any) => handlePanelWorkOrderChange(rightPanel, val)
           "
           @transfer="openTransfer(rightPanel)"
-          @material-load="handleMaterialLoad(rightPanel)"
+          @material-load="
+            (packTypes: number[]) => handleMaterialLoad(rightPanel, packTypes)
+          "
           @sop-image="handleSopImage(rightPanel)"
           @work-start="handleWorkStart(rightPanel)"
           @work-end="handleWorkEnd(rightPanel)"

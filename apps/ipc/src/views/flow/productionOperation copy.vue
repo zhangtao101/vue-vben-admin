@@ -365,7 +365,7 @@ function query() {
  * 初始化 WebSocket 连接，并传入消息处理函数和配置参数
  */
 const { close: websocketClose2 } = useWebSocket(readMessageTable, {
-  webSocketType: 2,
+  type: 2,
 });
 
 /**
@@ -527,7 +527,7 @@ function workStepConversion(val: any) {
  * 初始化 WebSocket 连接，并传入消息处理函数和配置参数
  */
 const { close: websocketClose } = useWebSocket(readMessage, {
-  webSocketType: 3,
+  type: 3,
 });
 
 /**

@@ -1,4 +1,11 @@
 <script setup lang="ts">
+/**
+ * [INPUT]: 依赖 VXE Grid、ant-design-vue、dayjs、混合水进度 API 与 WebSocket 封装
+ * [OUTPUT]: 对外提供混合水作业进度步骤组件
+ * [POS]: IPC 作业平台 steps 组件，展示混合水工单进度并处理开始/结束作业
+ * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
+ * [TIME]: 2026-12-03 15:08:01
+ */
 import type { VxeGridListeners, VxeGridProps } from '#/adapter/vxe-table';
 
 import { onMounted, onUnmounted, ref } from 'vue';
@@ -408,7 +415,7 @@ onMounted(() => {
  * 初始化 WebSocket 连接（type=8），并传入消息处理函数。
  */
 const { close: websocketClose } = useWebSocket(readMessage, {
-  webSocketType: 8,
+  type: 8,
 });
 
 /**

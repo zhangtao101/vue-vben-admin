@@ -143,7 +143,7 @@ function toggle() {
  */
 const { close: websocketClose } = useWebSocket(readMessage, {
   worksheetCode: props.worksheetCode,
-  webSocketType: 4,
+  type: 4,
 });
 
 /**

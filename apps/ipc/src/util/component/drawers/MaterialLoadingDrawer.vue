@@ -4,7 +4,7 @@
  * [OUTPUT]: 对外提供 MaterialLoadingDrawer 材料加载抽屉组件（defineExpose({ open })）。
  * [POS]: 属于包装材料模块的材料加载业务组件，自上而下依次为：工单查询区 → 工单列表 → BOM 列表 + 加载列表。
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- * [TIME]: 2026-12-01 00:00:00
+ * [TIME]: 2026-12-03 15:42:30
  */
 import type { VxeGridProps } from '#/adapter/vxe-table';
 import type { EquipSelectItem } from '#/api';
@@ -38,6 +38,7 @@ import {
   searchWorkSheetList,
 } from '#/api';
 import { $t } from '#/locales';
+import { formatThousands } from '#/util';
 import EquipmentSelectDrawer from '#/util/component/drawers/EquipmentSelectDrawer.vue';
 
 defineOptions({
@@ -207,14 +208,20 @@ const workSheetGridOptions: VxeGridProps<any> = {
       field: 'workSheetPlanNumber',
       title: $t('workSheetSelect.colPlanNumber'),
       minWidth: 100,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'workSheetFinishNumber',
       title: $t('workSheetSelect.colFinishNumber'),
       minWidth: 100,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
   ],
-  height: 220,
+  height: 120,
   proxyConfig: {
     ajax: {
       query: queryWorkSheetList,
@@ -339,16 +346,24 @@ const bomGridOptions: VxeGridProps<any> = {
       field: 'materialName',
       title: $t('materialLoadingDrawer.colMaterialName'),
       minWidth: 150,
+      align: 'left',
+      headerAlign: 'center',
     },
     {
       field: 'bomUseQuantity',
       title: $t('materialLoadingDrawer.colBomQty'),
       minWidth: 90,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'standardQuantity',
       title: $t('materialLoadingDrawer.colStandardQty'),
       minWidth: 90,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     // {
     //   field: 'alreadyInputQuantity',
@@ -407,7 +422,7 @@ const feedGridOptions: VxeGridProps<any> = {
   columns: [
     { type: 'radio', width: 50, title: '' },
     {
-      field: 'labelCode',
+      field: 'lotId',
       title: $t('materialLoadingDrawer.colLabelCode'),
       minWidth: 140,
     },
@@ -420,11 +435,16 @@ const feedGridOptions: VxeGridProps<any> = {
       field: 'materialName',
       title: $t('materialLoadingDrawer.colMaterialName'),
       minWidth: 160,
+      align: 'left',
+      headerAlign: 'center',
     },
     {
       field: 'feedNumber',
       title: $t('materialLoadingDrawer.colFeedNumber'),
       minWidth: 100,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'feedTime',
@@ -462,9 +482,25 @@ function resetFeedRows() {
 }
 
 /**
+ * 显示材料查询异常提示
+ * @param alarmMsg 接口返回的异常内容
+ * @returns 无返回值
+ * @throws 不主动抛出异常
+ * @since 2026-12-03 15:42:30
+ */
+function showFeedAlarm(alarmMsg?: string) {
+  Modal.confirm({
+    content: alarmMsg,
+    okText: $t('common.confirm'),
+    title: $t('common.prompt'),
+  });
+}
+
+/**
  * 加载加载列表初始数据：按当前工单号查询已投入材料记录
+ * errorFlag 为 1 时仅弹窗提示，不影响表格加载
  * @returns 无返回值，工单号为空时清空列表
- * @since 2026-12-01
+ * @since 2026-12-03 15:42:30
  */
 function loadFeedRows() {
   const workSheetCode = currentWorkSheet.value?.workSheetCode;
@@ -473,7 +509,15 @@ function loadFeedRows() {
     return;
   }
   return listFeedBySheet({ workSheetCode }).then((res: any) => {
-    const list = Array.isArray(res) ? res : [];
+    let list: any[] = [];
+    if (Array.isArray(res)) {
+      list = res;
+    } else if (Array.isArray(res?.result)) {
+      list = res.result;
+    }
+    if (Number(res?.errorFlag) === 1) {
+      showFeedAlarm(res?.alarmMsg);
+    }
     selectedFeedRow.value = null;
     feedGridApi.grid?.loadData(list);
   });
@@ -751,14 +795,10 @@ defineExpose({ open });
             <div class="mb-2 font-bold">
               {{ $t('materialLoadingDrawer.feedList') }}
             </div>
-            <Form
-              :model="feedQuery"
-              class="mb-2"
-              :label-col="{ span: 4 }"
-              :wrapper-col="{ span: 20 }"
-            >
+            <Form :model="feedQuery" class="mb-2">
               <FormItem
                 :label="$t('materialLoadingDrawer.subLineCode')"
+                :label-col="{ style: { width: '120px' } }"
                 class="mb-2!"
               >
                 <Select
@@ -770,9 +810,10 @@ defineExpose({ open });
                 />
               </FormItem>
               <Row :gutter="16">
-                <Col :span="12" :offset="2">
+                <Col :span="12">
                   <FormItem
                     :label="$t('materialLoadingDrawer.deviceCode')"
+                    :label-col="{ style: { width: '120px' } }"
                     class="mb-2!"
                   >
                     <div class="flex gap-2">
@@ -794,9 +835,10 @@ defineExpose({ open });
                     </div>
                   </FormItem>
                 </Col>
-                <Col :span="10">
+                <Col :span="12">
                   <FormItem
                     :label="$t('materialLoadingDrawer.tagId')"
+                    :label-col="{ style: { width: '120px' } }"
                     class="mb-2!"
                   >
                     <Input
