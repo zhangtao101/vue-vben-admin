@@ -37,7 +37,7 @@ const queryParams = ref<any>({
 });
 
 // ========== 下拉选项 ==========
-/** 工序：1 混合水，2 混合mix，6 无重力搅拌，4 包装 */
+/** 工序：1 混合水，2 混合mix，6 无重力搅拌，4 包装，5 蔬菜包装 */
 const processTypeOptions = [
   { label: $t('lotWorkOrderMesInputQuantity.processTypeMixedWater'), value: 1 },
   { label: $t('lotWorkOrderMesInputQuantity.processTypeMixedMix'), value: 2 },
@@ -48,6 +48,10 @@ const processTypeOptions = [
   {
     label: $t('lotWorkOrderMesInputQuantity.processTypePackaging'),
     value: 4,
+  },
+  {
+    label: $t('lotWorkOrderMesInputQuantity.processTypeVegetablePackaging'),
+    value: 5,
   },
 ];
 

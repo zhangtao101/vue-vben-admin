@@ -40,7 +40,7 @@ const queryParams = ref<any>({
   productCode: '',
 });
 
-/** 工序：1 混合水，2 混合mix，6 无重力搅拌，4 包装 */
+/** 工序：1 混合水，2 混合mix，6 无重力搅拌，4 包装，5 蔬菜包装 */
 const processTypeOptions = [
   { label: $t('mesInputQuantitySummary.processTypeMixedWater'), value: 1 },
   { label: $t('mesInputQuantitySummary.processTypeMixedMix'), value: 2 },
@@ -51,6 +51,10 @@ const processTypeOptions = [
   {
     label: $t('mesInputQuantitySummary.processTypePackaging'),
     value: 4,
+  },
+  {
+    label: $t('mesInputQuantitySummary.processTypeVegetablePackaging'),
+    value: 5,
   },
 ];
 

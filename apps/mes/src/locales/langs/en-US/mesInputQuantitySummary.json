@@ -8,6 +8,7 @@
   "processTypeMixedMix": "Mixed Mix",
   "processTypeGravityFree": "Gravity Free Mixer",
   "processTypePackaging": "Packaging",
+  "processTypeVegetablePackaging": "Vegetable Packaging",
   "planDateStart": "Indicate Date",
   "planDateStartPlaceholder": "Please select indicate date",
   "productCode": "Product Code",
