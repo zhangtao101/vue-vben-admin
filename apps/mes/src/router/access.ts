@@ -43,6 +43,7 @@ async function generateAccess(options: GenerateMenuAndRoutesOptions) {
             // TODO 暂无图标, 意思意思
             icon: 'hugeicons:folder-management',
             title: node.title,
+            keepAlive: true, // 开启缓存
           },
           // 防止name出现重复的(父级name 与 子级name重复)
           name:

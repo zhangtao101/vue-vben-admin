@@ -34,4 +34,8 @@ export const overridesPreferences = defineOverridesPreferences({
     collapsedButton: false,
     fixedButton: false,
   },
+  tabbar: {
+    enable: true, // 开启多标签页（必填）
+    keepAlive: true, // 全局开启keepAlive缓存能力
+  },
 });
