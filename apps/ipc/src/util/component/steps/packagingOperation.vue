@@ -1,10 +1,10 @@
 <script setup lang="ts">
 /**
- * [INPUT]: 依赖包装作业 API、工单/材料/用户选择抽屉与 VXE Grid 适配层
- * [OUTPUT]: 对外提供蔬菜包装工序步骤组件
+ * [INPUT]: 依赖包装作业 API、工单/材料/用户选择抽屉、VXE Grid 适配层与 #/store 的表单状态持久化
+ * [OUTPUT]: 对外提供蔬菜包装工序步骤组件，支持产线与工单选择恢复
  * [POS]: IPC 作业平台 steps 组件，负责包装工单、操作员、材料与报工交互
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- * [TIME]: 2026-12-03 16:20:00
+ * [TIME]: 2026-12-03 17:50:49
  */
 import type { VxeGridProps } from '#/adapter/vxe-table';
 import type { SysUserItem } from '#/api';
@@ -41,6 +41,7 @@ import {
   startOrEndWork,
 } from '#/api';
 import { $t } from '#/locales';
+import { usePackagingOperationStore } from '#/store';
 import MaterialLoadingDrawer from '#/util/component/drawers/MaterialLoadingDrawer.vue';
 import UserSelectDrawer from '#/util/component/drawers/UserSelectDrawer.vue';
 import WorkSheetSelectDrawer from '#/util/component/drawers/WorkSheetSelectDrawer.vue';
@@ -88,6 +89,7 @@ function lineCodeChange(_value: any, item: any) {
     form.workSheetCode = '';
     materialGridApi.reload();
   }
+  saveFormSelection();
 }
 
 const workSheetDrawerRef = ref<any>();
@@ -159,6 +161,7 @@ function handleWorkSheetSelected(row: any) {
   form.workSheetCode = row?.workSheetCode ?? '';
   // 工单状态：优先取列表行（delayStatus），供状态指示灯判断生产中
   form.delayStatus = row?.delayStatus;
+  saveFormSelection();
   if (!form.workSheetCode) {
     return;
   }
@@ -207,6 +210,65 @@ const form = reactive<any>({
   /** 工单状态： delayStatus 为 2 表示生产中 */
   delayStatus: undefined,
 });
+
+// region 表单状态持久化（离开后再次进入时恢复）
+const packagingOperationStore = usePackagingOperationStore();
+
+/**
+ * 取当前工作站的状态存储 key：优先工作站编码，缺失时回退工序编码
+ * @returns {string} 存储 key
+ * @throws 不主动抛出异常
+ * @since 2026-12-03 17:30:00
+ */
+function getStationKey() {
+  return props.workstationCode || props.processCode || 'default';
+}
+
+/**
+ * 保存产线与工单号，供离开页面后再次进入时恢复
+ * @returns {void} 无返回值
+ * @throws 不主动抛出异常
+ * @since 2026-12-03 17:30:00
+ */
+function saveFormSelection() {
+  packagingOperationStore.setSelection(getStationKey(), {
+    lineCode: form.lineCode,
+    workSheetCode: form.workSheetCode,
+  });
+}
+
+/** 是否已恢复过上次选择：恢复只需在首次加载后执行一次 */
+let formRestored = false;
+
+/**
+ * 恢复上次保存的产线与工单号，并在有工单号时重新查询工单详情
+ * @returns {Promise<void> | void} 有工单号时返回查询 Promise，否则无返回值
+ * @throws 不主动抛出异常
+ * @since 2026-12-03 17:30:00
+ */
+function restoreFormSelection() {
+  if (formRestored) {
+    return;
+  }
+  formRestored = true;
+  const saved = packagingOperationStore.getSelection(getStationKey());
+  if (!saved) {
+    return;
+  }
+  if (saved.lineCode !== undefined) {
+    form.lineCode = saved.lineCode;
+    const line = lineOptions.value.find(
+      (item) => item.value === saved.lineCode,
+    );
+    selectedId.value = line?.id ?? '';
+  }
+  if (!saved.workSheetCode) {
+    return;
+  }
+  form.workSheetCode = saved.workSheetCode;
+  return loadWorkSheetDetail();
+}
+// endregion
 
 /** 工单状态码 delayStatus：1 未生产、2 生产中、3 生产完成、4 工单关闭 */
 const WORK_SHEET_STATUS = {
@@ -761,7 +823,7 @@ function handleEnd() {
 // endregion
 
 onMounted(() => {
-  loadLineOptions();
+  Promise.resolve(loadLineOptions()).then(() => restoreFormSelection());
 });
 </script>
 
