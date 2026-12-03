@@ -480,6 +480,9 @@ const gridOptions: VxeGridProps<any> = {
       field: 'quantity',
       title: $t('packagingOperation.colQty'),
       minWidth: 100,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'unit',

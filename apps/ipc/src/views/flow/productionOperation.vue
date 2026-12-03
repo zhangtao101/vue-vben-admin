@@ -5,13 +5,14 @@ import { Page } from '@vben/common-ui';
 
 // eslint-disable-next-line n/no-extraneous-import
 import { Icon } from '@iconify/vue';
-import { RadioButton, RadioGroup, Select } from 'ant-design-vue';
+import { Modal, RadioButton, RadioGroup, Select } from 'ant-design-vue';
 
 import {
   getOpFunctionsByOpdetail,
   getSetRecordFlag,
   getSstationProces,
 } from '#/api';
+import { $t } from '#/locales';
 import StepExecution from '#/util/component/stepExecution.vue';
 import VerticalStepBar from '#/util/component/verticalStepBar.vue';
 
@@ -37,6 +38,17 @@ function queryWorkstationSetRecord() {
   getSetRecordFlag().then((data: any) => {
     workstationName.value = data?.workstationName;
     selectedWorkstation.value = data?.workstationCode;
+
+    // 未配置工序时提示用户先配置并刷新页面
+    if (!selectedWorkstation.value) {
+      Modal.confirm({
+        cancelText: $t('common.cancel'),
+        content: $t('productionOperation.noStepConfiguredMessage'),
+        okText: $t('common.confirm'),
+        title: $t('productionOperation.noStepConfigTitle'),
+      });
+      return;
+    }
     queryListOfOperationItems();
   });
 }
@@ -54,6 +66,7 @@ function queryListOfOperationItems() {
         processList.value.length > 0
           ? processList.value[0].processCode
           : undefined;
+
       processChange(selectedProcessCode.value);
     },
   );
@@ -91,12 +104,12 @@ function operationItemChange() {
     (data: any[]) => {
       // 接口数据转工步列表格式：id 对应 id，functionType 对应 type，
       // functionTypeName 对应 title，status 默认 1
-      // stepList.value = (data || []).map((item: any) => ({
-      //   id: item.id,
-      //   title: item.functionTypeName,
-      //   type: item.functionType,
-      //   status: 1,
-      // }));
+      stepList.value = (data || []).map((item: any) => ({
+        id: item.id,
+        title: item.functionTypeName,
+        type: item.functionType,
+        status: 1,
+      }));
       // 默认选中第一个工步
       currentStepIndex.value = 0;
       currentWorkingStep.value = stepList.value[0]
@@ -109,29 +122,29 @@ function operationItemChange() {
 
 // region 假数据 - 工步（左侧竖排）
 const stepList = ref<any[]>([
-  { id: 101, title: '混合水LOT生成', type: 102, status: 1 },
-  { id: 102, title: '混合水材料称重', type: 103, status: 1 },
-  { id: 103, title: '混合水托盘投入', type: 104, status: 1 },
-  { id: 104, title: '混合水作业进度', type: 105, status: 1 },
-  { id: 106, title: '混合水/Mix工作指示失败传输', type: 106, status: 1 },
-  { id: 107, title: '混合LOT生成', type: 107, status: 1 },
-  { id: 108, title: '各筒仓材料设置', type: 108, status: 1 },
-  { id: 119, title: '混合水/Mix工作指示传输V2', type: 119, status: 1 },
-  { id: 109, title: '制面作业', type: 109, status: 1 },
-  { id: 110, title: '落面信息', type: 110, status: 1 },
-  { id: 111, title: '面机使用明细登记', type: 111, status: 1 },
-  { id: 112, title: '包装工作进度', type: 112, status: 1 },
-  { id: 113, title: '成品不良登记', type: 113, status: 1 },
-  { id: 114, title: '生产业绩', type: 114, status: 1 },
-  { id: 115, title: '包装作业进行', type: 115, status: 1 },
-  { id: 116, title: '台车标签发行', type: 116, status: 1 },
-  { id: 117, title: '台车装载/卸货', type: 117, status: 1 },
-  { id: 118, title: '台车LOT变更', type: 118, status: 1 },
-  { id: 120, title: '搅拌机批次LOT管理', type: 120, status: 1 },
-  { id: 121, title: '搅拌材料称重管理', type: 121, status: 1 },
-  { id: 122, title: '无重力搅拌托盘投入', type: 122, status: 1 },
-  { id: 123, title: '搅拌作业进行', type: 123, status: 1 },
-  { id: 125, title: '包装看板', type: 125, status: 1 },
+  // { id: 101, title: '混合水LOT生成', type: 102, status: 1 },
+  // { id: 102, title: '混合水材料称重', type: 103, status: 1 },
+  // { id: 103, title: '混合水托盘投入', type: 104, status: 1 },
+  // { id: 104, title: '混合水作业进度', type: 105, status: 1 },
+  // { id: 106, title: '混合水/Mix工作指示失败传输', type: 106, status: 1 },
+  // { id: 107, title: '混合LOT生成', type: 107, status: 1 },
+  // { id: 108, title: '各筒仓材料设置', type: 108, status: 1 },
+  // { id: 119, title: '混合水/Mix工作指示传输V2', type: 119, status: 1 },
+  // { id: 109, title: '制面作业', type: 109, status: 1 },
+  // { id: 110, title: '落面信息', type: 110, status: 1 },
+  // { id: 111, title: '面机使用明细登记', type: 111, status: 1 },
+  // { id: 112, title: '包装工作进度', type: 112, status: 1 },
+  // { id: 113, title: '成品不良登记', type: 113, status: 1 },
+  // { id: 114, title: '生产业绩', type: 114, status: 1 },
+  // { id: 115, title: '包装作业进行', type: 115, status: 1 },
+  // { id: 116, title: '台车标签发行', type: 116, status: 1 },
+  // { id: 117, title: '台车装载/卸货', type: 117, status: 1 },
+  // { id: 118, title: '台车LOT变更', type: 118, status: 1 },
+  // { id: 120, title: '搅拌机批次LOT管理', type: 120, status: 1 },
+  // { id: 121, title: '搅拌材料称重管理', type: 121, status: 1 },
+  // { id: 122, title: '无重力搅拌托盘投入', type: 122, status: 1 },
+  // { id: 123, title: '搅拌作业进行', type: 123, status: 1 },
+  // { id: 125, title: '包装看板', type: 125, status: 1 },
 ]);
 // 当前选中的工步索引
 const currentStepIndex = ref(0);

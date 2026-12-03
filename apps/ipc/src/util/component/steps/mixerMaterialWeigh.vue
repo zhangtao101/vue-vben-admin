@@ -28,6 +28,7 @@ import {
 } from '#/api';
 import { $t } from '#/locales';
 import MaterialWeighDrawer from '#/util/component/drawers/MaterialWeighDrawer.vue';
+import { formatThousands } from '#/util/index.js';
 
 import ReIssueDrawer from '../drawers/ReIssueDrawer.vue';
 
@@ -127,7 +128,14 @@ const gridOptions: VxeGridProps<any> = {
     //   minWidth: 100,
     // },
     { field: 'unit', title: $t('mixerMaterialWeigh.unit'), minWidth: 80 },
-    { field: 'batch', title: $t('mixerMaterialWeigh.batch'), minWidth: 90 },
+    {
+      field: 'batch',
+      title: $t('mixerMaterialWeigh.batch'),
+      minWidth: 90,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
+    },
   ],
   height: 320,
   stripe: true,
@@ -207,16 +215,25 @@ const materialGridOptions: VxeGridProps<any> = {
       field: 'productWt',
       title: $t('mixerMaterialWeigh.weight'),
       minWidth: 100,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'upperProductWt',
       title: $t('mixerMaterialWeigh.upperProductWt'),
       minWidth: 100,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'lowerProductWt',
       title: $t('mixerMaterialWeigh.lowerProductWt'),
       minWidth: 100,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     { field: 'unit', title: $t('mixerMaterialWeigh.unit'), minWidth: 80 },
   ],
@@ -297,6 +314,9 @@ const recordGridOptions: VxeGridProps<any> = {
       field: 'actualWt',
       title: $t('mixerMaterialWeigh.actualWt'),
       minWidth: 100,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     { field: 'unit', title: $t('mixerMaterialWeigh.unit'), minWidth: 80 },
   ],

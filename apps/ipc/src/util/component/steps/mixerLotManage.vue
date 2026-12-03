@@ -36,6 +36,7 @@ import {
   updateStae,
 } from '#/api';
 import { $t } from '#/locales';
+import { formatThousands } from '#/util/index.js';
 import useWebSocket from '#/util/websocket-util';
 
 import EquipmentSelectDrawer from '../drawers/EquipmentSelectDrawer.vue';
@@ -103,16 +104,25 @@ const gridOptions: VxeGridProps<any> = {
       field: 'indicateBatch',
       title: $t('mixerLotManage.indicateBatch'),
       minWidth: 100,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'produceBatch',
       title: $t('mixerLotManage.produceBatch'),
       minWidth: 100,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'remainBatch',
       title: $t('mixerLotManage.remainBatch'),
       minWidth: 100,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     { field: 'unit', title: $t('mixerLotManage.unit'), minWidth: 80 },
   ],
@@ -338,7 +348,14 @@ function getBatchColumns(): any {
         title: $t('mixerLotManage.productName'),
         minWidth: 130,
       },
-      { field: 'batch', title: $t('mixerLotManage.batch'), minWidth: 90 },
+      {
+        field: 'batch',
+        title: $t('mixerLotManage.batch'),
+        minWidth: 90,
+        align: 'right',
+        headerAlign: 'center',
+        formatter: ({ cellValue }: any) => formatThousands(cellValue),
+      },
       { field: 'unit', title: $t('mixerLotManage.unit'), minWidth: 80 },
       {
         field: 'isTransfer',
@@ -369,8 +386,18 @@ function getBatchColumns(): any {
         field: 'weight',
         title: $t('mixerLotManage.batchWeight'),
         minWidth: 110,
+        align: 'right',
+        headerAlign: 'center',
+        formatter: ({ cellValue }: any) => formatThousands(cellValue),
       },
-      { field: 'batch', title: $t('mixerLotManage.batch'), minWidth: 90 },
+      {
+        field: 'batch',
+        title: $t('mixerLotManage.batch'),
+        minWidth: 90,
+        align: 'right',
+        headerAlign: 'center',
+        formatter: ({ cellValue }: any) => formatThousands(cellValue),
+      },
       {
         field: 'startTime',
         title: $t('mixerLotManage.startTime'),
@@ -415,9 +442,23 @@ function getBatchColumns(): any {
       minWidth: 100,
       slots: { default: 'state' },
     },
-    { field: 'weight', title: $t('mixerLotManage.weight'), minWidth: 100 },
+    {
+      field: 'weight',
+      title: $t('mixerLotManage.weight'),
+      minWidth: 100,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
+    },
     { field: 'unit', title: $t('mixerLotManage.unit'), minWidth: 80 },
-    { field: 'batch', title: $t('mixerLotManage.batch'), minWidth: 90 },
+    {
+      field: 'batch',
+      title: $t('mixerLotManage.batch'),
+      minWidth: 90,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
+    },
   ];
 }
 

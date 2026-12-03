@@ -34,6 +34,7 @@ import {
   updatePlanQueue,
 } from '#/api';
 import { $t } from '#/locales';
+import { formatThousands } from '#/util';
 
 /**
  * 工序步骤组件标准入参（与作业平台其它 steps 组件保持一致）
@@ -51,9 +52,7 @@ const { RangePicker } = DatePicker;
 // 生产日期默认为当前日期起、后 3 个月止
 const DEFAULT_DATE_RANGE = () => [
   dayjs().format('YYYY-MM-DD'),
-  dayjs()
-    .add(3, 'month')
-    .format('YYYY-MM-DD'),
+  dayjs().add(3, 'month').format('YYYY-MM-DD'),
 ];
 const queryParams = ref<any>({
   productDateRange: DEFAULT_DATE_RANGE(),
@@ -142,7 +141,14 @@ const gridOptions: VxeGridProps<any> = {
       minWidth: 100,
     },
     { field: 'gradeCode', title: $t('noodleDropInfo.colGrade'), minWidth: 90 },
-    { field: 'quantity', title: $t('noodleDropInfo.colQty'), minWidth: 100 },
+    {
+      field: 'quantity',
+      title: $t('noodleDropInfo.colQty'),
+      minWidth: 100,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
+    },
     { field: 'unit', title: $t('noodleDropInfo.colUnit'), minWidth: 90 },
     { field: 'userCode', title: $t('noodleDropInfo.colUserId'), minWidth: 110 },
     {

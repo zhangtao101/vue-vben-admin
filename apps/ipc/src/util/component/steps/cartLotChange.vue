@@ -15,6 +15,7 @@ import {
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { queryCartList, queryLotDetail, saveCartLotChange } from '#/api';
 import { $t } from '#/locales';
+import { formatThousands } from '#/util';
 
 /**
  * 台车LOT变更 (type=118)
@@ -111,8 +112,18 @@ const cartGridOptions: VxeGridProps<any> = {
       field: 'maxLoadQuantity',
       title: $t('cartLotChange.colMaxLoadQty'),
       minWidth: 110,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
-    { field: 'quantity', title: $t('cartLotChange.colQty'), minWidth: 90 },
+    {
+      field: 'quantity',
+      title: $t('cartLotChange.colQty'),
+      minWidth: 90,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
+    },
     {
       field: 'loadFlag',
       title: $t('cartLotChange.colIsLoaded'),

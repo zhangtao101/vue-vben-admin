@@ -34,6 +34,7 @@ import {
   selectWorkSheet,
 } from '#/api';
 import { $t } from '#/locales';
+import { formatThousands } from '#/util';
 import PalletChangeDrawer from '#/util/component/drawers/PalletChangeDrawer.vue';
 import useWebSocket from '#/util/websocket-util';
 
@@ -135,11 +136,17 @@ const gridOptions: VxeGridProps<any> = {
       field: 'indicateBatch',
       title: $t('gravityFreeMixerTrayInput.indicateBatch'),
       minWidth: 100,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'remainBatch',
       title: $t('gravityFreeMixerTrayInput.remainBatch'),
       minWidth: 100,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
   ],
   proxyConfig: {
@@ -196,6 +203,9 @@ function getLotColumns(): any[] {
       field: 'batch',
       title: $t('gravityFreeMixerTrayInput.batch'),
       minWidth: 100,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'fullLabel',

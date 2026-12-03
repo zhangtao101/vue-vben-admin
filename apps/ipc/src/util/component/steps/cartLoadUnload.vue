@@ -22,6 +22,7 @@ import {
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { cartLoad, cartUnload, queryCartList, queryLotDetail } from '#/api';
 import { $t } from '#/locales';
+import { formatThousands } from '#/util';
 
 /**
  * 工序步骤组件标准入参（与作业平台其它 steps 组件保持一致）
@@ -115,7 +116,14 @@ const cartGridOptions: VxeGridProps<any> = {
       slots: { default: 'loadFlag' },
     },
     { field: 'lotId', title: $t('cartLoadUnload.colLotId'), minWidth: 250 },
-    { field: 'quantity', title: $t('cartLoadUnload.colQty'), minWidth: 90 },
+    {
+      field: 'quantity',
+      title: $t('cartLoadUnload.colQty'),
+      minWidth: 90,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
+    },
   ],
   height: 580,
   radioConfig: { highlight: true, trigger: 'row' },

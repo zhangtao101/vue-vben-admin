@@ -28,6 +28,7 @@ import {
 } from '#/api';
 import { $t } from '#/locales';
 import { useProductionPerformanceStore } from '#/store';
+import { formatThousands } from '#/util';
 
 /**
  * 工序步骤组件标准入参（与作业平台其它 steps 组件保持一致）
@@ -231,6 +232,9 @@ const productionGridOptions: VxeGridProps<any> = {
       field: 'quity',
       title: $t('productionPerformance.colQuity'),
       minWidth: 100,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     { field: 'unit', title: $t('productionPerformance.colUnit'), minWidth: 80 },
     {

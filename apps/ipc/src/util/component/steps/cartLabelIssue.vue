@@ -19,6 +19,7 @@ import {
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteCart, queryCartList } from '#/api';
 import { $t } from '#/locales';
+import { formatThousands } from '#/util';
 import CartLock from '#/util/component/steps/cartLock.vue';
 
 /**
@@ -112,11 +113,17 @@ const gridOptions: VxeGridProps<any> = {
       field: 'maxLoadQuantity',
       title: $t('cartLabelIssue.colMaxLoadQty'),
       minWidth: 120,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'quantity',
       title: $t('cartLabelIssue.colQuantity'),
       minWidth: 100,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'loadFlag',

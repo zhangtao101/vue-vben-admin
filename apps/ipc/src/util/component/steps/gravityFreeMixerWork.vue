@@ -30,6 +30,7 @@ import {
   updateStae,
 } from '#/api';
 import { $t } from '#/locales';
+import { formatThousands } from '#/util';
 
 import ReIssueDrawer from '../drawers/ReIssueDrawer.vue';
 
@@ -56,8 +57,8 @@ function handleQuery() {
     message.warning($t('gravityFreeMixerWork.plsInputPalletLabel'));
     return;
   }
-  Promise.all([selectPalletAllInfo(label), searchCartWeight(label)])
-    .then(([info, weightList]: any) => {
+  Promise.all([selectPalletAllInfo(label), searchCartWeight(label)]).then(
+    ([info, weightList]: any) => {
       // info 为空对象表示工单已完成，禁止继续操作
       if (!info || Object.keys(info).length === 0) {
         message.warning($t('gravityFreeMixerWork.workSheetCompleted'));
@@ -107,7 +108,8 @@ function handleQuery() {
         cartInfo.value.unit = splitList.value[0].unit || '';
       }
       splitGridApi.grid.loadData([...splitList.value]);
-    });
+    },
+  );
 }
 
 function handleReset() {
@@ -245,7 +247,14 @@ const splitGridOptions: VxeGridProps<any> = {
       title: $t('gravityFreeMixerWork.cartCode'),
       minWidth: 120,
     },
-    { field: 'qty', title: $t('gravityFreeMixerWork.qty'), minWidth: 100 },
+    {
+      field: 'qty',
+      title: $t('gravityFreeMixerWork.qty'),
+      minWidth: 100,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
+    },
     { field: 'unit', title: $t('gravityFreeMixerWork.unit'), minWidth: 80 },
     {
       field: 'handleTime',

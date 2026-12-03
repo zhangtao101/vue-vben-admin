@@ -147,5 +147,7 @@
   "pleaseInputDownNumber": "하料 수량을 최소 하나 입력하세요",
   "downNumberExceedAvailable": "\"{name}\" 하料 수량은 하料 가능 수량({number})을 초과할 수 없습니다",
   "confirmDown": "하料 확인",
-  "confirmDownContent": "총 {count}건을 하料하시겠습니까?"
+  "confirmDownContent": "총 {count}건을 하料하시겠습니까?",
+  "noStepConfigTitle": "알림",
+  "noStepConfiguredMessage": "먼저 작업 단계를 구성한 후 이 페이지를 새로 고치세요!"
 }

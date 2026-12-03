@@ -36,6 +36,7 @@ import {
   updateStae,
 } from '#/api';
 import { $t } from '#/locales';
+import { formatThousands } from '#/util';
 import useWebSocket from '#/util/websocket-util';
 
 /**
@@ -130,11 +131,17 @@ const gridOptions: VxeGridProps<any> = {
       field: 'indicateBatch',
       title: $t('mixedWaterProgress.indicateBatch'),
       minWidth: 100,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'remainFinishBatch',
       title: $t('mixedWaterProgress.remainBatch'),
       minWidth: 100,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
   ],
   proxyConfig: {
@@ -217,6 +224,9 @@ const lotGridOptions: VxeGridProps<any> = {
       field: 'batch',
       title: $t('mixedWaterProgress.batchCount'),
       minWidth: 90,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'isLoad',

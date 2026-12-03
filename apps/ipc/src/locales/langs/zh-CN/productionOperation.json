@@ -152,5 +152,7 @@
   "pleaseInputDownNumber": "请至少填写一个下料数量",
   "downNumberExceedAvailable": "\"{name}\" 下料数量不能超过可下料数量({number})",
   "confirmDown": "确认下料",
-  "confirmDownContent": "确认下料共 {count} 条记录吗？"
+  "confirmDownContent": "确认下料共 {count} 条记录吗？",
+  "noStepConfigTitle": "提示",
+  "noStepConfiguredMessage": "请先进行工步配置, 在刷新该页面!"
 }

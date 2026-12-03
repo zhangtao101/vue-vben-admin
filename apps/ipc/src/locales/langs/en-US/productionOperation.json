@@ -147,5 +147,7 @@
   "pleaseInputDownNumber": "Please enter at least one down quantity",
   "downNumberExceedAvailable": "\"{name}\" down quantity cannot exceed the available down quantity ({number})",
   "confirmDown": "Confirm Down",
-  "confirmDownContent": "Confirm to down {count} record(s)?"
+  "confirmDownContent": "Confirm to down {count} record(s)?",
+  "noStepConfigTitle": "Tip",
+  "noStepConfiguredMessage": "Please configure work steps first, then refresh this page!"
 }

@@ -25,6 +25,7 @@ import {
   transferDefectRecords,
 } from '#/api';
 import { $t } from '#/locales';
+import { formatThousands } from '#/util';
 
 /**
  * 工序步骤组件标准入参（与作业平台其它 steps 组件保持一致）
@@ -73,11 +74,17 @@ const gridOptions: VxeGridProps<any> = {
       field: 'scrapQty',
       title: $t('defectRegistration.colScrapQty'),
       minWidth: 140,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'reworkQty',
       title: $t('defectRegistration.colReworkQty'),
       minWidth: 140,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'isTransfer',
