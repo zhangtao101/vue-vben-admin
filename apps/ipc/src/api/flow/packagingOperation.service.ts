@@ -233,11 +233,13 @@ export function loadMaterial(
  * @param data.tagId 标签ID
  * @param data.workSheetCode 工单号
  * @param data.equipCode 设备编号
+ * @param data.number 最终卸载数量
  * @returns 操作结果
  * @since 2026-09-03
  */
 export function unloadMaterial(data: {
   equipCode: string;
+  number: number;
   tagId: string;
   workSheetCode: string;
 }) {
