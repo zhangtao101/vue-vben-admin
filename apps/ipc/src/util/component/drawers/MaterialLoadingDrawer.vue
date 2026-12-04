@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * [INPUT]: 依赖 vxe-table 适配器（VxeGridProps/useVbenVxeGrid）、#/api 的 searchWorkSheetList/getProductionBomList/checkTagCode/queryScadaEquipLedgerByCode/listFeedBySheet/loadMaterial/unloadMaterial 接口，以及 EquipmentSelectDrawer 设备选择抽屉。
- * [OUTPUT]: 对外提供 MaterialLoadingDrawer 材料加载抽屉组件（defineExpose({ open })），支持材料装载与换算卸载。
+ * [OUTPUT]: 对外提供 MaterialLoadingDrawer 材料加载抽屉组件（defineExpose({ open })），支持材料装载与卸载。
  * [POS]: 属于包装材料模块的材料加载业务组件，自上而下依次为：工单查询区 → 工单列表 → BOM 列表 + 加载列表。
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  * [TIME]: 2026-12-04 12:34:21
@@ -9,10 +9,8 @@
 import type { VxeGridProps } from '#/adapter/vxe-table';
 import type { EquipSelectItem } from '#/api';
 
-import { computed, reactive, ref } from 'vue';
+import { reactive, ref } from 'vue';
 
-// eslint-disable-next-line n/no-extraneous-import
-import { Icon } from '@iconify/vue';
 import {
   Button,
   Col,
@@ -637,66 +635,21 @@ function handleUnload() {
     message.warning($t('materialLoadingDrawer.plsSelectDevice'));
     return;
   }
-  // 打开卸载弹窗，卸载数量默认为当前剩余数量 nowNumber
+  // 打开卸载弹窗，卸载数量默认为当前剩余数量 nowNumber，单位取选中行 unit
   unloadRow.value = row;
-  unloadForm.ratioM = 1;
-  unloadForm.ratioEA = 1;
-  unloadForm.currentM = convertToM(row.nowNumber);
+  unloadForm.number = row.nowNumber;
   unloadShow.value = true;
 }
 
-// region 卸载弹窗（展示选中行信息 + 换算比）
+// region 卸载弹窗（展示选中行信息 + 卸载数量）
 // 卸载弹窗可见性
 const unloadShow = ref(false);
 // 卸载弹窗当前选中行数据
 const unloadRow = ref<any>(null);
-// 卸载表单：换算比（M/EA）与可编辑的卸载数量 M
+// 卸载表单：可编辑的卸载数量（单位为选中行的 unit）
 const unloadForm = reactive<any>({
-  ratioM: 1,
-  ratioEA: 1,
-  currentM: undefined,
+  number: undefined,
 });
-
-/**
- * 将 EA 数量按换算比转换为 M 数量（ea * ratioM / ratioEA，四舍五入保留三位小数）
- * @param ea EA 数量，可为空值
- * @returns 换算后的 M 数量；参数或换算比为 0 时返回 0
- * @throws 不主动抛出异常
- * @since 2026-12-04 12:34:21
- */
-function convertToM(ea: number | undefined) {
-  const value = Number(ea ?? 0);
-  const { ratioM, ratioEA } = unloadForm;
-  if (!value || !ratioM || !ratioEA) {
-    return 0;
-  }
-  return Math.round(value * (ratioM / ratioEA) * 1000) / 1000;
-}
-
-/**
- * 将 M 数量按换算比转换为 EA 数量（m * ratioEA / ratioM，四舍五入保留三位小数）
- * @param m M 数量，可为空值
- * @returns 换算后的 EA 数量；参数或换算比为 0 时返回 0
- * @throws 不主动抛出异常
- * @since 2026-12-04 12:34:21
- */
-function convertToEA(m: number | undefined) {
-  const value = Number(m ?? 0);
-  const { ratioM, ratioEA } = unloadForm;
-  if (!value || !ratioM || !ratioEA) {
-    return 0;
-  }
-  return Math.round(value * (ratioEA / ratioM) * 1000) / 1000;
-}
-
-/** 换算前装载数量对应的 M 值：由投入数量 feedNumber 换算得到 */
-const loadQtyM = computed(() => convertToM(unloadRow.value?.feedNumber));
-
-/** 卸载数量 EA：由可编辑的 M 换算得到，提交时作为 number 字段 */
-const unloadQtyEA = computed(() => convertToEA(unloadForm.currentM));
-
-/** 可卸载的 M 最大值：不超过接口返回的剩余数量 nowNumber */
-const maxUnloadM = computed(() => convertToM(unloadRow.value?.nowNumber));
 
 /**
  * 确认卸载：校验数量后调用卸载接口，成功后刷新加载列表并关闭弹窗
@@ -710,23 +663,18 @@ function handleUnloadConfirm() {
   if (!row || !workSheetCode) {
     return;
   }
-  const m = unloadForm.currentM;
-  if (m === null || m === undefined || m === '') {
+  const number = unloadForm.number;
+  if (number === null || number === undefined || number === '') {
     message.warning($t('materialLoadingDrawer.plsInputUnloadQty'));
     return;
   }
-  if (!(m > 0)) {
-    message.warning($t('materialLoadingDrawer.unloadQtyInvalid'));
-    return;
-  }
-  const qty = unloadQtyEA.value;
-  if (!(qty > 0)) {
+  if (!(number > 0)) {
     message.warning($t('materialLoadingDrawer.unloadQtyInvalid'));
     return;
   }
   unloadMaterial({
     equipCode: feedQuery.deviceCode,
-    number: qty,
+    number,
     tagId: row.labelCode ?? row.lotId ?? '',
     workSheetCode,
   }).then(() => {
@@ -746,9 +694,7 @@ function handleUnloadConfirm() {
 function handleUnloadClose() {
   unloadShow.value = false;
   unloadRow.value = null;
-  unloadForm.ratioM = 1;
-  unloadForm.ratioEA = 1;
-  unloadForm.currentM = undefined;
+  unloadForm.number = undefined;
 }
 // endregion
 // endregion
@@ -998,7 +944,7 @@ defineExpose({ open });
     </template>
   </Drawer>
 
-  <!-- 卸载弹窗：展示单选行信息与换算比 -->
+  <!-- 卸载弹窗：展示单选行信息与卸载数量 -->
   <Modal
     v-model:open="unloadShow"
     :destroy-on-close="true"
@@ -1008,26 +954,9 @@ defineExpose({ open });
     :footer-style="{ textAlign: 'right' }"
   >
     <Descriptions :column="2" bordered size="small">
-      <!-- 第一行：材料LOTID + 换算比 -->
+      <!-- 第一行：材料LOTID -->
       <DescriptionsItem :label="$t('materialLoadingDrawer.lotId')">
         {{ unloadRow?.lotId ?? unloadRow?.labelCode }}
-      </DescriptionsItem>
-      <DescriptionsItem :label="$t('materialLoadingDrawer.convertRatio')">
-        <div class="flex items-center gap-2">
-          <InputNumber
-            v-model:value="unloadForm.ratioM"
-            :min="0"
-            class="w-20"
-            addon-after="M"
-          />
-          <Icon icon="mdi:arrow-right" class="ipc-fs-base" />
-          <InputNumber
-            v-model:value="unloadForm.ratioEA"
-            :min="0"
-            class="w-20"
-            addon-after="EA"
-          />
-        </div>
       </DescriptionsItem>
 
       <!-- 第二行：材料代码 + 材料名称 占两格 -->
@@ -1038,53 +967,19 @@ defineExpose({ open });
         {{ unloadRow?.materialCode }}__{{ unloadRow?.materialName }}
       </DescriptionsItem>
 
-      <!-- 第三行：换算前装载数量 占两格，feedNumber 换算为 M 后只读展示 -->
-      <DescriptionsItem
-        :label="$t('materialLoadingDrawer.preConvertQty')"
-        :span="2"
-      >
-        <div class="flex items-center gap-2">
-          <InputNumber
-            :value="loadQtyM"
-            :precision="3"
-            disabled
-            class="w-28"
-            addon-after="M"
-          />
-          <Icon icon="mdi:arrow-right" class="ipc-fs-base" />
-          <InputNumber
-            :value="unloadRow?.feedNumber"
-            :precision="3"
-            disabled
-            class="w-28"
-            addon-after="EA"
-          />
-        </div>
-      </DescriptionsItem>
-
-      <!-- 第四行：卸载数量 占两格，M 可编辑，EA 按换算比联动显示 -->
+      <!-- 第三行：卸载数量 占两格，单位为选中行的 unit -->
       <DescriptionsItem
         :label="$t('materialLoadingDrawer.colUnloadQty')"
         :span="2"
       >
-        <div class="flex items-center gap-2">
-          <InputNumber
-            v-model:value="unloadForm.currentM"
-            :max="maxUnloadM"
-            :min="0"
-            :precision="3"
-            class="w-28"
-            addon-after="M"
-          />
-          <Icon icon="mdi:arrow-right" class="ipc-fs-base" />
-          <InputNumber
-            :value="unloadQtyEA"
-            :precision="3"
-            disabled
-            class="w-28"
-            addon-after="EA"
-          />
-        </div>
+        <InputNumber
+          v-model:value="unloadForm.number"
+          :max="unloadRow?.nowNumber"
+          :min="0"
+          :precision="3"
+          class="w-48!"
+          :addon-after="unloadRow?.unit"
+        />
       </DescriptionsItem>
     </Descriptions>
 

@@ -189,6 +189,14 @@ function loadWorkSheetDetail() {
     form.productName = info.productName;
     // 工单备注：界面以文本展示
     form.workOrderRemark = info.remark ?? '';
+    // 操作员信息：接口返回的工号(workNumber)与人名(perName)回填，供操作员展示与提交使用
+    if (info.workNumber) {
+      selectedOperator.value = {
+        ...selectedOperator.value,
+        workNumber: info.workNumber,
+        userName: info.perName,
+      };
+    }
     // 测量总条数：右下角数量展示
     form.measureCount = info.measureCount ?? 0;
     // 指标赋值：测量总条数、生产数量、推车数量
