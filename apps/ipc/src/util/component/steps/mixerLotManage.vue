@@ -167,7 +167,7 @@ function handleReset() {
 // endregion
 
 // region 中间：生成 / 批量生成
-const batchQty = ref<number>(1);
+const batchQty = ref<number>(20);
 
 /** 设备编号（工序 2 混合 MIX 时展示并随生成接口提交） */
 const equipCodeInput = ref<string>('');
