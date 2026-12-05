@@ -38,11 +38,27 @@ const gridOptions: VxeGridProps<any> = {
       width: 50,
     },
     { field: 'month', title: $t('productionDaily.Date'), minWidth: 200 },
-    { field: 'startDay', title: $t('productionDaily.TimeStart'), minWidth: 200 },
+    {
+      field: 'startDay',
+      title: $t('productionDaily.TimeStart'),
+      minWidth: 200,
+    },
     { field: 'endDay', title: $t('productionDaily.TimeEnd'), minWidth: 200 },
-    { field: 'worksheetCode', title: $t('productionDaily.WorkOrder_1'), minWidth: 200 },
-    { field: 'productCode', title: $t('productionDaily.CodeProduct'), minWidth: 200 },
-    { field: 'productName', title: $t('productionDaily.NameProductFormula'), minWidth: 200 },
+    {
+      field: 'worksheetCode',
+      title: $t('productionDaily.WorkOrder_1'),
+      minWidth: 200,
+    },
+    {
+      field: 'productCode',
+      title: $t('productionDaily.CodeProduct'),
+      minWidth: 200,
+    },
+    {
+      field: 'productName',
+      title: $t('productionDaily.NameProductFormula'),
+      minWidth: 200,
+    },
     {
       field: 'planNumber',
       title: $t('productionDaily.Plan_1'),
@@ -112,6 +128,9 @@ const gridOptions: VxeGridProps<any> = {
           field: 'pfCurrentTime',
           title: $t('productionDaily.Time_4'),
           minWidth: 150,
+          align: 'right',
+          headerAlign: 'center',
+          formatter: ({ cellValue }: any) => formatThousands(cellValue),
           slots: { footer: 'footerData' },
         },
         {
@@ -273,6 +292,9 @@ const gridOptions: VxeGridProps<any> = {
       field: 'currentTime',
       title: $t('productionDaily.WorkOrder_3'),
       minWidth: 150,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
       slots: { footer: 'footerData' },
     },
     {

@@ -39,10 +39,26 @@ const gridOptions: VxeGridProps<any> = {
     },
     { field: 'day', title: $t('productionDaily.DateReport'), minWidth: 200 },
     { field: 'equipCode', title: $t('productionDaily.Press'), minWidth: 200 },
-    { field: 'worksheetCode', title: $t('productionDaily.WorkOrder_1'), minWidth: 200 },
-    { field: 'lineName', title: $t('productionDaily.productionBatchNo'), minWidth: 200 },
-    { field: 'productCode', title: $t('productionDaily.CodeProduct_1'), minWidth: 200 },
-    { field: 'materialName', title: $t('productionDaily.NameProduct'), minWidth: 200 },
+    {
+      field: 'worksheetCode',
+      title: $t('productionDaily.WorkOrder_1'),
+      minWidth: 200,
+    },
+    {
+      field: 'lineName',
+      title: $t('productionDaily.productionBatchNo'),
+      minWidth: 200,
+    },
+    {
+      field: 'productCode',
+      title: $t('productionDaily.CodeProduct_1'),
+      minWidth: 200,
+    },
+    {
+      field: 'materialName',
+      title: $t('productionDaily.NameProduct'),
+      minWidth: 200,
+    },
     {
       title: $t('productionDaily.PowderWorkOrderUsageT'),
       children: [
@@ -170,6 +186,9 @@ const gridOptions: VxeGridProps<any> = {
       field: 'equipTime',
       title: $t('productionDaily.MachineHour'),
       minWidth: 200,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
       slots: { footer: 'footerData' },
     },
   ],

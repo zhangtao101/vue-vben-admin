@@ -92,6 +92,9 @@ const gridOptions: VxeGridProps<any> = {
       field: 'equipTime',
       title: $t('productionDaily.equipTime'),
       minWidth: 150,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'worksheetPlanNumber',

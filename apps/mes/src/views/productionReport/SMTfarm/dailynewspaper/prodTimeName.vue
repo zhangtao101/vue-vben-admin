@@ -20,6 +20,7 @@ import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { excelPathBHZInProductionTime, queryBHZInProductionTime } from '#/api';
 import { $t } from '#/locales';
 import { queryAuth } from '#/util';
+import { formatThousands } from '#/util/formatter-util';
 
 // 路由信息
 const route = useRoute();
@@ -36,11 +37,23 @@ const gridOptions: VxeGridProps<any> = {
       field: 'seq',
       width: 50,
     },
-    { field: 'startDay', title: $t('productionDaily.DateStart'), minWidth: 200 },
+    {
+      field: 'startDay',
+      title: $t('productionDaily.DateStart'),
+      minWidth: 200,
+    },
     { field: 'endDay', title: $t('productionDaily.DateEnd'), minWidth: 200 },
-    { field: 'batchCode', title: $t('productionDaily.productionBatchNo'), minWidth: 200 },
+    {
+      field: 'batchCode',
+      title: $t('productionDaily.productionBatchNo'),
+      minWidth: 200,
+    },
     { field: 'lineName', title: $t('productionDaily.KilnNo'), minWidth: 200 },
-    { field: 'productCode', title: $t('productionDaily.CodeProduct_1'), minWidth: 200 },
+    {
+      field: 'productCode',
+      title: $t('productionDaily.CodeProduct_1'),
+      minWidth: 200,
+    },
     {
       field: 'sctime',
       title: $t('productionDaily.FiringTime'),
@@ -228,6 +241,9 @@ const gridOptions: VxeGridProps<any> = {
       field: 'xj',
       title: $t('productionDaily.StopTime_2'),
       minWidth: 150,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
       slots: { footer: 'footerData' },
     },
     {

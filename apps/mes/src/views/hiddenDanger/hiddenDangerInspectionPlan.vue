@@ -50,6 +50,7 @@ import {
 import { $t } from '#/locales';
 import { flattenTree, queryAuth } from '#/util';
 import CalendarSelection from '#/util/component/calendarSelection.vue';
+import { formatThousands } from '#/util/formatter-util';
 
 // region 表格操作
 
@@ -92,6 +93,9 @@ const gridOptions: VxeGridProps<any> = {
       field: 'cycle',
       title: $t('hiddenDangerInspectionPlan.intervalPeriod'),
       minWidth: 150,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     // { field: 'checkType', title: $t('hiddenDangerInspectionPlan.inspectionCategory'), minWidth: 150 },
     {

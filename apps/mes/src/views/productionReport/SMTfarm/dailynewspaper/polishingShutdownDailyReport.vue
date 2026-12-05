@@ -83,6 +83,9 @@ const gridOptions: VxeGridProps<any> = {
       field: 'stopTime',
       title: $t('productionDaily.StopTimeTotal'),
       minWidth: 200,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       title: $t('productionDaily.customNewProduct'),
@@ -241,8 +244,16 @@ const gridOptions: VxeGridProps<any> = {
       ],
     },
     { field: 'sczc', title: $t('productionDaily.Changeover'), minWidth: 200 },
-    { field: 'cnxz', title: $t('productionDaily.CapacityLimit'), minWidth: 200 },
-    { field: 'zrzh', title: $t('productionDaily.NaturalDisaster'), minWidth: 200 },
+    {
+      field: 'cnxz',
+      title: $t('productionDaily.CapacityLimit'),
+      minWidth: 200,
+    },
+    {
+      field: 'zrzh',
+      title: $t('productionDaily.NaturalDisaster'),
+      minWidth: 200,
+    },
     { field: 'sbqx', title: $t('productionDaily.Equipment_1'), minWidth: 200 },
   ],
   footerData: [{}, {}],

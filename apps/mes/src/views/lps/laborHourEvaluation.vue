@@ -240,6 +240,9 @@ const gridOptions: VxeGridProps<any> = {
       field: 'laborHours',
       title: $t('basic.laborHourEvaluation.laborHours'),
       width: 80,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'personnel',

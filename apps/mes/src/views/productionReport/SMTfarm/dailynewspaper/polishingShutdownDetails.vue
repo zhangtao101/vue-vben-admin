@@ -23,6 +23,7 @@ import {
 } from '#/api';
 import { $t } from '#/locales';
 import { queryAuth } from '#/util';
+import { formatThousands } from '#/util/formatter-util';
 
 // 路由信息
 const route = useRoute();
@@ -42,11 +43,18 @@ const gridOptions: VxeGridProps<any> = {
     { field: 'day', title: $t('productionDaily.Date'), minWidth: 200 },
     { field: 'lineName', title: $t('productionDaily.LineNo'), minWidth: 200 },
     { field: 'classType', title: $t('productionDaily.Shift'), minWidth: 200 },
-    { field: 'worksheetCode', title: $t('productionDaily.WorkOrder'), minWidth: 200 },
+    {
+      field: 'worksheetCode',
+      title: $t('productionDaily.WorkOrder'),
+      minWidth: 200,
+    },
     {
       field: 'dlStopTime',
       title: $t('productionDaily.StopTimeElectric'),
       minWidth: 200,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
       slots: { footer: 'footerData' },
     },
     {

@@ -38,13 +38,33 @@ const gridOptions: VxeGridProps<any> = {
       width: 50,
     },
     { field: 'month', title: $t('productionDaily.Month'), minWidth: 200 },
-    { field: 'startDay', title: $t('productionDaily.DateStart'), minWidth: 200 },
+    {
+      field: 'startDay',
+      title: $t('productionDaily.DateStart'),
+      minWidth: 200,
+    },
     { field: 'endDay', title: $t('productionDaily.DateEnd'), minWidth: 200 },
-    { field: 'worksheetCode', title: $t('productionDaily.WorkOrder_1'), minWidth: 200 },
-    { field: 'equipCode', title: $t('productionDaily.CodePress'), minWidth: 200 },
+    {
+      field: 'worksheetCode',
+      title: $t('productionDaily.WorkOrder_1'),
+      minWidth: 200,
+    },
+    {
+      field: 'equipCode',
+      title: $t('productionDaily.CodePress'),
+      minWidth: 200,
+    },
     { field: 'lineName', title: $t('productionDaily.Batch_1'), minWidth: 200 },
-    { field: 'productCode', title: $t('productionDaily.CodeProduct_1'), minWidth: 200 },
-    { field: 'materialName', title: $t('productionDaily.NameProduct'), minWidth: 200 },
+    {
+      field: 'productCode',
+      title: $t('productionDaily.CodeProduct_1'),
+      minWidth: 200,
+    },
+    {
+      field: 'materialName',
+      title: $t('productionDaily.NameProduct'),
+      minWidth: 200,
+    },
     {
       field: 'usePowderNumber',
       title: $t('productionDaily.PowderUsageT'),
@@ -112,6 +132,9 @@ const gridOptions: VxeGridProps<any> = {
       field: 'equipTime',
       title: $t('productionDaily.workingHours_1'),
       minWidth: 200,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
       slots: { footer: 'footerData' },
     },
     {
