@@ -20,6 +20,7 @@ import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { queryTheEnergyConsumptionOfASingleProduct } from '#/api';
 import { $t } from '#/locales';
 import { queryAuth } from '#/util';
+import { formatThousands } from '#/util/formatter-util';
 
 // 路由信息
 const route = useRoute();
@@ -60,11 +61,17 @@ const gridOptions: VxeGridProps<any> = {
       field: 'reportqty',
       title: $t('energyUnitConsumptionMgmt.productQuantity'),
       minWidth: 150,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'energy',
       title: $t('energyUnitConsumptionMgmt.singleEnergyUsage'),
       minWidth: 150,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'createTime',

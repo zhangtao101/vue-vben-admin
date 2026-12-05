@@ -18,6 +18,7 @@ import {
 } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
+import { formatThousands } from '#/util/formatter-util';
 
 // region 查询条件
 const queryParams = ref<any>({
@@ -211,11 +212,17 @@ const gridOptions: VxeGridProps<any> = {
       field: 'systemQuantity',
       title: $t('basic.laborHourEvaluation.systemQuantity'),
       width: 100,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'taskQuantity',
       title: $t('basic.laborHourEvaluation.taskQuantity'),
       width: 120,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'mouldNo',
@@ -227,6 +234,9 @@ const gridOptions: VxeGridProps<any> = {
       field: 'unproducedQuantity',
       title: $t('basic.laborHourEvaluation.unproducedQuantity'),
       width: 120,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     { field: 'quota', title: $t('basic.laborHourEvaluation.quota'), width: 80 },
     {

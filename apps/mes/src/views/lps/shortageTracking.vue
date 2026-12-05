@@ -14,6 +14,7 @@ import {
 } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
+import { formatThousands } from '#/util/formatter-util';
 
 // 上方查询条件
 const queryForm = ref<any>({
@@ -108,26 +109,41 @@ const gridOptions = ref<any>({
       field: 'totalDemand',
       title: $t('basic.shortageTracking.totalDemand'),
       minWidth: 100,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'stock',
       title: $t('basic.shortageTracking.stock'),
       minWidth: 100,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'pendingIn',
       title: $t('basic.shortageTracking.pendingIn'),
       minWidth: 100,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'totalShortage',
       title: $t('basic.shortageTracking.totalShortage'),
       minWidth: 100,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'totalReply',
       title: $t('basic.shortageTracking.totalReply'),
       minWidth: 100,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
   ],
   height: 300,

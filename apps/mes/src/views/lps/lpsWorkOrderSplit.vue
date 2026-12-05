@@ -33,6 +33,7 @@ import {
 import dayjs from 'dayjs';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
+import { formatThousands } from '#/util/formatter-util';
 
 // region 模拟数据
 const idCounter = ref<number>(200);
@@ -192,11 +193,16 @@ const gridOptions: VxeGridProps<any> = {
       field: 'quantity',
       title: $t('basic.workOrderSplit.quantity'),
       width: 100,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'subWorkOrderQty',
       title: $t('basic.workOrderSplit.subWorkOrderQty'),
       width: 120,
+      align: 'right',
+      headerAlign: 'center',
       slots: { default: 'subWorkOrderQty' },
     },
     {
@@ -438,6 +444,9 @@ const splitGridOptions: VxeGridProps<any> = {
       field: 'quantity',
       title: $t('basic.workOrderSplit.quantity'),
       width: 100,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'deliveryDate',
@@ -500,6 +509,9 @@ const subGridOptions: VxeGridProps<any> = {
       field: 'quantity',
       title: $t('basic.workOrderSplit.quantity'),
       width: 100,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'deliveryDate',
@@ -596,7 +608,7 @@ watch(
             style="color: #1677ff; cursor: pointer"
             @click="handleSubWorkOrderClick(row)"
           >
-            {{ row.subWorkOrderQty || 0 }}
+            {{ formatThousands(row.subWorkOrderQty) }}
           </a>
         </template>
         <!-- 操作列拆分按钮 -->

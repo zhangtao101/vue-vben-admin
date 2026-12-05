@@ -30,6 +30,7 @@ import {
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { dayEnergyLossList } from '#/api';
 import { $t } from '#/locales';
+import { formatThousands } from '#/util/formatter-util';
 
 // region 表格相关功能
 
@@ -58,16 +59,25 @@ const gridOptions: VxeGridProps<any> = {
         'energyConsumption.energyConsumptionAnalysis.totalEnergyConsumption',
       ),
       minWidth: 200,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     }, // 总能耗数值
     {
       field: 'useValue',
       title: $t('energyConsumption.energyConsumptionAnalysis.usedEnergy'),
       minWidth: 150,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     }, // 实际使用的能耗
     {
       field: 'lossRate',
       title: $t('energyConsumption.energyConsumptionAnalysis.lossRate'),
       minWidth: 150,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     }, // 线损率百分比
     {
       field: 'time',

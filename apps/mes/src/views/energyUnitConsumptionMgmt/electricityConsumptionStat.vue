@@ -20,6 +20,7 @@ import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { checkThePowerStatistics } from '#/api';
 import { $t } from '#/locales';
 import { queryAuth } from '#/util';
+import { formatThousands } from '#/util/formatter-util';
 
 // 路由信息
 const route = useRoute();
@@ -40,16 +41,25 @@ const gridOptions: VxeGridProps<any> = {
       field: 'energyTotal',
       title: $t('energyUnitConsumptionMgmt.totalEnergyUsage'),
       minWidth: 150,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'energyWork',
       title: $t('energyUnitConsumptionMgmt.productionEnergy'),
       minWidth: 150,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'energyNoWork',
       title: $t('energyUnitConsumptionMgmt.nonProductionEnergy'),
       minWidth: 150,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'createTime',

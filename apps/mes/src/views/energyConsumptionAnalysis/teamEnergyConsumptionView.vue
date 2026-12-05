@@ -38,6 +38,7 @@ import {
   getYearClassEnergy,
 } from '#/api';
 import BasicTblae from '#/util/component/basicTblae.vue';
+import { formatThousands } from '#/util/formatter-util';
 
 // region 显示方式相关功能
 
@@ -269,6 +270,9 @@ const columnsDay: any = [
     field: 'dlValue',
     title: $t('energyConsumption.energyConsumptionAnalysis.electricityConsumption'),
     minWidth: 150,
+    align: 'right',
+    headerAlign: 'center',
+    formatter: ({ cellValue }: any) => formatThousands(cellValue),
   },
   {
     field: 'time',
@@ -301,11 +305,17 @@ const columnsOuther: any = [
     field: 'dValue',
     title: $t('energyConsumption.energyConsumptionAnalysis.electricityConsumption'),
     minWidth: 150,
+    align: 'right',
+    headerAlign: 'center',
+    formatter: ({ cellValue }: any) => formatThousands(cellValue),
   },
   {
     field: 'slValue',
     title: $t('energyConsumption.energyConsumptionAnalysis.waterEnergy'),
     minWidth: 150,
+    align: 'right',
+    headerAlign: 'center',
+    formatter: ({ cellValue }: any) => formatThousands(cellValue),
   },
   {
     field: 'time',
