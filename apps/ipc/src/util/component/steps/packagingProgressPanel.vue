@@ -8,7 +8,7 @@
  *        父组件持有面板数据与业务动作，本组件只负责展示与事件透出；
  *        panel 为父组件共享的响应式状态，本组件内直接读写其字段
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
- * [TIME]: 2026-12-03 16:40:00
+ * [TIME]: 2026-12-05 10:00:00
  */
 import type { PropType } from 'vue';
 
@@ -25,6 +25,7 @@ import {
   Form,
   FormItem,
   Input,
+  Modal,
   Row,
   Select,
   Tooltip,
@@ -187,6 +188,21 @@ let queryToken = 0;
 /** 最近一次成功加载的称重记录结果（过期请求直接复用它，避免表格闪烁清空） */
 let lastResult: any = { items: [], total: 0 };
 
+/**
+ * 显示称重记录查询异常提示
+ * @param alarmMsg 接口返回的异常内容
+ * @returns 无返回值
+ * @throws 不主动抛出异常
+ * @since 2026-12-05
+ */
+function showFeedAlarm(alarmMsg?: string) {
+  Modal.confirm({
+    content: alarmMsg,
+    okText: $t('common.confirm'),
+    title: $t('common.prompt'),
+  });
+}
+
 // 称重记录网格配置：按面板的 form.id / equipCode / packTypes 查询
 const gridOptions: VxeGridProps<any> = {
   rowClassName: 'ipc-grid-row',
@@ -255,7 +271,19 @@ const gridOptions: VxeGridProps<any> = {
           if (token !== queryToken) {
             return lastResult;
           }
-          const list = res?.list ?? res ?? [];
+          // 兼容三种返回结构：数组、{ result: [...] }、{ list: [...] }
+          let list: any[] = [];
+          if (Array.isArray(res)) {
+            list = res;
+          } else if (Array.isArray(res?.result)) {
+            list = res.result;
+          } else if (Array.isArray(res?.list)) {
+            list = res.list;
+          }
+          // errorFlag 为 1 时仅弹窗提示，不影响表格加载
+          if (Number(res?.errorFlag) === 1) {
+            showFeedAlarm(res?.alarmMsg);
+          }
           lastResult = { items: list, total: list.length };
           return lastResult;
         });
