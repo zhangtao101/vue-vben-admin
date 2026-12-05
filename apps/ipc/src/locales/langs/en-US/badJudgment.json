@@ -8,5 +8,21 @@
   "scrapQuantity": "Scrap Quantity",
   "concessionAcceptanceQuantity": "Concession Acceptance Quantity",
   "poorHandling": "Defective Handling",
-  "quantityOfRework": "Rework Quantity"
+  "quantityOfRework": "Rework Quantity",
+  "seq": "No.",
+  "processCode": "Process",
+  "processName": "Process Name",
+  "jobPosition": "Job Position",
+  "productCode": "Product Code",
+  "productName": "Product Name",
+  "operationTime": "Operation Time",
+  "operator": "Operator",
+  "operation": "Operation",
+  "misjudgment": "Misjudgment",
+  "rework": "Rework",
+  "concession": "Concession",
+  "scrap": "Scrap",
+  "confirmSubmitTitle": "Confirm to submit the data?",
+  "cancelled": "Canceled!",
+  "requiredMessage": "This field is required"
 }

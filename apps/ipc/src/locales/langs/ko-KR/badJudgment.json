@@ -8,5 +8,21 @@
   "scrapQuantity": "폐기 수량",
   "concessionAcceptanceQuantity": "양품 판정 수량",
   "poorHandling": "불량 처리",
-  "quantityOfRework": "재작업 수량"
+  "quantityOfRework": "재작업 수량",
+  "seq": "번호",
+  "processCode": "소속 공정",
+  "processName": "공정명",
+  "jobPosition": "작업 위치",
+  "productCode": "제품 번호",
+  "productName": "제품 이름",
+  "operationTime": "작업 시간",
+  "operator": "작업자",
+  "operation": "작업",
+  "misjudgment": "오판",
+  "rework": "재작업",
+  "concession": "양보",
+  "scrap": "폐기",
+  "confirmSubmitTitle": "데이터를 제출하시겠습니까?",
+  "cancelled": "취소되었습니다!",
+  "requiredMessage": "필수 입력 항목입니다"
 }

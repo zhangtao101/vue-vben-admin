@@ -39,8 +39,8 @@ import {
   judgement,
 } from '#/api';
 import { router } from '#/router';
-import { formatThousands } from '#/util/index.js';
 import ScanTheCode from '#/util/component/scanTheCode.vue';
+import { formatThousands } from '#/util/index.js';
 
 /** 组件名与路由 name 保持一致，用于 keep-alive 页面缓存 */
 defineOptions({
@@ -56,49 +56,49 @@ const gridOptions: VxeGridProps<any> = {
   border: true,
   columns: [
     {
-      title: '序号',
+      title: $t('badJudgment.seq'),
       type: 'seq',
       field: 'seq',
       width: 50,
     },
     {
       field: 'processCode',
-      title: '所属工序',
+      title: $t('badJudgment.processCode'),
       minWidth: 200,
     },
     {
       field: 'processName',
-      title: '工序名称',
+      title: $t('badJudgment.processName'),
       minWidth: 200,
     },
     {
       field: 'equipName',
-      title: '作业位置',
+      title: $t('badJudgment.jobPosition'),
       minWidth: 200,
     },
     {
       field: 'productQrCode',
-      title: '产品SN码',
+      title: $t('badJudgment.sn'),
       minWidth: 200,
     },
     {
       field: 'worksheetCode',
-      title: '工单号',
+      title: $t('badJudgment.workOrderNumber'),
       minWidth: 200,
     },
     {
       field: 'productCode',
-      title: '产品编号',
+      title: $t('badJudgment.productCode'),
       minWidth: 200,
     },
     {
       field: 'productName',
-      title: '产品名称',
+      title: $t('badJudgment.productName'),
       minWidth: 200,
     },
     {
       field: 'defectNumber',
-      title: '不良数量',
+      title: $t('badJudgment.defectiveQuantity'),
       minWidth: 200,
       align: 'right',
       headerAlign: 'center',
@@ -106,17 +106,17 @@ const gridOptions: VxeGridProps<any> = {
     },
     {
       field: 'operateTime',
-      title: '操作时间',
+      title: $t('badJudgment.operationTime'),
       minWidth: 200,
     },
     {
       field: 'operateUserCode',
-      title: '操作人',
+      title: $t('badJudgment.operator'),
       minWidth: 200,
     },
     {
       field: 'action',
-      title: '操作',
+      title: $t('badJudgment.operation'),
       minWidth: 120,
       slots: { default: 'action' },
       fixed: 'right',
@@ -226,19 +226,19 @@ function reload() {
 // 操作事项列表
 const listOfOperationItems = ref<any>([
   {
-    label: '误判',
+    label: $t('badJudgment.misjudgment'),
     value: 1,
   },
   {
-    label: '返工',
+    label: $t('badJudgment.rework'),
     value: 2,
   },
   {
-    label: '让步',
+    label: $t('badJudgment.concession'),
     value: 3,
   },
   {
-    label: '报废',
+    label: $t('badJudgment.scrap'),
     value: 4,
   },
 ]);
@@ -251,49 +251,49 @@ const poorTableConfiguration: VxeGridProps<any> = {
   border: true,
   columns: [
     {
-      title: '序号',
+      title: $t('badJudgment.seq'),
       type: 'seq',
       field: 'seq',
       width: 50,
     },
     {
       field: 'processCode',
-      title: '所属工序',
+      title: $t('badJudgment.processCode'),
       minWidth: 200,
     },
     {
       field: 'processName',
-      title: '工序名称',
+      title: $t('badJudgment.processName'),
       minWidth: 200,
     },
     {
       field: 'equipName',
-      title: '作业位置',
+      title: $t('badJudgment.jobPosition'),
       minWidth: 200,
     },
     {
       field: 'productQrCode',
-      title: '产品SN码',
+      title: $t('badJudgment.sn'),
       minWidth: 200,
     },
     {
       field: 'worksheetCode',
-      title: '工单号',
+      title: $t('badJudgment.workOrderNumber'),
       minWidth: 200,
     },
     {
       field: 'productCode',
-      title: '产品编号',
+      title: $t('badJudgment.productCode'),
       minWidth: 200,
     },
     {
       field: 'productName',
-      title: '产品名称',
+      title: $t('badJudgment.productName'),
       minWidth: 200,
     },
     {
       field: 'defectNumber',
-      title: '不良数量',
+      title: $t('badJudgment.defectiveQuantity'),
       minWidth: 200,
       align: 'right',
       headerAlign: 'center',
@@ -301,17 +301,17 @@ const poorTableConfiguration: VxeGridProps<any> = {
     },
     {
       field: 'operateTime',
-      title: '操作时间',
+      title: $t('badJudgment.operationTime'),
       minWidth: 200,
     },
     {
       field: 'operateUserCode',
-      title: '操作人',
+      title: $t('badJudgment.operator'),
       minWidth: 200,
     },
     {
       field: 'action',
-      title: '操作',
+      title: $t('badJudgment.operation'),
       minWidth: 120,
       slots: { default: 'action' },
       fixed: 'right',
@@ -408,14 +408,14 @@ function queryBadData({ page, pageSize }: any) {
  */
 function submissionOfAdverseConfirmation(row: any) {
   Modal.confirm({
-    cancelText: '取消',
-    okText: '确认',
+    cancelText: $t('common.cancel'),
+    okText: $t('common.confirm'),
     okType: 'danger', // 表示危险操作
-    title: '是否确认提交数据?',
+    title: $t('badJudgment.confirmSubmitTitle'),
 
     onCancel() {
       // 取消操作处理
-      message.warning('已取消!');
+      message.warning($t('badJudgment.cancelled'));
     },
 
     onOk() {
@@ -458,13 +458,13 @@ const editItem = ref<any>({});
 const editForm = ref();
 // 编辑对象表单验证规则
 const editRules = ref({
-  errorNumber: [{ message: '此项为必填项', required: true, trigger: 'change' }],
+  errorNumber: [{ message: $t('badJudgment.requiredMessage'), required: true, trigger: 'change' }],
   defectNumber: [
-    { message: '此项为必填项', required: true, trigger: 'change' },
+    { message: $t('badJudgment.requiredMessage'), required: true, trigger: 'change' },
   ],
-  wasteNumber: [{ message: '此项为必填项', required: true, trigger: 'change' }],
+  wasteNumber: [{ message: $t('badJudgment.requiredMessage'), required: true, trigger: 'change' }],
   receiveNumber: [
-    { message: '此项为必填项', required: true, trigger: 'change' },
+    { message: $t('badJudgment.requiredMessage'), required: true, trigger: 'change' },
   ],
 } as any);
 

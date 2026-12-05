@@ -49,21 +49,21 @@ const items = ref([
   {
     value: '1',
     payload: {
-      label: '首检',
+      label: $t('qualityInspection.firstInspection'),
       count: 0,
     },
   },
   {
     value: '2',
     payload: {
-      label: '巡检',
+      label: $t('qualityInspection.patrolInspection'),
       count: 0,
     },
   },
   {
     value: '3',
     payload: {
-      label: '末检',
+      label: $t('qualityInspection.finalInspection'),
       count: 0,
     },
   },
@@ -209,68 +209,68 @@ const gridOptions: VxeGridProps<any> = {
   border: true,
   columns: [
     {
-      title: '序号',
+      title: $t('qualityInspection.seq'),
       type: 'seq',
       field: 'seq',
       width: 50,
     },
     {
       field: 'qcFormCode',
-      title: '质检表单单号',
+      title: $t('qualityInspection.qcFormNumber'),
       minWidth: 150,
     },
     {
       field: 'recordCode',
-      title: '任务编号',
+      title: $t('qualityInspection.taskNumber'),
       minWidth: 150,
     },
     {
       field: 'worksheetCode',
-      title: '工单编号',
+      title: $t('qualityInspection.workOrderNumber'),
       minWidth: 200,
     },
     {
       field: 'productCode',
-      title: '产品编号',
+      title: $t('qualityInspection.productCode'),
       minWidth: 150,
     },
     {
       field: 'productName',
-      title: '产品名称',
+      title: $t('qualityInspection.productName'),
       minWidth: 150,
     },
     {
       field: 'processName',
-      title: '当前工序',
+      title: $t('qualityInspection.currentOperation'),
       minWidth: 150,
     },
     {
       field: 'equipName',
-      title: '作业位置',
+      title: $t('qualityInspection.jobPosition'),
       minWidth: 150,
     },
     {
       field: 'operateUserName',
-      title: '任务类型',
+      title: $t('qualityInspection.taskType'),
       minWidth: 150,
     },
     {
       field: 'operateTime',
-      title: '任务产生时间',
+      title: $t('qualityInspection.taskGenerationTime'),
       minWidth: 150,
     },
     {
       field: 'checkTime',
-      title: '任务执行时间',
+      title: $t('qualityInspection.taskExecutionTime'),
       minWidth: 150,
     },
     {
       field: 'operateUserName',
-      title: '任务创建人',
+      title: $t('qualityInspection.taskCreator'),
       minWidth: 150,
     },
     {
-      title: '操作',
+      title: $t('common.operation'),
       minWidth: 150,
       slots: {
         default: 'action',
@@ -413,13 +413,13 @@ function reload() {
  */
 function collect(row: any) {
   Modal.confirm({
-    cancelText: '取消',
-    okText: '确认',
+    cancelText: $t('common.cancel'),
+    okText: $t('common.confirm'),
     okType: 'danger',
-    title: '是否确认领取该任务?',
+    title: $t('qualityInspection.confirmClaimTitle'),
 
     onCancel() {
-      message.warning('已取消!');
+      message.warning($t('qualityInspection.cancelled'));
     },
 
     onOk() {
@@ -511,12 +511,14 @@ function close() {
  * taskAudit - 任务审核接口，接收任务ID和审核类型参数
  */
 function handleAudit(row: any, isPass: boolean) {
-  const title = isPass ? '是否确认通过该条数据?' : '是否确认不通过该条数据?';
+  const title = isPass
+    ? $t('qualityInspection.confirmPassTitle')
+    : $t('qualityInspection.confirmNoPassTitle');
   const statusCode = isPass ? 2 : 3;
 
   Modal.confirm({
-    cancelText: '取消',
-    okText: '确认',
+    cancelText: $t('common.cancel'),
+    okText: $t('common.confirm'),
     okType: 'primary',
     title,
 

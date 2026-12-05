@@ -7,5 +7,21 @@
   "selectionOfQualityInspectionTemplates": "Selection of Quality Inspection Templates",
   "selectionOfQualityInspectionItems": "Selection of Quality Inspection Items",
   "inspectTheTotalNumberOfProducts": "Total Number of Products Inspected",
-  "theTotalNumberOfDefectiveProducts": "Total Number of Defective Products"
+  "theTotalNumberOfDefectiveProducts": "Total Number of Defective Products",
+  "firstInspection": "First Inspection",
+  "patrolInspection": "Patrol Inspection",
+  "finalInspection": "Final Inspection",
+  "seq": "No.",
+  "qcFormNumber": "QC Form Number",
+  "taskNumber": "Task Number",
+  "productCode": "Product Code",
+  "productName": "Product Name",
+  "taskType": "Task Type",
+  "taskGenerationTime": "Task Creation Time",
+  "taskExecutionTime": "Task Execution Time",
+  "taskCreator": "Task Creator",
+  "confirmClaimTitle": "Confirm to claim this task?",
+  "confirmPassTitle": "Confirm to pass this record?",
+  "confirmNoPassTitle": "Confirm to reject this record?",
+  "cancelled": "Canceled!"
 }

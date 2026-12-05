@@ -68,17 +68,17 @@ const gridOptions: VxeGridProps<any> = {
     },
     {
       field: 'processCode',
-      title: '工序编号',
+      title: $t('rework.processNumber'),
       minWidth: 200,
     },
     {
       field: 'processName',
-      title: '工序名称',
+      title: $t('rework.processName'),
       minWidth: 200,
     },
     {
       field: 'remark',
-      title: '备注',
+      title: $t('rework.remark'),
       minWidth: 200,
     },
   ],
@@ -181,27 +181,27 @@ const feedingMaterials: VxeGridProps<any> = {
   columns: [
     {
       field: 'materialCode',
-      title: '物料编号',
+      title: $t('rework.materialCode'),
       minWidth: 150,
     },
     {
       field: 'materialName',
-      title: '物料名称',
+      title: $t('rework.materialName'),
       minWidth: 150,
     },
     {
       field: 'unit',
-      title: '单位',
+      title: $t('rework.unit'),
       minWidth: 120,
     },
     {
       field: 'auxiliaryDoage',
-      title: '标准用量',
+      title: $t('rework.standardDosage'),
       minWidth: 150,
     },
     {
       field: 'singleDosage',
-      title: '实际用量',
+      title: $t('rework.actualDosage'),
       minWidth: 150,
       slots: {
         default: 'singleDosage',
@@ -302,10 +302,10 @@ const submitLoading = ref(false);
  */
 function submit() {
   Modal.confirm({
-    title: '确认提交',
-    content: '确认提交？',
-    okText: '确认',
-    cancelText: '取消',
+    title: $t('rework.confirmSubmitTitle'),
+    content: $t('rework.confirmSubmitContent'),
+    okText: $t('common.confirm'),
+    cancelText: $t('common.cancel'),
     onOk() {
       submitLoading.value = true; // 开启加载状态防止重复提交
       reowrkConfirm({

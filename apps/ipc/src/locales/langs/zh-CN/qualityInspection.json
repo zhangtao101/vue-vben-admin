@@ -7,5 +7,21 @@
   "selectionOfQualityInspectionTemplates": "质检模板选择",
   "selectionOfQualityInspectionItems": "质检项选择",
   "inspectTheTotalNumberOfProducts": "检验产品总数",
-  "theTotalNumberOfDefectiveProducts": "不良产品总数"
+  "theTotalNumberOfDefectiveProducts": "不良产品总数",
+  "firstInspection": "首检",
+  "patrolInspection": "巡检",
+  "finalInspection": "末检",
+  "seq": "序号",
+  "qcFormNumber": "质检表单单号",
+  "taskNumber": "任务编号",
+  "productCode": "产品编号",
+  "productName": "产品名称",
+  "taskType": "任务类型",
+  "taskGenerationTime": "任务产生时间",
+  "taskExecutionTime": "任务执行时间",
+  "taskCreator": "任务创建人",
+  "confirmClaimTitle": "是否确认领取该任务?",
+  "confirmPassTitle": "是否确认通过该条数据?",
+  "confirmNoPassTitle": "是否确认不通过该条数据?",
+  "cancelled": "已取消!"
 }

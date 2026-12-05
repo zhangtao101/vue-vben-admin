@@ -8,5 +8,21 @@
   "scrapQuantity": "报废数量",
   "concessionAcceptanceQuantity": "让步接收数量",
   "poorHandling": "不良处理",
-  "quantityOfRework": "返工数量"
+  "quantityOfRework": "返工数量",
+  "seq": "序号",
+  "processCode": "所属工序",
+  "processName": "工序名称",
+  "jobPosition": "作业位置",
+  "productCode": "产品编号",
+  "productName": "产品名称",
+  "operationTime": "操作时间",
+  "operator": "操作人",
+  "operation": "操作",
+  "misjudgment": "误判",
+  "rework": "返工",
+  "concession": "让步",
+  "scrap": "报废",
+  "confirmSubmitTitle": "是否确认提交数据?",
+  "cancelled": "已取消!",
+  "requiredMessage": "此项为必填项"
 }

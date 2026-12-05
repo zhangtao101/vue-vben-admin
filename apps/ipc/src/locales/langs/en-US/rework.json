@@ -10,5 +10,13 @@
   "processName": "Process Name",
   "openingTitle": "Open a Rework Work Order?",
   "open": "Open",
-  "notToOpen": "Do Not Open"
+  "notToOpen": "Do Not Open",
+  "remark": "Remark",
+  "materialCode": "Material Code",
+  "materialName": "Material Name",
+  "unit": "Unit",
+  "standardDosage": "Standard Dosage",
+  "actualDosage": "Actual Dosage",
+  "confirmSubmitTitle": "Confirm Submission",
+  "confirmSubmitContent": "Confirm to submit?"
 }

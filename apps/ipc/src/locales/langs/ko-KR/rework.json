@@ -10,5 +10,13 @@
   "processName": "공정명",
   "openingTitle": "재작업 작업지시를 개설하시겠습니까?",
   "open": "개설",
-  "notToOpen": "개설 안 함"
+  "notToOpen": "개설 안 함",
+  "remark": "비고",
+  "materialCode": "자재 번호",
+  "materialName": "자재 이름",
+  "unit": "단위",
+  "standardDosage": "표준 사용량",
+  "actualDosage": "실제 사용량",
+  "confirmSubmitTitle": "제출 확인",
+  "confirmSubmitContent": "제출하시겠습니까?"
 }

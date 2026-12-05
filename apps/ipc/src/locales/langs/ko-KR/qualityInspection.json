@@ -7,5 +7,21 @@
   "selectionOfQualityInspectionTemplates": "품질 검사 템플릿 선택",
   "selectionOfQualityInspectionItems": "품질 검사 항목 선택",
   "inspectTheTotalNumberOfProducts": "검사 제품 총수",
-  "theTotalNumberOfDefectiveProducts": "불량 제품 총수"
+  "theTotalNumberOfDefectiveProducts": "불량 제품 총수",
+  "firstInspection": "초검사",
+  "patrolInspection": "순회검사",
+  "finalInspection": "최종검사",
+  "seq": "번호",
+  "qcFormNumber": "품질검사 전표 번호",
+  "taskNumber": "작업 번호",
+  "productCode": "제품 번호",
+  "productName": "제품 이름",
+  "taskType": "작업 유형",
+  "taskGenerationTime": "작업 생성 시간",
+  "taskExecutionTime": "작업 실행 시간",
+  "taskCreator": "작업 생성자",
+  "confirmClaimTitle": "해당 작업을 수령하시겠습니까?",
+  "confirmPassTitle": "해당 데이터를 통과 처리하시겠습니까?",
+  "confirmNoPassTitle": "해당 데이터를 부적합 처리하시겠습니까?",
+  "cancelled": "취소되었습니다!"
 }
