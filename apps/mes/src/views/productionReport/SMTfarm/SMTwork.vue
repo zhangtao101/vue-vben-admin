@@ -38,6 +38,7 @@ import {
   spWorkList,
   workLiExect,
 } from '#/api';
+import { formatThousands } from '#/util/formatter-util';
 
 // region 主表格配置
 
@@ -80,11 +81,17 @@ const mainColumns: any[] = [
     field: 'workSheetPlanNumber',
     title: $t('SMTPlantAdd.workSheetPlanNumber'),
     minWidth: 100,
+    align: 'right',
+    headerAlign: 'center',
+    formatter: ({ cellValue }: any) => formatThousands(cellValue),
   },
   {
     field: 'workSheetFinishNumber',
     title: $t('SMTPlantAdd.workSheetFinishNumber'),
     minWidth: 100,
+    align: 'right',
+    headerAlign: 'center',
+    formatter: ({ cellValue }: any) => formatThousands(cellValue),
   },
   {
     field: 'status',
@@ -96,6 +103,9 @@ const mainColumns: any[] = [
     field: 'onTimeFinishNumber',
     title: $t('SMTPlantAdd.onTimeFinishNumber'),
     minWidth: 100,
+    align: 'right',
+    headerAlign: 'center',
+    formatter: ({ cellValue }: any) => formatThousands(cellValue),
   },
   {
     field: 'delayStatus',
@@ -107,6 +117,9 @@ const mainColumns: any[] = [
     field: 'delayFinishNumber',
     title: $t('SMTPlantAdd.delayFinishNumber'),
     minWidth: 100,
+    align: 'right',
+    headerAlign: 'center',
+    formatter: ({ cellValue }: any) => formatThousands(cellValue),
   },
   { field: 'subPlanCode', title: $t('SMTPlantAdd.subPlanCode'), minWidth: 100 },
   { field: 'updateTime', title: $t('SMTPlantAdd.updateTime'), minWidth: 120 },
@@ -176,11 +189,17 @@ const detailColumns: any[] = [
     field: 'workSheetPlanNumber',
     title: $t('SMTPlantAdd.workSheetPlanNumber'),
     minWidth: 100,
+    align: 'right',
+    headerAlign: 'center',
+    formatter: ({ cellValue }: any) => formatThousands(cellValue),
   },
   {
     field: 'workSheetFinishNumber',
     title: $t('SMTPlantAdd.workSheetFinishNumber'),
     minWidth: 100,
+    align: 'right',
+    headerAlign: 'center',
+    formatter: ({ cellValue }: any) => formatThousands(cellValue),
   },
   {
     field: 'isLater',
@@ -199,6 +218,9 @@ const detailColumns: any[] = [
     field: 'reportNumber',
     title: $t('SMTPlantAdd.reportNumber'),
     minWidth: 80,
+    align: 'right',
+    headerAlign: 'center',
+    formatter: ({ cellValue }: any) => formatThousands(cellValue),
   },
   {
     field: 'partPlanCode',
@@ -209,11 +231,17 @@ const detailColumns: any[] = [
     field: 'partPlanNumber',
     title: $t('SMTPlantAdd.partPlanNumber'),
     minWidth: 100,
+    align: 'right',
+    headerAlign: 'center',
+    formatter: ({ cellValue }: any) => formatThousands(cellValue),
   },
   {
     field: 'partPlanFinishNumber',
     title: $t('SMTPlantAdd.partPlanFinishNumber'),
     minWidth: 100,
+    align: 'right',
+    headerAlign: 'center',
+    formatter: ({ cellValue }: any) => formatThousands(cellValue),
   },
   { field: 'productName', title: $t('SMTPlantAdd.productName'), minWidth: 180 },
   {

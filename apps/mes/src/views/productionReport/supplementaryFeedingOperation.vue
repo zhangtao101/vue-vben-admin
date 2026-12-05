@@ -25,6 +25,7 @@ import { listBtlWorksheetState, listWorkstationType } from '#/api';
 import { $t } from '#/locales';
 import { queryAuth } from '#/util';
 import Feeding from '#/util/component/feeding.vue';
+import { formatThousands } from '#/util/formatter-util';
 
 // 路由信息
 const route = useRoute();
@@ -65,11 +66,17 @@ const gridOptions: VxeGridProps<any> = {
       field: 'workSheetPlanNumber',
       title: $t('supplementaryFeedingOperation.planNumber'),
       minWidth: 150,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'workSheetFinishNumber',
       title: $t('supplementaryFeedingOperation.completedQuantity'),
       minWidth: 180,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'planDateEnd',

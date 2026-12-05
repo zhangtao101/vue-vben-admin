@@ -45,6 +45,7 @@ import {
   fetchWorkstationDropdownList,
   fetParams,
 } from '#/api';
+import { formatThousands } from '#/util/formatter-util';
 
 // region 主表格配置
 
@@ -82,11 +83,17 @@ const mainColumns: any[] = [
     field: 'dayPlanNumber',
     title: $t('SMTPlantAdd.dayPlanNumber'),
     minWidth: 100,
+    align: 'right',
+    headerAlign: 'center',
+    formatter: ({ cellValue }: any) => formatThousands(cellValue),
   },
   {
     field: 'dayFinishNumber',
     title: $t('SMTPlantAdd.dayFinishNumber'),
     minWidth: 100,
+    align: 'right',
+    headerAlign: 'center',
+    formatter: ({ cellValue }: any) => formatThousands(cellValue),
   },
   {
     field: 'updateTime',
@@ -161,11 +168,17 @@ const readCodeColumns: any[] = [
     field: 'workSheetPlanNumber',
     title: $t('SMTPlantAdd.workOrderPlanNumber'),
     minWidth: 100,
+    align: 'right',
+    headerAlign: 'center',
+    formatter: ({ cellValue }: any) => formatThousands(cellValue),
   },
   {
     field: 'workSheetFinishNumber',
     title: $t('SMTPlantAdd.workOrderFinishNumber'),
     minWidth: 100,
+    align: 'right',
+    headerAlign: 'center',
+    formatter: ({ cellValue }: any) => formatThousands(cellValue),
   },
   {
     field: 'isLater',
@@ -184,6 +197,9 @@ const readCodeColumns: any[] = [
     field: 'reportNumber',
     title: $t('SMTPlantAdd.reportNumber'),
     minWidth: 80,
+    align: 'right',
+    headerAlign: 'center',
+    formatter: ({ cellValue }: any) => formatThousands(cellValue),
   },
   {
     field: 'partPlanCode',
@@ -194,11 +210,17 @@ const readCodeColumns: any[] = [
     field: 'partPlanNumber',
     title: $t('SMTPlantAdd.plannedCompletionNumber'),
     minWidth: 100,
+    align: 'right',
+    headerAlign: 'center',
+    formatter: ({ cellValue }: any) => formatThousands(cellValue),
   },
   {
     field: 'partPlanFinishNumber',
     title: $t('SMTPlantAdd.plannedCompletedNumber'),
     minWidth: 120,
+    align: 'right',
+    headerAlign: 'center',
+    formatter: ({ cellValue }: any) => formatThousands(cellValue),
   },
   { field: 'productName', title: $t('SMTPlantAdd.productName'), minWidth: 150 },
   {

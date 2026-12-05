@@ -21,6 +21,7 @@ import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { searchWorkSheetFinishSituation } from '#/api';
 import { queryAuth } from '#/util';
 import ApplyForWork from '#/util/component/applyForWork.vue';
+import { formatThousands } from '#/util/formatter-util';
 
 // region 表格
 const gridOptions: VxeGridProps<any> = {
@@ -54,11 +55,17 @@ const gridOptions: VxeGridProps<any> = {
       field: 'workSheetPlanNumber',
       title: $t('productRed.planNumber'),
       minWidth: 150,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'workSheetFinishNumber',
       title: $t('productRed.completedNumber'),
       minWidth: 150,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     { field: 'sideNo', title: $t('productRed.endTime'), minWidth: 150 },
     {

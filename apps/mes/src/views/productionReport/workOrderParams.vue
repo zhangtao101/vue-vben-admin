@@ -25,6 +25,7 @@ import { listDataCatchWorksheetState, listWorkstationType } from '#/api';
 import { $t } from '#/locales';
 import { queryAuth } from '#/util';
 import ParamsBind from '#/util/component/paramsBind.vue';
+import { formatThousands } from '#/util/formatter-util';
 
 // 路由信息
 const route = useRoute();
@@ -65,11 +66,17 @@ const gridOptions: VxeGridProps<any> = {
       field: 'workSheetPlanNumber',
       title: $t('workOrderParams.planNumber'),
       minWidth: 150,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'workSheetFinishNumber',
       title: $t('workOrderParams.completedQuantity'),
       minWidth: 180,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'planDateEnd',

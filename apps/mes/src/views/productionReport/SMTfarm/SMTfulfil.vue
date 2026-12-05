@@ -44,6 +44,7 @@ import {
   plotList,
   tan_pltyExect,
 } from '#/api';
+import { formatThousands } from '#/util/formatter-util';
 
 // region 月度汇总表格配置
 
@@ -139,11 +140,17 @@ const detailColumns: any[] = [
     field: 'workSheetPlanNumber',
     title: $t('SMTPlantAdd.workSheetPlanNumber'),
     minWidth: 80,
+    align: 'right',
+    headerAlign: 'center',
+    formatter: ({ cellValue }: any) => formatThousands(cellValue),
   },
   {
     field: 'workSheetFinishNumber',
     title: $t('SMTPlantAdd.workSheetFinishNumber'),
     minWidth: 80,
+    align: 'right',
+    headerAlign: 'center',
+    formatter: ({ cellValue }: any) => formatThousands(cellValue),
   },
   {
     field: 'isLater',
@@ -162,6 +169,9 @@ const detailColumns: any[] = [
     field: 'reportNumber',
     title: $t('SMTPlantAdd.reportNumber'),
     minWidth: 80,
+    align: 'right',
+    headerAlign: 'center',
+    formatter: ({ cellValue }: any) => formatThousands(cellValue),
   },
   {
     field: 'partPlanCode',
@@ -172,11 +182,17 @@ const detailColumns: any[] = [
     field: 'partPlanNumber',
     title: $t('SMTPlantAdd.partPlanNumber'),
     minWidth: 120,
+    align: 'right',
+    headerAlign: 'center',
+    formatter: ({ cellValue }: any) => formatThousands(cellValue),
   },
   {
     field: 'partPlanFinishNumber',
     title: $t('SMTPlantAdd.partPlanFinishNumber'),
     minWidth: 120,
+    align: 'right',
+    headerAlign: 'center',
+    formatter: ({ cellValue }: any) => formatThousands(cellValue),
   },
   { field: 'productName', title: $t('SMTPlantAdd.productName'), minWidth: 200 },
   {
@@ -367,12 +383,18 @@ function loadMonthData() {
             field: col.prop,
             title: col.label,
             minWidth: 80,
+            align: 'right',
+            headerAlign: 'center',
+            formatter: ({ cellValue }: any) => formatThousands(cellValue),
           });
         } else {
           cols.push({
             field: col.prop,
             title: col.label.slice(8, 10),
             minWidth: 80,
+            align: 'right',
+            headerAlign: 'center',
+            formatter: ({ cellValue }: any) => formatThousands(cellValue),
           });
         }
       });
@@ -432,6 +454,8 @@ function handlePlanQuery({ page, pageSize }: any) {
               field: col.prop,
               title: col.label,
               minWidth: 80,
+              align: 'right',
+              headerAlign: 'center',
               slots: { default: 'sum' },
             });
           } else if (
@@ -446,6 +470,8 @@ function handlePlanQuery({ page, pageSize }: any) {
               field: col.prop,
               title: col.label.slice(8, 10),
               minWidth: 80,
+              align: 'right',
+              headerAlign: 'center',
               slots: { default: 'dayCell' },
             });
           }
@@ -726,7 +752,7 @@ onMounted(() => {
             class="cursor-pointer text-blue-500 underline"
             @click="handleDetail(row, 'sum')"
           >
-            {{ row.sum }}
+            {{ formatThousands(row.sum) }}
           </span>
         </template>
         <template #dayCell="{ row, column }">
@@ -734,7 +760,7 @@ onMounted(() => {
             class="cursor-pointer text-blue-500 underline"
             @click="handleDetail(row, column.field)"
           >
-            {{ row[column.field] }}
+            {{ formatThousands(row[column.field]) }}
           </span>
         </template>
       </PlanGrid>
