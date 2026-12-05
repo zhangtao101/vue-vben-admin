@@ -24,6 +24,7 @@ import { getDetail } from '#/api';
 import { $t } from '#/locales';
 import { queryAuth } from '#/util';
 import Details from '#/util/component/completedWorkOrderDetails/details.vue';
+import { formatThousands } from '#/util/formatter-util';
 
 // 路由信息
 const route = useRoute();
@@ -64,11 +65,17 @@ const gridOptions: VxeGridProps<any> = {
       field: 'planNumber',
       title: $t('completedWorkOrderDetails.planNumber'),
       minWidth: 150,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'inNumber',
       title: $t('completedWorkOrderDetails.inStorageNumber'),
       minWidth: 180,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'action',

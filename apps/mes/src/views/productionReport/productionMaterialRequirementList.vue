@@ -36,6 +36,7 @@ import {
 } from '#/api';
 import { $t } from '#/locales';
 import { queryAuth } from '#/util';
+import { formatThousands } from '#/util/formatter-util';
 
 const route = useRoute();
 
@@ -146,11 +147,17 @@ const gridOptions: VxeGridProps<any> = {
       title: $t('productionMaterialRequirementList.stockQuality'),
       field: 'stockQuality',
       minWidth: 100,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       title: $t('productionMaterialRequirementList.receiveNumber'),
       field: 'receiveNumber',
       minWidth: 110,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       title: $t('productionMaterialRequirementList.poOderCode'),
@@ -161,6 +168,9 @@ const gridOptions: VxeGridProps<any> = {
       title: $t('productionMaterialRequirementList.itemQty'),
       field: 'itemQty',
       minWidth: 130,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       title: $t('productionMaterialRequirementList.applyDate'),
@@ -173,6 +183,8 @@ const gridOptions: VxeGridProps<any> = {
       title: $t('productionMaterialRequirementList.applyNumber'),
       field: 'applyNumber',
       minWidth: 180,
+      align: 'right',
+      headerAlign: 'center',
       slots: { default: 'applyNumberEdit' },
       fixed: 'right',
     },
@@ -505,7 +517,7 @@ onMounted(() => {
             :min="0"
             class="w-32"
           />
-          <span v-else>{{ row.applyNumber }}</span>
+          <span v-else>{{ formatThousands(row.applyNumber) }}</span>
         </template>
       </Grid>
     </Card>

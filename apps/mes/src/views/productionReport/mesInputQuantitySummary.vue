@@ -30,6 +30,7 @@ import {
   updateIfwms113Qty,
 } from '#/api';
 import { $t } from '#/locales';
+import { formatThousands } from '#/util/formatter-util';
 
 // ========== 上方查询区域（获取已完成工单下拉选项） ==========
 const queryParams = ref<any>({
@@ -117,11 +118,17 @@ const summaryGridOptions: VxeGridProps<any> = {
       title: $t('mesInputQuantitySummary.qtyord'),
       field: 'qtyord',
       minWidth: 110,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       title: $t('mesInputQuantitySummary.realQty'),
       field: 'realQty',
       minWidth: 110,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       title: $t('mesInputQuantitySummary.uomkey'),
@@ -132,6 +139,8 @@ const summaryGridOptions: VxeGridProps<any> = {
       title: $t('mesInputQuantitySummary.allocQty'),
       field: 'allocQty',
       minWidth: 120,
+      align: 'right',
+      headerAlign: 'center',
       slots: { default: 'allocQtyEdit' },
       fixed: 'right',
     },
@@ -363,6 +372,8 @@ const allocatedGridOptions: VxeGridProps<any> = {
       title: $t('mesInputQuantitySummary.qtyord'),
       field: 'qtyord',
       minWidth: 120,
+      align: 'right',
+      headerAlign: 'center',
       slots: { default: 'qtyordEdit' },
       fixed: 'right',
     },

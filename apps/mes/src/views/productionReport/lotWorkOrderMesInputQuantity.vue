@@ -23,6 +23,7 @@ import {
   searchSubLineByProcessType,
 } from '#/api';
 import { $t } from '#/locales';
+import { formatThousands } from '#/util/formatter-util';
 
 /** 指示日期默认值：当前日期（yyyy-MM-dd） */
 const DEFAULT_PLAN_DATE = () => dayjs().format('YYYY-MM-DD');
@@ -220,6 +221,9 @@ const detailGridOptions: VxeGridProps<any> = {
       title: $t('lotWorkOrderMesInputQuantity.qtyord'),
       field: 'qtyord',
       minWidth: 110,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       title: $t('lotWorkOrderMesInputQuantity.uomkey'),

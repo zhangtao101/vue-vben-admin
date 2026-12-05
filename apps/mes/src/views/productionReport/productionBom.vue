@@ -38,6 +38,7 @@ import { $t } from '#/locales';
 import { queryAuth } from '#/util';
 import ProductionBomDrawer from '#/util//component/productionReport/ProductionBomDrawer.vue';
 import MaterialSelect from '#/util/component/MaterialSelect.vue';
+import { formatThousands } from '#/util/formatter-util';
 
 const route = useRoute();
 
@@ -89,18 +90,26 @@ const gridOptions: VxeGridProps<any> = {
       title: $t('productionBom.perQuantity'),
       field: 'perQuantity',
       minWidth: 120,
+      align: 'right',
+      headerAlign: 'center',
       slots: { default: 'perQuantityEdit' },
     },
     {
       title: $t('productionBom.baseQty'),
       field: 'baseQty',
       minWidth: 100,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
       // slots: { default: 'baseQtyEdit' },
     },
     {
       title: $t('productionBom.batchQty'),
       field: 'batchQty',
       minWidth: 100,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
       // slots: { default: 'batchQtyEdit' },
     },
     {
@@ -208,6 +217,9 @@ const workSheetGridOptions: VxeGridProps<any> = {
       title: $t('productionBom.workSheetPlanNumber'),
       field: 'workSheetPlanNumber',
       minWidth: 110,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       title: $t('productionBom.lineName'),

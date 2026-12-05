@@ -46,6 +46,7 @@ import {
 } from '#/api';
 import { $t } from '#/locales';
 import { queryAuth } from '#/util';
+import { formatThousands } from '#/util/formatter-util';
 
 const route = useRoute();
 
@@ -409,11 +410,16 @@ const detailGridOptions: VxeGridProps<any> = {
       title: $t('personTimeReportAssign.finishQty'),
       field: 'finishQty',
       minWidth: 110,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       title: $t('personTimeReportAssign.assignedQty'),
       field: 'assignedQty',
       minWidth: 120,
+      align: 'right',
+      headerAlign: 'center',
       slots: { default: 'assignedQtyEdit' },
     },
     {
@@ -988,7 +994,7 @@ onMounted(() => {
             :precision="2"
             style="width: 100%"
           />
-          <span v-else>{{ row.assignedQty }}</span>
+          <span v-else>{{ formatThousands(row.assignedQty) }}</span>
         </template>
 
         <!-- 操作列：编辑 / 保存 / 取消 -->
