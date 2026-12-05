@@ -271,7 +271,6 @@ const gridOptions: VxeGridProps<any> = {
   height: 500,
   stripe: true,
   sortConfig: { multiple: true },
-  showFooter: true,
   proxyConfig: {
     ajax: {
       query: async ({ page }: any) => {
@@ -281,72 +280,6 @@ const gridOptions: VxeGridProps<any> = {
         });
       },
     },
-  },
-  footerMethod: ({ columns }: any) => {
-    const s = summaryData.value;
-    // 无合计数据时返回空内容行，保持表尾渲染结构稳定（避免多次查询后表尾错位）
-    if (!s || Object.keys(s).length === 0) {
-      return [columns.map(() => '')];
-    }
-    return [
-      columns.map((col: any) => {
-        if (col.type === 'seq') return $t('SMTmanagement.total');
-        if (col.field === 'workSheetPlanNumber') {
-          return qtyFormatter({ cellValue: s.workSheetPlanNumber });
-        }
-        if (col.field === 'goodQty') {
-          return qtyFormatter({ cellValue: s.goodQty });
-        }
-        if (col.field === 'defectQty') {
-          return qtyFormatter({ cellValue: s.defectQty });
-        }
-        if (col.field === 'remainQty') {
-          return qtyFormatter({ cellValue: s.remainQty });
-        }
-        return '-';
-      }),
-    ];
-  },
-  footerSpanMethod: ({ column }: any) => {
-    const s = summaryData.value;
-    if (!s || Object.keys(s).length === 0) return;
-    const col = column;
-    // 注意：合并不能跨 fixed 固定列边界，否则表尾会覆盖右侧固定列
-    // 序号列开始合并前 6 列（序号+计划时间+结束时间+工单号+计划号+任务产线）显示"合计"
-    if (col.type === 'seq') return { rowspan: 1, colspan: 6 };
-    // 被前 6 列合并覆盖的列
-    if (
-      [
-        'lineName',
-        'planCode',
-        'planDateStart',
-        'planDateStop',
-        'workSheetCode',
-      ].includes(col.field)
-    ) {
-      return { rowspan: 0, colspan: 0 };
-    }
-    // workSheetFinishNumber 列开始合并中间 11 个非固定列（到 status 为止）
-    if (col.field === 'workSheetFinishNumber')
-      return { rowspan: 1, colspan: 11 };
-    // 被中间合并覆盖的列
-    if (
-      [
-        'produceNotFinishNumber',
-        'produceUnarrangedNumber',
-        'produceWorkshop',
-        'productCode',
-        'productName',
-        'remark',
-        'status',
-        'subPlanNumber',
-        'updateTime',
-        'updateUsername',
-      ].includes(col.field)
-    ) {
-      return { rowspan: 0, colspan: 0 };
-    }
-    // 其余列（workSheetPlanNumber/goodQty/defectQty/remainQty/action，均为右固定列）各自独立显示
   },
   toolbarConfig: {
     custom: true,
@@ -365,7 +298,6 @@ const gridEvents: VxeGridListeners<any> = {
 };
 
 const [Grid, gridApi] = useVbenVxeGrid({ gridEvents, gridOptions });
-const summaryData = ref<any>({});
 // endregion
 
 // region 查询数据
@@ -405,7 +337,6 @@ function queryData({ page, pageSize }: any) {
       pageSize,
     })
       .then((res: any) => {
-        summaryData.value = res?.summary ?? {};
         resolve({
           total: res?.total ?? 0,
           items: res?.results ?? res?.list ?? [],
