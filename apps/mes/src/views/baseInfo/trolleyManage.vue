@@ -35,6 +35,7 @@ import {
 } from '#/api';
 import { $t } from '#/locales';
 import { queryAuth } from '#/util';
+import { formatThousands } from '#/util/formatter-util';
 
 // 路由信息
 const route = useRoute();
@@ -47,7 +48,14 @@ const gridOptions: VxeGridProps<any> = {
     { type: 'seq', title: $t('baseInfo.serialNumber'), width: 60 },
     { field: 'trolleyCode', title: $t('baseInfo.trolleyCode'), minWidth: 140 },
     { field: 'trolleyName', title: $t('baseInfo.trolleyName'), minWidth: 140 },
-    { field: 'weight', title: $t('baseInfo.trolleyWeight'), minWidth: 120 },
+    {
+      field: 'weight',
+      title: $t('baseInfo.trolleyWeight'),
+      minWidth: 120,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
+    },
     {
       field: 'catTypeName',
       title: $t('baseInfo.trolleyType'),
@@ -57,6 +65,9 @@ const gridOptions: VxeGridProps<any> = {
       field: 'palletCapacity',
       title: $t('baseInfo.palletCapacity'),
       minWidth: 120,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'status',

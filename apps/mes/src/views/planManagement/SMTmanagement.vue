@@ -49,6 +49,7 @@ import {
 } from '#/api';
 import { $t } from '#/locales';
 import { queryAuth } from '#/util';
+import { formatThousands } from '#/util/formatter-util';
 
 import OutputReportDrawer from '../../util/component/planManagementDrawer/OutputReportDrawer.vue';
 import WorkSheetDrawer from '../../util/component/planManagementDrawer/WorkSheetDrawer.vue';
@@ -147,12 +148,17 @@ const gridOptions: VxeGridProps<any> = {
       title: $t('SMTmanagement.workSheetPlanNumber'),
       minWidth: 110,
       fixed: 'right',
+      align: 'right',
+      headerAlign: 'center',
       formatter: qtyFormatter,
     },
     {
       field: 'workSheetFinishNumber',
       title: $t('SMTmanagement.workSheetFinishNumber'),
       minWidth: 110,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'productName',
@@ -164,6 +170,9 @@ const gridOptions: VxeGridProps<any> = {
       field: 'subPlanNumber',
       title: $t('SMTmanagement.subPlanNumber'),
       minWidth: 110,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'productCode',
@@ -189,11 +198,17 @@ const gridOptions: VxeGridProps<any> = {
       field: 'produceUnarrangedNumber',
       title: $t('SMTmanagement.produceUnarrangedNumber'),
       minWidth: 110,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'produceNotFinishNumber',
       title: $t('SMTmanagement.produceNotFinishNumber'),
       minWidth: 110,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'produceWorkshop',
@@ -223,6 +238,8 @@ const gridOptions: VxeGridProps<any> = {
       title: $t('SMTmanagement.goodQty'),
       minWidth: 110,
       fixed: 'right',
+      align: 'right',
+      headerAlign: 'center',
       formatter: qtyFormatter,
     },
     {
@@ -230,6 +247,8 @@ const gridOptions: VxeGridProps<any> = {
       title: $t('SMTmanagement.defectQty'),
       minWidth: 110,
       fixed: 'right',
+      align: 'right',
+      headerAlign: 'center',
       formatter: qtyFormatter,
     },
     {
@@ -237,6 +256,8 @@ const gridOptions: VxeGridProps<any> = {
       title: $t('SMTmanagement.remainQty'),
       minWidth: 110,
       fixed: 'right',
+      align: 'right',
+      headerAlign: 'center',
       formatter: qtyFormatter,
     },
     {

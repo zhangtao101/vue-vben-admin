@@ -41,6 +41,7 @@ import {
 } from '#/api';
 import { $t } from '#/locales';
 import { queryAuth } from '#/util';
+import { formatThousands } from '#/util/formatter-util';
 
 // 路由信息
 const route = useRoute();
@@ -84,16 +85,25 @@ const gridOptions: VxeGridProps<any> = {
       field: 'orderNumber',
       title: $t('planManagement.orderQuantity'),
       minWidth: 100,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'planNumber',
       title: $t('planManagement.planQuantity'),
       minWidth: 100,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'produceNotFinishNumber',
       title: $t('planManagement.productionUnfinishedQuantity'),
       minWidth: 125,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'planCode',
@@ -104,21 +114,33 @@ const gridOptions: VxeGridProps<any> = {
       field: 'smtFinishNumber',
       title: $t('planManagement.smtProductionCompleted'),
       minWidth: 125,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'chajFinishNumber',
       title: $t('planManagement.pluginProductionCompleted'),
       minWidth: 125,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'buhFinishNumber',
       title: $t('planManagement.repairSolderingProductionCompleted'),
       minWidth: 125,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'zuzFinishNumber',
       title: $t('planManagement.assemblyProductionCompleted'),
       minWidth: 125,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'sendMaterialDate',
@@ -163,16 +185,25 @@ const gridOptions: VxeGridProps<any> = {
       field: 'finishedStockNumber',
       title: $t('planManagement.finishedGoodsInventory'),
       minWidth: 125,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'deliverProductsNumber',
       title: $t('planManagement.shippedQuantity'),
       minWidth: 100,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'deliverProductsNotFinishNumber',
       title: $t('planManagement.unshippedQuantity'),
       minWidth: 125,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'finishDeliverDateResponse',

@@ -44,6 +44,7 @@ import {
 import { $t } from '#/locales';
 import { queryAuth } from '#/util';
 import MoldMaintenanceSchemeDrawer from '#/util/component/equipmentCheckDrawer/MoldMaintenanceSchemeDrawer.vue';
+import { formatThousands } from '#/util/formatter-util';
 
 defineOptions({
   name: 'MoldMaintenanceScheme',
@@ -116,11 +117,17 @@ const gridOptions: VxeGridProps<any> = {
       field: 'moldCount',
       title: $t('moldMaintenanceScheme.moldCount'),
       minWidth: 100,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'itemCount',
       title: $t('moldMaintenanceScheme.itemCount'),
       minWidth: 100,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'status',

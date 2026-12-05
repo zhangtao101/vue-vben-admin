@@ -42,6 +42,7 @@ import {
 import { $t } from '#/locales';
 import { queryAuth } from '#/util';
 import MoldArchiveDrawer from '#/util/component/equipmentCheckDrawer/MoldArchiveDrawer.vue';
+import { formatThousands } from '#/util/formatter-util';
 
 // region 常量定义
 
@@ -80,11 +81,17 @@ const gridOptions: VxeGridProps<any> = {
       field: 'totalLifespan',
       title: $t('moldArchiveMgmt.totalLifespan'),
       minWidth: 100,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'usedCount',
       title: $t('moldArchiveMgmt.usedCount'),
       minWidth: 100,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'remainingLifespan',
@@ -95,6 +102,8 @@ const gridOptions: VxeGridProps<any> = {
       field: 'usagePercent',
       title: $t('moldArchiveMgmt.usagePercent'),
       minWidth: 100,
+      align: 'right',
+      headerAlign: 'center',
       slots: { default: 'usagePercent' },
     },
     {
@@ -601,7 +610,7 @@ onMounted(() => {
         <!-- 使用占比插槽 -->
         <template #usagePercent="{ row }">
           <Tag :color="getUsagePercentColor(row)">
-            {{ row.usagePercent }}%
+            {{ formatThousands(row.usagePercent) }}%
           </Tag>
         </template>
 

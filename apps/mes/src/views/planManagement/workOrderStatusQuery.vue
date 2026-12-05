@@ -20,6 +20,7 @@ import {
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { listWorkstationType, queryWorksheetState } from '#/api';
 import { $t } from '#/locales';
+import { formatThousands } from '#/util/formatter-util';
 import { queryAuth } from '#/util';
 
 // 路由信息
@@ -53,11 +54,17 @@ const gridOptions: VxeGridProps<any> = {
       field: 'workSheetPlanNumber',
       title: $t('planManagement.workOrderPlanQuantity'),
       minWidth: 150,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'workSheetFinishNumber',
       title: $t('planManagement.workOrderCompletedQuantity'),
       minWidth: 180,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'planDateEnd',
