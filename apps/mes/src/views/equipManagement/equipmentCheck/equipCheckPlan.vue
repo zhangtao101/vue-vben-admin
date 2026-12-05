@@ -42,6 +42,7 @@ import {
   getInspectionPlanPage,
 } from '#/api';
 import { $t } from '#/locales';
+import { formatThousands } from '#/util/formatter-util';
 import { queryAuth } from '#/util';
 import EquipCheckPlanDrawer from '#/util/component/equipmentCheckDrawer/EquipCheckPlanDrawer.vue';
 
@@ -117,6 +118,9 @@ const gridOptions: VxeGridProps<any> = {
       field: 'equipmentCount',
       title: $t('equipCheckPlan.equipmentCount'),
       width: 100,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'firstExecuteTime',

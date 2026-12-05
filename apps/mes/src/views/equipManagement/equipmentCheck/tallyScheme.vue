@@ -42,6 +42,7 @@ import {
   getMaintenanceSchemePage,
 } from '#/api';
 import { $t } from '#/locales';
+import { formatThousands } from '#/util/formatter-util';
 import { queryAuth } from '#/util';
 import TallySchemeDrawer from '#/util/component/equipmentCheckDrawer/TallySchemeDrawer.vue';
 
@@ -118,11 +119,17 @@ const gridOptions: VxeGridProps<any> = {
       field: 'equipmentCount',
       title: $t('tallyScheme.equipmentCount'),
       width: 100,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'itemCount',
       title: $t('tallyScheme.itemCount'),
       width: 100,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'status',

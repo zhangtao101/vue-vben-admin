@@ -49,6 +49,7 @@ import {
   updateStat,
 } from '#/api';
 import { $t } from '#/locales';
+import { formatThousands } from '#/util/formatter-util';
 import { queryAuth } from '#/util';
 
 // 路由信息
@@ -102,6 +103,9 @@ const gridOptions: VxeGridProps<any> = {
       title: $t('equip.order'),
       minWidth: 80,
       visible: true,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       title: $t('equip.enableStatus'),

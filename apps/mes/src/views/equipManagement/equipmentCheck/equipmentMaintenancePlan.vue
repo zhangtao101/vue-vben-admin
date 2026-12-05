@@ -42,6 +42,7 @@ import {
   getMaintenancePlanPage,
 } from '#/api';
 import { $t } from '#/locales';
+import { formatThousands } from '#/util/formatter-util';
 import { queryAuth } from '#/util';
 import EquipmentMaintenancePlanDrawer from '#/util/component/equipmentCheckDrawer/EquipmentMaintenancePlanDrawer.vue';
 
@@ -118,6 +119,9 @@ const gridOptions: VxeGridProps<any> = {
       field: 'equipmentCount',
       title: $t('equipmentMaintenancePlan.equipmentCount'),
       width: 100,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'frequencyValue',

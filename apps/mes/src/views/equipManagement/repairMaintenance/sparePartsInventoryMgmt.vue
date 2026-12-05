@@ -36,6 +36,7 @@ import { getStockListPage, scrapSpare, searchBaseConfig } from '#/api';
 import { $t } from '#/locales';
 import { queryAuth } from '#/util';
 import ScrapRecordDrawer from '#/util/component/repairMaintenance/ScrapRecordDrawer.vue';
+import { formatThousands } from '#/util/formatter-util';
 
 // ========== 权限 ==========
 const route = useRoute();
@@ -132,6 +133,9 @@ const gridOptions: VxeGridProps<any> = {
       field: 'stockQuantity',
       title: $t('repair.spareInventory.stockQuantity'),
       minWidth: 100,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'unit',
