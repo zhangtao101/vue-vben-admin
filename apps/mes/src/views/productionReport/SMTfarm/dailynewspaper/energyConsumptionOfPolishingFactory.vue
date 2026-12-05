@@ -23,6 +23,7 @@ import {
 } from '#/api';
 import { $t } from '#/locales';
 import { queryAuth } from '#/util';
+import { formatThousands } from '#/util/formatter-util';
 
 // 路由信息
 const route = useRoute();
@@ -50,30 +51,45 @@ const gridOptions: VxeGridProps<any> = {
       field: 'inReportNumber',
       title: $t('productionDaily.M2_5'),
       minWidth: 200,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
       slots: { footer: 'footerData' },
     },
     {
       field: 'inStorageNumber',
       title: $t('productionDaily.InboundM2_1'),
       minWidth: 200,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
       slots: { footer: 'footerData' },
     },
     {
       field: 'dlValue',
       title: $t('productionDaily.KWHElectricity_1'),
       minWidth: 200,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
       slots: { footer: 'footerData' },
     },
     {
       field: 'stopValue',
       title: $t('productionDaily.KWHLineStopElectricity'),
       minWidth: 200,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
       slots: { footer: 'footerData' },
     },
     {
       field: 'sumValue',
       title: $t('productionDaily.Total'),
       minWidth: 200,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
       slots: { footer: 'footerData' },
     },
   ],

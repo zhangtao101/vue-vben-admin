@@ -29,6 +29,7 @@ import {
 } from '#/api';
 import { $t } from '#/locales';
 import { queryAuth } from '#/util';
+import { formatThousands } from '#/util/formatter-util';
 
 // 路由信息
 const route = useRoute();
@@ -69,41 +70,65 @@ const gridOptions: VxeGridProps<any> = {
       field: 'inNumber',
       title: $t('productionDaily.LoadM2'),
       minWidth: 150,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'outNumber',
       title: $t('productionDaily.M2_3'),
       minWidth: 150,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'perUseNumber',
       title: $t('productionDaily.M2KG_1'),
       minWidth: 150,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'inTotalUseNumber',
       title: $t('productionDaily.LoadKGUsage'),
       minWidth: 150,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'outTotalUseNumber',
       title: $t('productionDaily.KGUsage'),
       minWidth: 150,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'totalUseNumber',
       title: $t('productionDaily.ActualKGUsage_1'),
       minWidth: 150,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'wasteInRate',
       title: $t('productionDaily.LossActualLoadRate'),
       minWidth: 150,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'wasteOutRate',
       title: $t('productionDaily.LossActualRate'),
       minWidth: 150,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'action',

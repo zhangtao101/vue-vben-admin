@@ -23,6 +23,7 @@ import {
 } from '#/api';
 import { $t } from '#/locales';
 import { queryAuth } from '#/util';
+import { formatThousands } from '#/util/formatter-util';
 
 // 路由信息
 const route = useRoute();
@@ -72,6 +73,9 @@ const gridOptions: VxeGridProps<any> = {
       field: 'sumLl',
       title: $t('productionDaily.Total_1'),
       minWidth: 120,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
       slots: { footer: 'footerData' },
     },
     {
@@ -90,6 +94,9 @@ const gridOptions: VxeGridProps<any> = {
       field: 'pal',
       title: $t('productionDaily.Rate_1'),
       minWidth: 120,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
       slots: { footer: 'footerData' },
     },
     {
@@ -102,24 +109,36 @@ const gridOptions: VxeGridProps<any> = {
       field: 'onel',
       title: $t('productionDaily.Grade1Rate'),
       minWidth: 120,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
       slots: { footer: 'footerData' },
     },
     {
       field: 'sum',
       title: $t('productionDaily.TotalInbound'),
       minWidth: 120,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
       slots: { footer: 'footerData' },
     },
     {
       field: 'sumLc',
       title: $t('productionDaily.TotalLoss'),
       minWidth: 120,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
       slots: { footer: 'footerData' },
     },
     {
       field: 'lcl',
       title: $t('productionDaily.LossRate'),
       minWidth: 120,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
       slots: { footer: 'footerData' },
     },
     {
@@ -144,6 +163,9 @@ const gridOptions: VxeGridProps<any> = {
       field: 'colorl',
       title: $t('productionDaily.Rate_2'),
       minWidth: 120,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
       slots: { footer: 'footerData' },
     },
   ],
