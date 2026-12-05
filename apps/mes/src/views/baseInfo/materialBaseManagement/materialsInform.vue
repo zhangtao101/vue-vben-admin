@@ -52,6 +52,7 @@ import {
 import { $t } from '#/locales';
 import { queryAuth } from '#/util';
 import MSDDrawer from '#/util/component/MSDDrawer.vue';
+import { formatThousands } from '#/util/formatter-util';
 
 // region 表格操作
 
@@ -184,8 +185,18 @@ const gridOptions: VxeGridProps<any> = {
       field: 'minPackNumber',
       title: $t('baseInfo.minPackageQuantity'),
       minWidth: 90,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
-    { field: 'safeLevel', title: $t('baseInfo.safetyQuantity'), minWidth: 80 },
+    {
+      field: 'safeLevel',
+      title: $t('baseInfo.safetyQuantity'),
+      minWidth: 80,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
+    },
     {
       field: 'undercutFlag',
       title: $t('basic.bomManagement.materialsInform.undercutFlag'),
@@ -621,6 +632,9 @@ const eyeGridOptions: VxeGridProps<any> = {
       field: 'useNumber',
       title: $t('baseInfo.usedMaterialQuantity'),
       minWidth: 120,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
   ],
   height: 500,

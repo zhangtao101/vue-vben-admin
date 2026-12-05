@@ -13,6 +13,7 @@ import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { queryWorksheetActuallyOcurredDetails } from '#/api';
 import { $t } from '#/locales';
 import { queryAuth } from '#/util';
+import { formatThousands } from '#/util/formatter-util';
 
 // 路由信息
 const route = useRoute();
@@ -53,11 +54,17 @@ const gridOptions: VxeGridProps<any> = {
       field: 'worksheetPlanNumber',
       title: $t('productionDaily.WorkOrderPlan'),
       minWidth: 150,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'worksheetFinishNumber',
       title: $t('productionDaily.WorkOrder_2'),
       minWidth: 150,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'materialCode',
@@ -73,11 +80,17 @@ const gridOptions: VxeGridProps<any> = {
       field: 'feedNumber',
       title: $t('productionDaily.InputActual'),
       minWidth: 150,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'standardNumber',
       title: $t('productionDaily.ShouldIssueStandard'),
       minWidth: 150,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'unit',

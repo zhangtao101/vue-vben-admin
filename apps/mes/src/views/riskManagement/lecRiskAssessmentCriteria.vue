@@ -28,6 +28,7 @@ import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { lecDelete, lecInsert, lecList, lecUpdate } from '#/api';
 import { $t } from '#/locales';
 import { queryAuth } from '#/util';
+import { formatThousands } from '#/util/formatter-util';
 
 // region 表格操作
 
@@ -42,7 +43,14 @@ const gridOptions: VxeGridProps<any> = {
       minWidth: 150,
     },
     { field: 'level', title: $t('riskManagement.Level'), minWidth: 120 },
-    { field: 'score', title: $t('riskManagement.Score'), minWidth: 120 },
+    {
+      field: 'score',
+      title: $t('riskManagement.Score'),
+      minWidth: 120,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
+    },
     /* { field: 'createUser', title: '提交人', minWidth: 120 },
     { field: 'createTime', title: '提交时间', minWidth: 150 },
     { field: 'updateTime', title: '更新时间', minWidth: 150 },*/
