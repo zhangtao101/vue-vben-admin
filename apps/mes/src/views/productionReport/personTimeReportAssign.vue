@@ -208,6 +208,9 @@ const gridOptions: VxeGridProps<any> = {
       title: $t('personTimeReportAssign.assignSeq'),
       field: 'assignSeq',
       minWidth: 100,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       title: $t('personTimeReportAssign.areaGroup'),
@@ -248,6 +251,9 @@ const gridOptions: VxeGridProps<any> = {
       title: $t('personTimeReportAssign.assignTargetValue'),
       field: 'assignTargetValue',
       minWidth: 110,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       title: $t('personTimeReportAssign.status'),

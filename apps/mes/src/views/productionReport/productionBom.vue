@@ -90,8 +90,6 @@ const gridOptions: VxeGridProps<any> = {
       title: $t('productionBom.perQuantity'),
       field: 'perQuantity',
       minWidth: 120,
-      align: 'right',
-      headerAlign: 'center',
       slots: { default: 'perQuantityEdit' },
     },
     {
@@ -116,6 +114,9 @@ const gridOptions: VxeGridProps<any> = {
       title: $t('productionBom.measureError'),
       field: 'measureError',
       minWidth: 100,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
       // slots: { default: 'measureErrorEdit' },
     },
     {
@@ -235,6 +236,9 @@ const workSheetGridOptions: VxeGridProps<any> = {
       title: $t('productionBom.priority'),
       field: 'priority',
       minWidth: 90,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     // {
     //   title: $t('productionBom.indicateBatch'),
@@ -481,9 +485,6 @@ onMounted(() => {
     <Card class="!mb-8">
       <WorkSheetGrid>
         <template #toolbar-tools>
-          <span class="font-medium">
-            {{ $t('productionBom.workSheetTableTitle') }}
-          </span>
         </template>
       </WorkSheetGrid>
     </Card>
