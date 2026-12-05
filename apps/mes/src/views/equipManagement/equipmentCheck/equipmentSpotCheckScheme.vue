@@ -364,10 +364,8 @@ onMounted(() => {
 
         <FormItem style="margin-bottom: 1em">
           <Button type="primary" @click="gridApi.reload()">
-{{
-            $t('common.query')
-          }}
-</Button>
+            {{ $t('common.query') }}
+          </Button>
         </FormItem>
       </Form>
     </Card>
