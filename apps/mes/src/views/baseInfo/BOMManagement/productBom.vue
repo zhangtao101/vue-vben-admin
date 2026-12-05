@@ -39,6 +39,7 @@ import {
 } from '#/api';
 import { $t } from '#/locales';
 import { queryAuth } from '#/util';
+import { formatThousands } from '#/util/formatter-util';
 
 // 路由信息
 const route = useRoute();
@@ -312,6 +313,8 @@ const designGridOptions: VxeGridProps<any> = {
       field: 'perQuantity',
       title: $t('baseInfo.perQuantity'),
       width: 100,
+      align: 'right',
+      headerAlign: 'center',
       // 单位数量保留三位小数
       formatter: ({ cellValue }: any) =>
         cellValue === null || cellValue === undefined || cellValue === ''
@@ -341,8 +344,22 @@ const designGridOptions: VxeGridProps<any> = {
     // { field: 'supplier', title: $t('baseInfo.supplier'), width: 120 },
     // { field: 'useProcess', title: $t('baseInfo.useProcess'), width: 120 },
     { field: 'measureError', title: $t('baseInfo.measureError'), width: 100 },
-    { field: 'baseQty', title: $t('baseInfo.baseQty'), width: 100 },
-    { field: 'batchQty', title: $t('baseInfo.batchQty'), width: 110 },
+    {
+      field: 'baseQty',
+      title: $t('baseInfo.baseQty'),
+      width: 100,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
+    },
+    {
+      field: 'batchQty',
+      title: $t('baseInfo.batchQty'),
+      width: 110,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
+    },
     // { field: 'remark', title: $t('baseInfo.remarkDescription'), minWidth: 150 },
   ],
   height: 500,
@@ -386,6 +403,8 @@ const expandGridOptions: VxeGridProps<any> = {
       field: 'perQuantity',
       title: $t('baseInfo.perQuantity'),
       width: 100,
+      align: 'right',
+      headerAlign: 'center',
       // 单位数量保留三位小数
       formatter: ({ cellValue }: any) =>
         cellValue === null || cellValue === undefined || cellValue === ''
@@ -415,8 +434,22 @@ const expandGridOptions: VxeGridProps<any> = {
     // { field: 'supplier', title: $t('baseInfo.supplier'), width: 120 },
     // { field: 'useProcess', title: $t('baseInfo.useProcess'), width: 120 },
     { field: 'measureError', title: $t('baseInfo.measureError'), width: 100 },
-    { field: 'baseQty', title: $t('baseInfo.baseQty'), width: 100 },
-    { field: 'batchQty', title: $t('baseInfo.batchQty'), width: 110 },
+    {
+      field: 'baseQty',
+      title: $t('baseInfo.baseQty'),
+      width: 100,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
+    },
+    {
+      field: 'batchQty',
+      title: $t('baseInfo.batchQty'),
+      width: 110,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
+    },
     // { field: 'remark', title: $t('baseInfo.remarkDescription'), minWidth: 150 },
     {
       field: 'action',

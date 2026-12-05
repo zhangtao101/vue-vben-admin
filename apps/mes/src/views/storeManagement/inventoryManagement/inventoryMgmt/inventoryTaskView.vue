@@ -42,6 +42,7 @@ import {
 } from '#/api';
 import { $t } from '#/locales';
 import { queryAuth } from '#/util';
+import { formatThousands } from '#/util/formatter-util';
 
 // ========== 下拉选项 ==========
 
@@ -250,11 +251,17 @@ const materialGridOptions: VxeGridProps<any> = {
       field: 'stockNumber',
       title: $t('inventoryTaskView.stockNumber'),
       width: 100,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'checkNumber',
       title: $t('inventoryTaskView.checkNumber'),
       width: 100,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'checkStateName',
@@ -308,11 +315,17 @@ const detailGridOptions: VxeGridProps<any> = {
       field: 'stockNumber',
       title: $t('inventoryTaskView.stockNumber'),
       width: 100,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'checkNumber',
       title: $t('inventoryTaskView.checkNumber'),
       width: 100,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'checkState',

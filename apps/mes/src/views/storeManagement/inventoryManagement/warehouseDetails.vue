@@ -32,6 +32,7 @@ import {
   queryScadaWarehouseStockDetail,
 } from '#/api';
 import { queryAuth } from '#/util';
+import { formatThousands } from '#/util/formatter-util';
 
 // region 上方表格（库存汇总）
 
@@ -120,11 +121,17 @@ const gridOptions: VxeGridProps<any> = {
       field: 'stockQuality',
       title: $t('storeManagement.inventoryManagement.stockQuality'),
       minWidth: 80,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'minPackNumber',
       title: $t('storeManagement.inventoryManagement.minPackNumber'),
       minWidth: 100,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'safeLevel',
@@ -259,6 +266,9 @@ const gridBottomOptions: VxeGridProps<any> = {
       field: 'stockQuality',
       title: $t('storeManagement.inventoryManagement.stockQuality'),
       minWidth: 100,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'stockStatusName',

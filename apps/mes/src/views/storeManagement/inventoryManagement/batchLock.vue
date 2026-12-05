@@ -22,6 +22,7 @@ import {
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { materialRecordBatchLock, materialRecordListBatchLock } from '#/api';
 import { queryAuth } from '#/util';
+import { formatThousands } from '#/util/formatter-util';
 
 // region 表格配置
 
@@ -36,7 +37,14 @@ const gridOptions: VxeGridProps<any> = {
     { field: 'materialCode', title: $t('storeManagement.labelPrint.materialCode'), minWidth: 150 },
     { field: 'materialName', title: $t('storeManagement.labelPrint.materialName'), minWidth: 150 },
     { field: 'materialDescriptionId', title: $t('storeManagement.ioBillManagement.materialFeatureId'), minWidth: 150 },
-    { field: 'number', title: $t('storeManagement.ioBillManagement.number'), minWidth: 150 },
+    {
+      field: 'number',
+      title: $t('storeManagement.ioBillManagement.number'),
+      minWidth: 150,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
+    },
     { field: 'unit', title: $t('storeManagement.labelPrint.unit'), minWidth: 150 },
     { field: 'warehouseAreaCode', title: $t('storeManagement.batchLock.storageLocation'), minWidth: 150 },
     { field: 'worksheetCode', title: $t('storeManagement.batchLock.workOrderNumber'), minWidth: 150 },
