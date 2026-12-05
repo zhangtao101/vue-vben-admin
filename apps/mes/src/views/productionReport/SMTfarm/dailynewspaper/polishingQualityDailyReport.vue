@@ -46,7 +46,14 @@ const gridOptions: VxeGridProps<any> = {
     { field: 'productName', title: $t('productionDaily.NameProduct'), minWidth: 200 },
     { field: 'productCode', title: $t('productionDaily.CodeProduct_1'), minWidth: 200 },
     { field: 'lineName', title: $t('productionDaily.Product'), minWidth: 200 },
-    { field: 'size', title: $t('productionDaily.Area'), minWidth: 200 },
+    {
+      field: 'size',
+      title: $t('productionDaily.Area'),
+      minWidth: 200,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
+    },
     {
       field: 'inReportNumber',
       title: $t('productionDaily.InputPiece'),

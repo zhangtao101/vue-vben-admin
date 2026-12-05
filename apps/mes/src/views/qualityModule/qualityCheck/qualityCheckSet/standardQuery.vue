@@ -16,6 +16,7 @@ import {
   queryMeasureMethodList,
   queryQualityCheckStandard,
 } from '#/api';
+import { formatThousands } from '#/util/formatter-util';
 
 // region 表格
 
@@ -41,9 +42,30 @@ const gridOptions: VxeGridProps<any> = {
     { field: 'measureMethodType', title: '测量类型', minWidth: 100 },
     { field: 'judgeDescription', title: '判定要求', minWidth: 150 },
     { field: 'numberType', title: '数值类型', minWidth: 80 },
-    { field: 'standardValue', title: '标准值', minWidth: 80 },
-    { field: 'upperTolerance', title: '上公差', minWidth: 80 },
-    { field: 'lowerTolerance', title: '下公差', minWidth: 80 },
+    {
+      field: 'standardValue',
+      title: '标准值',
+      minWidth: 80,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
+    },
+    {
+      field: 'upperTolerance',
+      title: '上公差',
+      minWidth: 80,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
+    },
+    {
+      field: 'lowerTolerance',
+      title: '下公差',
+      minWidth: 80,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
+    },
     { field: 'unit', title: '单位', minWidth: 80 },
   ],
   height: 500, // 表格高度
