@@ -49,8 +49,8 @@ import {
   updateStat,
 } from '#/api';
 import { $t } from '#/locales';
-import { formatThousands } from '#/util/formatter-util';
 import { queryAuth } from '#/util';
+import { formatThousands } from '#/util/formatter-util';
 
 // 路由信息
 const route = useRoute();

@@ -42,9 +42,9 @@ import {
   getMaintenanceSchemePage,
 } from '#/api';
 import { $t } from '#/locales';
-import { formatThousands } from '#/util/formatter-util';
 import { queryAuth } from '#/util';
 import TallySchemeDrawer from '#/util/component/equipmentCheckDrawer/TallySchemeDrawer.vue';
+import { formatThousands } from '#/util/formatter-util';
 
 defineOptions({
   name: 'TallyScheme',

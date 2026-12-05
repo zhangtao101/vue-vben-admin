@@ -35,9 +35,9 @@ import {
   getInspectionSchemePage,
 } from '#/api';
 import { $t } from '#/locales';
-import { formatThousands } from '#/util/formatter-util';
 import { queryAuth } from '#/util';
 import EquipmentSpotCheckSchemeDrawer from '#/util/component/equipmentCheckDrawer/EquipmentSpotCheckSchemeDrawer.vue';
+import { formatThousands } from '#/util/formatter-util';
 
 defineOptions({
   name: 'EquipmentSpotCheckScheme',
@@ -363,9 +363,11 @@ onMounted(() => {
         </FormItem>
 
         <FormItem style="margin-bottom: 1em">
-          <Button type="primary" @click="gridApi.reload()">{{
+          <Button type="primary" @click="gridApi.reload()">
+{{
             $t('common.query')
-          }}</Button>
+          }}
+</Button>
         </FormItem>
       </Form>
     </Card>
