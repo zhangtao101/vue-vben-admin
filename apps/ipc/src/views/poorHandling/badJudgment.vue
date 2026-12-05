@@ -39,6 +39,7 @@ import {
   judgement,
 } from '#/api';
 import { router } from '#/router';
+import { formatThousands } from '#/util/index.js';
 import ScanTheCode from '#/util/component/scanTheCode.vue';
 
 /** 组件名与路由 name 保持一致，用于 keep-alive 页面缓存 */
@@ -99,6 +100,9 @@ const gridOptions: VxeGridProps<any> = {
       field: 'defectNumber',
       title: '不良数量',
       minWidth: 200,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'operateTime',
@@ -291,6 +295,9 @@ const poorTableConfiguration: VxeGridProps<any> = {
       field: 'defectNumber',
       title: '不良数量',
       minWidth: 200,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'operateTime',
