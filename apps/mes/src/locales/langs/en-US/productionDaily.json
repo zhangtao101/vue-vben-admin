@@ -450,6 +450,7 @@
   "workingHours_1": "Working Hours",
   "processAdjustment": "Process Adjustment",
   "processAdjustment_1": "Process Adjustment",
+  "productionBatchNo_1": "Production Shutdown",
   "workstation": "Workstation",
   "workstation_1": "Workstation",
   "faultEmptyFiring": "Fault Empty Firing",

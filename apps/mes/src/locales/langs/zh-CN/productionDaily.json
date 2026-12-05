@@ -450,6 +450,7 @@
   "workingHours_1": "工时(H)",
   "processAdjustment": "工艺调整",
   "processAdjustment_1": "工艺停产",
+  "productionBatchNo_1": "生产停产",
   "workstation": "工作站",
   "workstation_1": "工作中心",
   "faultEmptyFiring": "故障空烧",
