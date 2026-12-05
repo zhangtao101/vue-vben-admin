@@ -20,6 +20,7 @@ import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { excelPathPGStopHZStatistics, queryPGStopHZStatistics } from '#/api';
 import { $t } from '#/locales';
 import { queryAuth } from '#/util';
+import { formatThousands } from '#/util/formatter-util';
 
 // 路由信息
 const route = useRoute();
@@ -64,12 +65,18 @@ const gridOptions: VxeGridProps<any> = {
       field: 'mbnumber',
       title: $t('productionDaily.Output_1'),
       minWidth: 200,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
       slots: { footer: 'footerData' },
     },
     {
       field: 'pgnumber',
       title: $t('productionDaily.OutputPolish'),
       minWidth: 200,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
       slots: { footer: 'footerData' },
     },
     {
@@ -89,6 +96,9 @@ const gridOptions: VxeGridProps<any> = {
           field: 'KDPXPDYNH',
           title: $t('productionDaily.Energy_2'),
           minWidth: 150,
+          align: 'right',
+          headerAlign: 'center',
+          formatter: ({ cellValue }: any) => formatThousands(cellValue),
         },
       ],
     },
@@ -104,6 +114,9 @@ const gridOptions: VxeGridProps<any> = {
           field: 'CQDYNH',
           title: $t('productionDaily.Energy'),
           minWidth: 150,
+          align: 'right',
+          headerAlign: 'center',
+          formatter: ({ cellValue }: any) => formatThousands(cellValue),
         },
       ],
     },

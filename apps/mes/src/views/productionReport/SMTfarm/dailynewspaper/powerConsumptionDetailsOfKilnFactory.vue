@@ -23,6 +23,7 @@ import {
 } from '#/api';
 import { $t } from '#/locales';
 import { queryAuth } from '#/util';
+import { formatThousands } from '#/util/formatter-util';
 
 // 路由信息
 const route = useRoute();
@@ -46,42 +47,63 @@ const gridOptions: VxeGridProps<any> = {
       field: 'pressQuantity',
       title: $t('productionDaily.M2_21'),
       minWidth: 200,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
       slots: { footer: 'footerData' },
     },
     {
       field: 'inReportNumber',
       title: $t('productionDaily.M2_17'),
       minWidth: 200,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
       slots: { footer: 'footerData' },
     },
     {
       field: 'yjdlValue',
       title: $t('productionDaily.KWHPressElectricity'),
       minWidth: 200,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
       slots: { footer: 'footerData' },
     },
     {
       field: 'yldlValue',
       title: $t('productionDaily.KWHKilnElectricity'),
       minWidth: 200,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
       slots: { footer: 'footerData' },
     },
     {
       field: 'yxdlValue',
       title: $t('productionDaily.KWHElectricityGlazeLine'),
       minWidth: 200,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
       slots: { footer: 'footerData' },
     },
     {
       field: 'totalDlValue',
       title: $t('productionDaily.KWHElectricity_2'),
       minWidth: 200,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
       slots: { footer: 'footerData' },
     },
     {
       field: 'stopValue',
       title: $t('productionDaily.KWHElectric_4'),
       minWidth: 200,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
       slots: { footer: 'footerData' },
     },
   ],

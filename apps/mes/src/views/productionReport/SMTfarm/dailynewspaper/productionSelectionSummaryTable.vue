@@ -23,6 +23,7 @@ import {
 } from '#/api';
 import { $t } from '#/locales';
 import { queryAuth } from '#/util';
+import { formatThousands } from '#/util/formatter-util';
 
 // 路由信息
 const route = useRoute();
@@ -43,11 +44,21 @@ const gridOptions: VxeGridProps<any> = {
     { field: 'worksheetCode', title: $t('productionDaily.WorkOrder_1'), minWidth: 200 },
     { field: 'productCode', title: $t('productionDaily.CodeProduct_1'), minWidth: 200 },
     { field: 'materialCode', title: $t('productionDaily.Code_4'), minWidth: 200 },
-    { field: 'ly', title: $t('productionDaily.M2_9'), minWidth: 200 },
+    {
+      field: 'ly',
+      title: $t('productionDaily.M2_9'),
+      minWidth: 200,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
+    },
     {
       field: 'lytotal',
       title: $t('productionDaily.GrandTotal'),
       minWidth: 200,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
       slots: { footer: 'footerData' },
     },
     {
@@ -60,24 +71,36 @@ const gridOptions: VxeGridProps<any> = {
       field: 'in',
       title: $t('productionDaily.Inbound'),
       minWidth: 200,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
       slots: { footer: 'footerData' },
     },
     {
       field: 'inTotal',
       title: $t('productionDaily.GrandTotalInbound'),
       minWidth: 200,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
       slots: { footer: 'footerData' },
     },
     {
       field: 'loss',
       title: $t('productionDaily.profitLoss'),
       minWidth: 200,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
       slots: { footer: 'footerData' },
     },
     {
       field: 'lossl',
       title: $t('productionDaily.LossRate'),
       minWidth: 200,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
       slots: { footer: 'footerData' },
     },
   ],

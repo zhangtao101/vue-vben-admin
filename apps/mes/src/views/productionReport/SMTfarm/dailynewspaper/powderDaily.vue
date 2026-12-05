@@ -20,6 +20,7 @@ import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { excelPathYLReportDay, queryYLReportDayStatistics } from '#/api';
 import { $t } from '#/locales';
 import { queryAuth } from '#/util';
+import { formatThousands } from '#/util/formatter-util';
 
 // 路由信息
 const route = useRoute();
@@ -47,12 +48,18 @@ const gridOptions: VxeGridProps<any> = {
       field: 'planNumber',
       title: $t('productionDaily.PlanKG'),
       minWidth: 200,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
       slots: { footer: 'footerData' },
     },
     {
       field: 'reportNumber',
       title: $t('productionDaily.ReportWorkOrderKG'),
       minWidth: 200,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
       slots: { footer: 'footerData' },
     },
     {
@@ -68,18 +75,27 @@ const gridOptions: VxeGridProps<any> = {
           field: 'feedNumber',
           title: $t('productionDaily.T_3'),
           minWidth: 150,
+          align: 'right',
+          headerAlign: 'center',
+          formatter: ({ cellValue }: any) => formatThousands(cellValue),
           slots: { footer: 'footerData' },
         },
         {
           field: 'unFeedNumber',
           title: $t('productionDaily.T_5'),
           minWidth: 150,
+          align: 'right',
+          headerAlign: 'center',
+          formatter: ({ cellValue }: any) => formatThousands(cellValue),
           slots: { footer: 'footerData' },
         },
         {
           field: 'dayInNumber',
           title: $t('productionDaily.InboundT_2'),
           minWidth: 150,
+          align: 'right',
+          headerAlign: 'center',
+          formatter: ({ cellValue }: any) => formatThousands(cellValue),
           slots: { footer: 'footerData' },
         },
         {
@@ -92,6 +108,9 @@ const gridOptions: VxeGridProps<any> = {
           field: 'dluseEnergyNumber',
           title: $t('productionDaily.Energy_3'),
           minWidth: 150,
+          align: 'right',
+          headerAlign: 'center',
+          formatter: ({ cellValue }: any) => formatThousands(cellValue),
           slots: { footer: 'footerData' },
         },
       ],
@@ -100,17 +119,23 @@ const gridOptions: VxeGridProps<any> = {
       title: $t('productionDaily.sprayDryingQty_1'),
       children: [
         { field: 'towerNumber', title: $t('productionDaily.towerNo'), minWidth: 150 },
-        { field: 'zffeedNumber', title: $t('productionDaily.InputWorkOrderT'), minWidth: 150 },
+        { field: 'zffeedNumber', title: $t('productionDaily.InputWorkOrderT'), minWidth: 150, align: 'right', headerAlign: 'center', formatter: ({ cellValue }: any) => formatThousands(cellValue) },
         {
           field: 'zfReportNumber',
           title: $t('productionDaily.ReportT'),
           minWidth: 150,
+          align: 'right',
+          headerAlign: 'center',
+          formatter: ({ cellValue }: any) => formatThousands(cellValue),
           slots: { footer: 'footerData' },
         },
         {
           field: 'zfDayInNumber',
           title: $t('productionDaily.InboundT_3'),
           minWidth: 150,
+          align: 'right',
+          headerAlign: 'center',
+          formatter: ({ cellValue }: any) => formatThousands(cellValue),
           slots: { footer: 'footerData' },
         },
         {
@@ -128,16 +153,22 @@ const gridOptions: VxeGridProps<any> = {
           field: 'trquseEnergyNumber',
           title: $t('productionDaily.M3_1'),
           minWidth: 150,
+          align: 'right',
+          headerAlign: 'center',
+          formatter: ({ cellValue }: any) => formatThousands(cellValue),
           slots: { footer: 'footerData' },
         },
         {
           field: 'trqperUseNumber',
           title: $t('productionDaily.M3T'),
           minWidth: 150,
+          align: 'right',
+          headerAlign: 'center',
+          formatter: ({ cellValue }: any) => formatThousands(cellValue),
           slots: { footer: 'footerData' },
         },
-        { field: 'trqstartEnergyNumber', title: $t('productionDaily.Start'), minWidth: 200 },
-        { field: 'trqendEnergyNumber', title: $t('productionDaily.End'), minWidth: 200 },
+        { field: 'trqstartEnergyNumber', title: $t('productionDaily.Start'), minWidth: 200, align: 'right', headerAlign: 'center', formatter: ({ cellValue }: any) => formatThousands(cellValue) },
+        { field: 'trqendEnergyNumber', title: $t('productionDaily.End'), minWidth: 200, align: 'right', headerAlign: 'center', formatter: ({ cellValue }: any) => formatThousands(cellValue) },
       ],
     },
     {
@@ -147,16 +178,22 @@ const gridOptions: VxeGridProps<any> = {
           field: 'jlquseEnergyNumber',
           title: $t('productionDaily.consumption'),
           minWidth: 150,
+          align: 'right',
+          headerAlign: 'center',
+          formatter: ({ cellValue }: any) => formatThousands(cellValue),
           slots: { footer: 'footerData' },
         },
         {
           field: 'jlqperUseNumber',
           title: $t('productionDaily.M3T'),
           minWidth: 150,
+          align: 'right',
+          headerAlign: 'center',
+          formatter: ({ cellValue }: any) => formatThousands(cellValue),
           slots: { footer: 'footerData' },
         },
-        { field: 'jlqstartEnergyNumber', title: $t('productionDaily.Start'), minWidth: 200 },
-        { field: 'jlqendEnergyNumber', title: $t('productionDaily.End'), minWidth: 200 },
+        { field: 'jlqstartEnergyNumber', title: $t('productionDaily.Start'), minWidth: 200, align: 'right', headerAlign: 'center', formatter: ({ cellValue }: any) => formatThousands(cellValue) },
+        { field: 'jlqendEnergyNumber', title: $t('productionDaily.End'), minWidth: 200, align: 'right', headerAlign: 'center', formatter: ({ cellValue }: any) => formatThousands(cellValue) },
       ],
     },
     {
@@ -166,16 +203,22 @@ const gridOptions: VxeGridProps<any> = {
           field: 'smjuseEnergyNumber',
           title: $t('productionDaily.consumption'),
           minWidth: 150,
+          align: 'right',
+          headerAlign: 'center',
+          formatter: ({ cellValue }: any) => formatThousands(cellValue),
           slots: { footer: 'footerData' },
         },
         {
           field: 'smjperUseNumber',
           title: $t('productionDaily.KGT'),
           minWidth: 150,
+          align: 'right',
+          headerAlign: 'center',
+          formatter: ({ cellValue }: any) => formatThousands(cellValue),
           slots: { footer: 'footerData' },
         },
-        { field: 'smjstartEnergyNumber', title: $t('productionDaily.Start'), minWidth: 200 },
-        { field: 'smjendEnergyNumber', title: $t('productionDaily.End'), minWidth: 200 },
+        { field: 'smjstartEnergyNumber', title: $t('productionDaily.Start'), minWidth: 200, align: 'right', headerAlign: 'center', formatter: ({ cellValue }: any) => formatThousands(cellValue) },
+        { field: 'smjendEnergyNumber', title: $t('productionDaily.End'), minWidth: 200, align: 'right', headerAlign: 'center', formatter: ({ cellValue }: any) => formatThousands(cellValue) },
       ],
     },
     {
@@ -185,16 +228,22 @@ const gridOptions: VxeGridProps<any> = {
           field: 'zfdluseEnergyNumber',
           title: $t('productionDaily.consumption'),
           minWidth: 150,
+          align: 'right',
+          headerAlign: 'center',
+          formatter: ({ cellValue }: any) => formatThousands(cellValue),
           slots: { footer: 'footerData' },
         },
         {
           field: 'zfdlperUseNumber',
           title: $t('productionDaily.KWH'),
           minWidth: 150,
+          align: 'right',
+          headerAlign: 'center',
+          formatter: ({ cellValue }: any) => formatThousands(cellValue),
           slots: { footer: 'footerData' },
         },
-        { field: 'zfdlstartEnergyNumbe', title: $t('productionDaily.Start'), minWidth: 150 },
-        { field: 'zfdlendEnergyNumbe', title: $t('productionDaily.End'), minWidth: 150 },
+        { field: 'zfdlstartEnergyNumbe', title: $t('productionDaily.Start'), minWidth: 150, align: 'right', headerAlign: 'center', formatter: ({ cellValue }: any) => formatThousands(cellValue) },
+        { field: 'zfdlendEnergyNumbe', title: $t('productionDaily.End'), minWidth: 150, align: 'right', headerAlign: 'center', formatter: ({ cellValue }: any) => formatThousands(cellValue) },
       ],
     },
   ],
@@ -307,7 +356,7 @@ function queryData({ page, pageSize }: any) {
           for (const key of unitArr) {
             item[key] = item[key] ? (item[key] / 1000).toFixed(3) : 0;
           }
-          let arr: string[] = [];
+          let arr: string[];
           if (item.worksheetCode.includes('ZJ')) {
             item.ballMillNumber = item.equipName;
             arr = [

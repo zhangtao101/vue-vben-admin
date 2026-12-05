@@ -23,6 +23,7 @@ import {
 } from '#/api';
 import { $t } from '#/locales';
 import { queryAuth } from '#/util';
+import { formatThousands } from '#/util/formatter-util';
 
 // 路由信息
 const route = useRoute();
@@ -48,12 +49,18 @@ const gridOptions: VxeGridProps<any> = {
       field: 'inreportNumber',
       title: $t('productionDaily.InputKG'),
       minWidth: 200,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
       slots: { footer: 'footerData' },
     },
     {
       field: 'outreportNumber',
       title: $t('productionDaily.OutputKG'),
       minWidth: 200,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
       slots: { footer: 'footerData' },
     },
     { field: 'tankName', title: $t('productionDaily.slurryStorageDrum'), minWidth: 200 },
