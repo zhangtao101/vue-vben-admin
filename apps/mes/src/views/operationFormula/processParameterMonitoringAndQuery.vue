@@ -10,6 +10,7 @@ import { $t } from '@vben/locales';
 import { Button, Card, Form, FormItem, Input } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
+import { formatThousands } from '#/util/formatter-util';
 
 // region 工艺配方
 
@@ -176,6 +177,9 @@ const formulaGridOptions: VxeGridProps<any> = {
       field: 'finishRate',
       title: '参数值',
       minWidth: 200,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
   ],
   height: 200,

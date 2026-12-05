@@ -50,6 +50,7 @@ import {
   waterUpdate,
 } from '#/api';
 import { queryAuth } from '#/util';
+import { formatThousands } from '#/util/formatter-util';
 
 // 路由信息
 const route = useRoute();
@@ -71,16 +72,51 @@ const gridOptions: VxeGridProps<any> = {
     { field: 'lineName', title: $t('waterContentMaintenance.lineName'), minWidth: 150 },
     { field: 'subProductName', title: $t('waterContentMaintenance.subProductName'), minWidth: 200 },
     { field: 'sideNo', title: $t('waterContentMaintenance.sideNo'), minWidth: 150 },
-    { field: 'workSheetPlanNumber', title: $t('waterContentMaintenance.workSheetPlanNumber'), minWidth: 150 },
-    { field: 'workSheetFinishNumber', title: $t('waterContentMaintenance.workSheetFinishNumber'), minWidth: 150 },
+    {
+      field: 'workSheetPlanNumber',
+      title: $t('waterContentMaintenance.workSheetPlanNumber'),
+      minWidth: 150,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
+    },
+    {
+      field: 'workSheetFinishNumber',
+      title: $t('waterContentMaintenance.workSheetFinishNumber'),
+      minWidth: 150,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
+    },
     { field: 'productName', title: $t('waterContentMaintenance.productName'), minWidth: 150 },
-    { field: 'subPlanNumber', title: $t('waterContentMaintenance.subPlanNumber'), minWidth: 150 },
+    {
+      field: 'subPlanNumber',
+      title: $t('waterContentMaintenance.subPlanNumber'),
+      minWidth: 150,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
+    },
     { field: 'productCode', title: $t('waterContentMaintenance.productCode'), minWidth: 150 },
     { field: 'worksheetCodea', title: $t('waterContentMaintenance.worksheetCodea'), minWidth: 150 },
     { field: 'subProductCode', title: $t('waterContentMaintenance.subProductCode'), minWidth: 150 },
     { field: 'subPlanCode', title: $t('waterContentMaintenance.subPlanCode'), minWidth: 150 },
-    { field: 'produceUnarrangedNumber', title: $t('waterContentMaintenance.produceUnarrangedNumber'), minWidth: 150 },
-    { field: 'produceNotFinishNumber', title: $t('waterContentMaintenance.produceNotFinishNumber'), minWidth: 150 },
+    {
+      field: 'produceUnarrangedNumber',
+      title: $t('waterContentMaintenance.produceUnarrangedNumber'),
+      minWidth: 150,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
+    },
+    {
+      field: 'produceNotFinishNumber',
+      title: $t('waterContentMaintenance.produceNotFinishNumber'),
+      minWidth: 150,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
+    },
     { field: 'produceWorkshop', title: $t('waterContentMaintenance.produceWorkshop'), minWidth: 150 },
     { field: 'remark', title: $t('waterContentMaintenance.remark'), minWidth: 150 },
     { field: 'updateUsername', title: $t('waterContentMaintenance.updateUsername'), minWidth: 150 },

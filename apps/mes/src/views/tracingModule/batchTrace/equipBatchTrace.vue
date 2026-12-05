@@ -28,6 +28,7 @@ import {
   getProcessCodeAndName,
 } from '#/api/tracingModule/equipBatchTrace.service';
 import { $t } from '#/locales';
+import { formatThousands } from '#/util/formatter-util';
 
 // ========== 日期默认值 ==========
 const today = new Date();
@@ -104,6 +105,9 @@ const gridOptions: VxeGridProps<any> = {
       field: 'number',
       title: $t('tracingModule.equipBatchTrace.number'),
       minWidth: 80,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'productName',

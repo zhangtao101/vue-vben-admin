@@ -22,6 +22,7 @@ import {
   getMaterialBatchDetailList,
 } from '#/api';
 import { $t } from '#/locales';
+import { formatThousands } from '#/util/formatter-util';
 
 // ========== 查询参数 ==========
 const queryParams = ref<any>({
@@ -52,6 +53,9 @@ const gridOptions: VxeGridProps<any> = {
       field: 'number',
       title: $t('tracingModule.materialBatchTrace.number'),
       minWidth: 80,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'productName',
@@ -468,6 +472,9 @@ function handleDetail() {
                 field: 'sendNumber',
                 title: $t('tracingModule.materialBatchTrace.sendNumber'),
                 minWidth: 100,
+                align: 'right',
+                headerAlign: 'center',
+                formatter: ({ cellValue }: any) => formatThousands(cellValue),
               },
               {
                 field: 'labelCode',
@@ -488,18 +495,27 @@ function handleDetail() {
                 field: 'qualifiedNumber',
                 title: $t('tracingModule.materialBatchTrace.qualifiedNumber'),
                 minWidth: 100,
+                align: 'right',
+                headerAlign: 'center',
+                formatter: ({ cellValue }: any) => formatThousands(cellValue),
               },
               {
                 field: 'unqualified',
                 title: $t('tracingModule.materialBatchTrace.unqualified'),
                 minWidth: 100,
+                align: 'right',
+                headerAlign: 'center',
                 slots: { default: 'unqualified' },
               },
             ]"
           >
             <template #unqualified="{ row }">
               <span v-if="row.qualifiedNumber != null">
-                {{ (row.sendNumber || 0) - (row.qualifiedNumber || 0) }}
+                {{
+                  formatThousands(
+                    (row.sendNumber || 0) - (row.qualifiedNumber || 0),
+                  )
+                }}
               </span>
             </template>
           </VxeGrid>
