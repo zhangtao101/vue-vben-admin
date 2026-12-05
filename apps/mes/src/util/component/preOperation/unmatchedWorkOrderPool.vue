@@ -8,6 +8,7 @@ import { $t } from '@vben/locales';
 import { Button, Card, Form, FormItem, Input, Space } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
+import { formatThousands } from '#/util/formatter-util';
 
 // region 查询条件
 const queryParams = ref<any>({
@@ -119,11 +120,17 @@ const gridOptions: VxeGridProps<any> = {
       field: 'workOrderTotal',
       title: $t('preOperation.workOrderTotal'),
       minWidth: 120,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'unmatchedQuantity',
       title: $t('preOperation.unmatchedQuantity'),
       minWidth: 120,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'demandDate',

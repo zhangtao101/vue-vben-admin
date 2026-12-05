@@ -17,6 +17,7 @@ import { Button, Drawer, Form, FormItem, Input, Space } from 'ant-design-vue';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getScrapRecordListPage, searchBaseConfig } from '#/api';
 import { $t } from '#/locales';
+import { formatThousands } from '#/util/formatter-util';
 
 // ========== Props & Emits ==========
 const props = defineProps<{
@@ -121,6 +122,9 @@ const gridOptions: VxeGridProps<any> = {
       field: 'scrapQuantity',
       title: $t('repair.spareInventory.scrapQuantity'),
       minWidth: 100,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'scrapReason',

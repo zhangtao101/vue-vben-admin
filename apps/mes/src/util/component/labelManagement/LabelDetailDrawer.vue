@@ -20,6 +20,7 @@ import {
   printLabel,
   queryPrintTemplateDetails,
 } from '#/api';
+import { formatThousands } from '#/util/formatter-util';
 
 // Props
 const props = defineProps<{
@@ -97,31 +98,49 @@ const gridColumns: any[] = [
     field: 'labelNumber',
     title: $t('storeManagement.labelPrint.labelNumber'),
     width: 80,
+    align: 'right',
+    headerAlign: 'center',
+    formatter: ({ cellValue }: any) => formatThousands(cellValue),
   },
   {
     field: 'packageNumber',
     title: $t('storeManagement.labelPrint.packageNumber'),
     width: 80,
+    align: 'right',
+    headerAlign: 'center',
+    formatter: ({ cellValue }: any) => formatThousands(cellValue),
   },
   {
     field: 'toEnterNumber',
     title: $t('storeManagement.labelPrint.toEnterNumber'),
     width: 80,
+    align: 'right',
+    headerAlign: 'center',
+    formatter: ({ cellValue }: any) => formatThousands(cellValue),
   },
   {
     field: 'toRejectNumber',
     title: $t('storeManagement.labelPrint.toRejectNumber'),
     width: 80,
+    align: 'right',
+    headerAlign: 'center',
+    formatter: ({ cellValue }: any) => formatThousands(cellValue),
   },
   {
     field: 'enterWarehouseNumber',
     title: $t('storeManagement.labelPrint.enterWarehouseNumber'),
     width: 80,
+    align: 'right',
+    headerAlign: 'center',
+    formatter: ({ cellValue }: any) => formatThousands(cellValue),
   },
   {
     field: 'rejectNumber',
     title: $t('storeManagement.labelPrint.rejectNumber'),
     width: 80,
+    align: 'right',
+    headerAlign: 'center',
+    formatter: ({ cellValue }: any) => formatThousands(cellValue),
   },
   {
     field: 'purchasePlanCode',

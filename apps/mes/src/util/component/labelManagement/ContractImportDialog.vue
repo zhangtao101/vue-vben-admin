@@ -20,6 +20,7 @@ import {
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { fetchContractList, fetchToReceivePlanList } from '#/api';
+import { formatThousands } from '#/util/formatter-util';
 
 // Props
 const props = defineProps<{
@@ -73,24 +74,33 @@ const gridColumns: any[] = [
     field: 'unPackageNumber',
     title: $t('storeManagement.labelPrint.unPackageNumber'),
     width: 100,
+    align: 'right',
+    headerAlign: 'center',
     slots: { default: 'unPackageNumber' },
   },
   {
     field: 'nowPackageNumber',
     title: $t('storeManagement.labelPrint.nowPackageNumber'),
     width: 130,
+    align: 'right',
+    headerAlign: 'center',
     slots: { default: 'nowPackageNumber' },
   },
   {
     field: 'lableNumber',
     title: $t('storeManagement.labelPrint.labelCount'),
     width: 100,
+    align: 'right',
+    headerAlign: 'center',
     slots: { default: 'lableNumber' },
   },
   {
     field: 'packageNumber',
     title: $t('storeManagement.labelPrint.packageNumber'),
     width: 100,
+    align: 'right',
+    headerAlign: 'center',
+    formatter: ({ cellValue }: any) => formatThousands(cellValue),
   },
   {
     field: 'purchaseDate',
@@ -114,6 +124,9 @@ const gridColumns: any[] = [
     field: 'originalPackageNumber',
     title: $t('storeManagement.labelPrint.packageNumber'),
     width: 100,
+    align: 'right',
+    headerAlign: 'center',
+    formatter: ({ cellValue }: any) => formatThousands(cellValue),
   },
   {
     field: 'purchasePlanCode',
@@ -314,7 +327,7 @@ function handleClose() {
 
     <Grid>
       <template #unPackageNumber="{ row }">
-        {{ row.purchaseNumber - row.existLabelNumber }}
+        {{ formatThousands(row.purchaseNumber - row.existLabelNumber) }}
       </template>
       <template #nowPackageNumber="{ row }">
         <InputNumber

@@ -6,6 +6,7 @@ import { $t } from '@vben/locales';
 import { Button, Card, Col, Row } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
+import { formatThousands } from '#/util/formatter-util';
 
 import PendingMatchingWorkOrderList from './pendingMatchingWorkOrderList.vue';
 import UnmatchedWorkOrderPool from './unmatchedWorkOrderPool.vue';
@@ -86,8 +87,22 @@ const gridOptions: VxeGridProps<any> = {
     },
     { field: 'documentType', title: '单别', width: 100 },
     { field: 'documentNo', title: '单号', minWidth: 150 },
-    { field: 'gapQuantity', title: $t('preOperation.gapQuantity'), width: 120 },
-    { field: 'scheduledQuantity', title: '预排数', width: 120 },
+    {
+      field: 'gapQuantity',
+      title: $t('preOperation.gapQuantity'),
+      width: 120,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
+    },
+    {
+      field: 'scheduledQuantity',
+      title: '预排数',
+      width: 120,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
+    },
     {
       field: 'demandDate',
       title: $t('preOperation.demandDate'),

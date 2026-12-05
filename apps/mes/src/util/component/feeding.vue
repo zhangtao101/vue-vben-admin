@@ -51,6 +51,7 @@ import {
   smkFeedZSSave,
   smkFeedZYSave,
 } from '#/api';
+import { formatThousands } from '#/util/formatter-util';
 
 // region 组件基础状态管理
 /**
@@ -133,13 +134,29 @@ const gridOptions: VxeGridProps<any> = {
     { title: $t('basic.serialNumber'), type: 'seq', width: 50 },
     { field: 'materialCode', title: $t('component.materialCode'), minWidth: 120 },
     { field: 'materialName', title: $t('component.rawMaterialName'), minWidth: 200 },
-    { field: 'materialDosage', title: $t('component.dryMaterialStandard'), minWidth: 150 },
+    {
+      field: 'materialDosage',
+      title: $t('component.dryMaterialStandard'),
+      minWidth: 150,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
+    },
     { field: 'unit', title: $t('component.inputUnit'), minWidth: 150 },
-    { field: 'materialUseNumber', title: $t('component.inputAmount'), minWidth: 150 },
+    {
+      field: 'materialUseNumber',
+      title: $t('component.inputAmount'),
+      minWidth: 150,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
+    },
     {
       field: '',
       title: $t('component.supplementInputAmount'),
       minWidth: 150,
+      align: 'right',
+      headerAlign: 'center',
       slots: { default: 'feedingAmount' },
     },
     {
@@ -874,7 +891,7 @@ function queryAuditByRecord() {
         </Space>
       </template>
       <template #feedingAmount="{ row }">
-        {{ getDryChargeSum(row)(1) }}
+        {{ formatThousands(getDryChargeSum(row)(1)) }}
       </template>
       <template #supplementaryInputVolume="{ row }">
         {{ getDryChargeSum(row)(1) }}

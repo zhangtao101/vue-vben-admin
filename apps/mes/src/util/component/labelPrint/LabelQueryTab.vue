@@ -38,6 +38,7 @@ import {
   setRecordPrint,
 } from '#/api';
 import { $t } from '#/locales';
+import { formatThousands } from '#/util/formatter-util';
 
 // region 表格配置
 const labelQueryColumns: any[] = [
@@ -78,31 +79,49 @@ const labelQueryColumns: any[] = [
     field: 'labelNumber',
     title: $t('storeManagement.labelPrint.labelNumber'),
     minWidth: 100,
+    align: 'right',
+    headerAlign: 'center',
+    formatter: ({ cellValue }: any) => formatThousands(cellValue),
   },
   {
     field: 'packageNumber',
     title: $t('storeManagement.labelPrint.packageNumber'),
     minWidth: 100,
+    align: 'right',
+    headerAlign: 'center',
+    formatter: ({ cellValue }: any) => formatThousands(cellValue),
   },
   {
     field: 'toEnterNumber',
     title: $t('storeManagement.labelPrint.toEnterNumber'),
     minWidth: 100,
+    align: 'right',
+    headerAlign: 'center',
+    formatter: ({ cellValue }: any) => formatThousands(cellValue),
   },
   {
     field: 'toRejectNumber',
     title: $t('storeManagement.labelPrint.toRejectNumber'),
     minWidth: 100,
+    align: 'right',
+    headerAlign: 'center',
+    formatter: ({ cellValue }: any) => formatThousands(cellValue),
   },
   {
     field: 'enterWarehouseNumber',
     title: $t('storeManagement.labelPrint.enterWarehouseNumber'),
     minWidth: 100,
+    align: 'right',
+    headerAlign: 'center',
+    formatter: ({ cellValue }: any) => formatThousands(cellValue),
   },
   {
     field: 'rejectNumber',
     title: $t('storeManagement.labelPrint.rejectNumber'),
     minWidth: 100,
+    align: 'right',
+    headerAlign: 'center',
+    formatter: ({ cellValue }: any) => formatThousands(cellValue),
   },
   {
     field: 'purchasePlanCode',

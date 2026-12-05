@@ -35,6 +35,7 @@ import {
   smtWorksheetUpdate,
 } from '#/api';
 import { $t } from '#/locales';
+import { formatThousands } from '#/util/formatter-util';
 
 import SubPlanSelectModal from './SubPlanSelectModal.vue';
 
@@ -94,9 +95,30 @@ const innerGridOptions: VxeGridProps<any> = {
       showOverflow: true,
     },
     { field: 'subPlanCode', title: '部件计划号', minWidth: 100 },
-    { field: 'subPlanNumber', title: '部件计划数量', minWidth: 120 },
-    { field: 'produceUnarrangedNumber', title: '生产未排数', minWidth: 100 },
-    { field: 'produceNotFinishNumber', title: '生产未完数', minWidth: 100 },
+    {
+      field: 'subPlanNumber',
+      title: '部件计划数量',
+      minWidth: 120,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
+    },
+    {
+      field: 'produceUnarrangedNumber',
+      title: '生产未排数',
+      minWidth: 100,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
+    },
+    {
+      field: 'produceNotFinishNumber',
+      title: '生产未完数',
+      minWidth: 100,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
+    },
     {
       field: 'planDateStart',
       title: '计划时间',
@@ -113,6 +135,8 @@ const innerGridOptions: VxeGridProps<any> = {
       field: 'workSheetPlanNumber',
       title: '工单计划数',
       minWidth: 100,
+      align: 'right',
+      headerAlign: 'center',
       slots: { default: 'workSheetPlanNumber' },
     },
     {
@@ -135,7 +159,14 @@ const innerGridOptions: VxeGridProps<any> = {
       showOverflow: true,
     },
     { field: 'workSheetCode', title: '工单号', minWidth: 150 },
-    { field: 'workSheetFinishNumber', title: '工单完成数', minWidth: 100 },
+    {
+      field: 'workSheetFinishNumber',
+      title: '工单完成数',
+      minWidth: 100,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
+    },
     { field: 'produceWorkshop', title: '生产车间', minWidth: 100 },
     {
       field: 'remark',

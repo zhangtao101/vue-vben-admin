@@ -39,6 +39,7 @@ import {
   queryQualityCheckStandardById,
   updateQualityCheckStandard
 } from '#/api';
+import { formatThousands } from '#/util/formatter-util';
 
 // region 表格
 
@@ -63,9 +64,30 @@ const gridOptions: VxeGridProps<any> = {
     { field: 'measureMethodTypeName', title: '测量类型', minWidth: 80 },
     { field: 'judgeDescription', title: '判定要求', minWidth: 150 },
     { field: 'numberTypeName', title: '数值类型', minWidth: 120 },
-    { field: 'standardValue', title: '标准值', minWidth: 120 },
-    { field: 'upperTolerance', title: '最大值', minWidth: 80 },
-    { field: 'lowerTolerance', title: '最小值', minWidth: 150 },
+    {
+      field: 'standardValue',
+      title: '标准值',
+      minWidth: 120,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
+    },
+    {
+      field: 'upperTolerance',
+      title: '最大值',
+      minWidth: 80,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
+    },
+    {
+      field: 'lowerTolerance',
+      title: '最小值',
+      minWidth: 150,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
+    },
     { field: 'unit', title: '单位', minWidth: 80 },
     { field: 'operateUserName', title: '操作人', minWidth: 150 },
     { field: 'operateTime', title: '操作时间', minWidth: 220 },

@@ -29,6 +29,7 @@ import {
   getWorkSheetFinishSituationDetailsByWorkCode,
   worksheetReportUpdate,
 } from '#/api';
+import { formatThousands } from '#/util/formatter-util';
 
 /**
  * 组件属性定义
@@ -75,21 +76,33 @@ const gridOptions: VxeGridProps<any> = {
       field: 'dlValue',
       title: $t('component.energyElectricity'),
       minWidth: 150,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'trqValue',
       title: $t('component.energyNaturalGas'),
       minWidth: 150,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'jlqValue',
       title: $t('component.energyCokeOvenGas'),
       minWidth: 150,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'smjValue',
       title: $t('component.energyWaterCoalSlurry'),
       minWidth: 150,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     { field: 'reportTime', title: $t('component.reportTime'), minWidth: 200 },
     { field: 'reportUser', title: $t('component.reportPerson'), minWidth: 150 },
@@ -98,18 +111,38 @@ const gridOptions: VxeGridProps<any> = {
     { field: 'defectCode', title: $t('component.defectCode'), minWidth: 150 },
     { field: 'productCode', title: $t('component.productCode'), minWidth: 150 },
     { field: 'productName', title: $t('component.productName'), minWidth: 150 },
-    { field: 'reportNumber', title: $t('component.reportTotal'), minWidth: 150 },
+    {
+      field: 'reportNumber',
+      title: $t('component.reportTotal'),
+      minWidth: 150,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
+    },
     {
       field: 'qualityNumber',
       title: $t('component.qualityCount'),
       minWidth: 150,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'unqualityNumber',
       title: $t('component.defectCount'),
       minWidth: 150,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
-    { field: 'waiteNumber', title: $t('component.waitProcessCount'), minWidth: 150 },
+    {
+      field: 'waiteNumber',
+      title: $t('component.waitProcessCount'),
+      minWidth: 150,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
+    },
     {
       field: 'personTime',
       title: $t('component.personHour'),

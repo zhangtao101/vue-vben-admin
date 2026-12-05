@@ -27,6 +27,7 @@ import {
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { smtSubPlanSearch } from '#/api';
 import { $t } from '#/locales';
+import { formatThousands } from '#/util/formatter-util';
 
 defineOptions({ name: 'SubPlanSelectModal' });
 
@@ -71,13 +72,62 @@ const gridOptions: VxeGridProps<any> = {
       minWidth: 200,
       showOverflow: true,
     },
-    { field: 'finishNumber', title: $t('SMTmanagement.finishNumber'), minWidth: 60 },
-    { field: 'orderNumber', title: $t('SMTmanagement.orderNumber'), minWidth: 95 },
-    { field: 'planNumber', title: $t('SMTmanagement.planQuantity'), minWidth: 95 },
-    { field: 'unarrangedNumber', title: $t('SMTmanagement.produceUnarrangedNumber'), minWidth: 95 },
-    { field: 'unFinishNumber', title: $t('SMTmanagement.produceNotFinishNumber'), minWidth: 95 },
-    { field: 'singleDosage', title: $t('SMTmanagement.singleDosage'), minWidth: 100 },
-    { field: 'subPlanNumber', title: $t('SMTmanagement.subPlanNumber'), minWidth: 125 },
+    {
+      field: 'finishNumber',
+      title: $t('SMTmanagement.finishNumber'),
+      minWidth: 60,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
+    },
+    {
+      field: 'orderNumber',
+      title: $t('SMTmanagement.orderNumber'),
+      minWidth: 95,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
+    },
+    {
+      field: 'planNumber',
+      title: $t('SMTmanagement.planQuantity'),
+      minWidth: 95,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
+    },
+    {
+      field: 'unarrangedNumber',
+      title: $t('SMTmanagement.produceUnarrangedNumber'),
+      minWidth: 95,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
+    },
+    {
+      field: 'unFinishNumber',
+      title: $t('SMTmanagement.produceNotFinishNumber'),
+      minWidth: 95,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
+    },
+    {
+      field: 'singleDosage',
+      title: $t('SMTmanagement.singleDosage'),
+      minWidth: 100,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
+    },
+    {
+      field: 'subPlanNumber',
+      title: $t('SMTmanagement.subPlanNumber'),
+      minWidth: 125,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
+    },
     { field: 'planDateStart', title: $t('SMTmanagement.planDateStart'), minWidth: 105 },
     { field: 'planType', title: $t('SMTmanagement.planType'), minWidth: 95 },
     { field: 'orderDate', title: $t('SMTmanagement.orderDate'), minWidth: 110 },

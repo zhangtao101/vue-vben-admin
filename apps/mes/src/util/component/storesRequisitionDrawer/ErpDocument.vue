@@ -13,6 +13,7 @@ import {
   MATERIAL_REQUISITION_STATUS_TYPE,
   TYPE_OF_MATERIAL_REQUISITION_PROGRESS,
 } from '#/util';
+import { formatThousands } from '#/util/formatter-util';
 
 defineOptions({
   name: 'ErpDocument',
@@ -43,9 +44,30 @@ const gridOptions: VxeGridProps<any> = {
     { field: 'materialCode', title: $t('storesRequisition.materialNumber'), minWidth: 120 },
     { field: 'materialName', title: $t('storesRequisition.materialName'), minWidth: 200 },
     { field: 'unit', title: $t('storeManagement.labelPrint.unit'), minWidth: 80 },
-    { field: 'applyNumber', title: $t('storesRequisition.applyQty'), minWidth: 100 },
-    { field: 'receiveNumber', title: $t('storesRequisition.actualDeliveredQty'), minWidth: 100 },
-    { field: 'unclaimedQuantity', title: $t('storesRequisition.unclaimedQty'), minWidth: 100 },
+    {
+      field: 'applyNumber',
+      title: $t('storesRequisition.applyQty'),
+      minWidth: 100,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
+    },
+    {
+      field: 'receiveNumber',
+      title: $t('storesRequisition.actualDeliveredQty'),
+      minWidth: 100,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
+    },
+    {
+      field: 'unclaimedQuantity',
+      title: $t('storesRequisition.unclaimedQty'),
+      minWidth: 100,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
+    },
     { field: 'remark', title: $t('storesRequisition.remark'), minWidth: 200 },
     { field: 'planCode', title: $t('storesRequisition.planCode'), minWidth: 120 },
     { field: 'customerContractCode', title: $t('storesRequisition.customerContractCode'), minWidth: 150 },

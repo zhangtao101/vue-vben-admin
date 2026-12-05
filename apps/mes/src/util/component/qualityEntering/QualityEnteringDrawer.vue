@@ -38,6 +38,7 @@ import {
   submitQcAudit,
   updateQcRecord,
 } from '#/api';
+import { formatThousands } from '#/util/formatter-util';
 
 import QualityItemsDrawer from './QualityItemsDrawer.vue';
 
@@ -135,16 +136,24 @@ const gridOptions: VxeGridProps<any> = {
       field: 'sendNumber',
       title: $t('qualityModule.qualityCheck.qualityEntering.sendNumber'),
       width: 100,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'preparationNumber',
       title: $t('qualityModule.qualityCheck.qualityEntering.preparationNumber'),
       width: 100,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'qualifiedNumber',
       title: $t('qualityModule.qualityCheck.qualityEntering.qualifiedNumber'),
       width: 130,
+      align: 'right',
+      headerAlign: 'center',
       slots: { default: 'qualifiedNumber' },
     },
     {
@@ -635,7 +644,9 @@ function handleClose() {
           </Space>
         </template>
         <template #qualifiedNumber="{ row }">
-          {{ row.qualifiedNumber || 0 }}/{{ row.disqualifiedNumber || 0 }}
+          {{ formatThousands(row.qualifiedNumber || 0) }}/{{
+            formatThousands(row.disqualifiedNumber || 0)
+          }}
         </template>
         <template #recordStatus="{ row }">
           <span v-if="row.recordStatus === 1">{{ row.recordStatusName }}</span>

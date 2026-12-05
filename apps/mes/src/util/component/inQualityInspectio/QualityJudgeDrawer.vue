@@ -24,6 +24,7 @@ import {
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { fetchQualityInspectionDetail, judgeQualityInspection } from '#/api';
+import { formatThousands } from '#/util/formatter-util';
 
 const props = defineProps<{
   formId?: string;
@@ -91,6 +92,9 @@ const columns: VxeGridProps<any>['columns'] = [
     field: 'sendNumber',
     title: $t('storeManagement.inspectionSlip.sendNumber'),
     width: 100,
+    align: 'right',
+    headerAlign: 'center',
+    formatter: ({ cellValue }: any) => formatThousands(cellValue),
   },
   {
     field: 'labelCode',
@@ -111,12 +115,16 @@ const columns: VxeGridProps<any>['columns'] = [
     field: 'qualifiedNumber',
     title: $t('storeManagement.inspectionSlip.qualifiedNumber'),
     width: 100,
+    align: 'right',
+    headerAlign: 'center',
     slots: { default: 'qualifiedNumber' },
   },
   {
     field: 'unqualifiedNumber',
     title: $t('storeManagement.inspectionSlip.unqualifiedNumber'),
     width: 100,
+    align: 'right',
+    headerAlign: 'center',
     slots: { default: 'unqualifiedNumber' },
   },
 ];
@@ -380,7 +388,7 @@ watch(visible, (val) => {
               fontWeight: 'bold',
             }"
           >
-            {{ row.sendNumber - (row.qualifiedNumber || 0) }}
+            {{ formatThousands(row.sendNumber - (row.qualifiedNumber || 0)) }}
           </span>
         </template>
       </Grid>

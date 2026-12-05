@@ -41,6 +41,7 @@ import {
   querySubLineBySapWorkSheet,
 } from '#/api';
 import { $t } from '#/locales';
+import { formatThousands } from '#/util/formatter-util';
 
 import MaterialSelection from '../materialSelection.vue';
 import DateCodeSelectDrawer from './DateCodeSelectDrawer.vue';
@@ -223,6 +224,9 @@ const gridOptions: VxeGridProps<any> = {
       field: 'instructionQty',
       title: $t('packingWorkOrderManage.instructionQty'),
       minWidth: 120,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     { field: 'unit', title: $t('packingWorkOrderManage.unit'), minWidth: 80 },
     {

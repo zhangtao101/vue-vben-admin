@@ -27,6 +27,7 @@ import {
 } from '#/api/productionReport/packagingAndInventoryReversal.service';
 import { $t } from '#/locales';
 import { queryAuth } from '#/util';
+import { formatThousands } from '#/util/formatter-util';
 
 // 路由信息
 const route = useRoute();
@@ -45,9 +46,23 @@ const gridOptions: VxeGridProps<any> = {
     { field: 'worksheetCode', title: $t('component.workOrderNumber'), minWidth: 200 },
     { field: 'batchCode', title: $t('component.batchNumber'), minWidth: 200 },
     { field: 'warehouseCode', title: $t('component.warehouseLocation'), minWidth: 200 },
-    { field: 'number', title: $t('component.quantity'), minWidth: 200 },
+    {
+      field: 'number',
+      title: $t('component.quantity'),
+      minWidth: 200,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
+    },
     { field: 'unit', title: $t('component.unit'), minWidth: 120 },
-    { field: 'packageNumber', title: $t('component.packageCount'), minWidth: 200 },
+    {
+      field: 'packageNumber',
+      title: $t('component.packageCount'),
+      minWidth: 200,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
+    },
     { field: 'opTime', title: $t('component.time'), minWidth: 200 },
     {
       field: 'action',

@@ -20,6 +20,7 @@ import {
 } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
+import { formatThousands } from '#/util/formatter-util';
 
 import CapacityDetail from './CapacityDetail.vue';
 import MaterialDetail from './MaterialDetail.vue';
@@ -65,6 +66,9 @@ function generateColumns() {
       field: 'workOrderQty',
       title: $t('basic.threeDayKitting.workOrderQty'),
       minWidth: 100,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'groupOrMachine',
@@ -95,6 +99,9 @@ function generateColumns() {
             field: `day${i}_schedule`,
             title: $t('basic.threeDayKitting.schedule'),
             minWidth: 60,
+            align: 'right',
+            headerAlign: 'center',
+            formatter: ({ cellValue }: any) => formatThousands(cellValue),
           },
           {
             field: `day${i}_hasGap`,
@@ -110,16 +117,25 @@ function generateColumns() {
             field: `day${i}_kittingQty`,
             title: $t('basic.threeDayKitting.kittingQty'),
             minWidth: 80,
+            align: 'right',
+            headerAlign: 'center',
+            formatter: ({ cellValue }: any) => formatThousands(cellValue),
           },
           {
             field: `day${i}_openQty`,
             title: $t('basic.threeDayKitting.openQty'),
             minWidth: 80,
+            align: 'right',
+            headerAlign: 'center',
+            formatter: ({ cellValue }: any) => formatThousands(cellValue),
           },
           {
             field: `day${i}_notOpenQty`,
             title: $t('basic.threeDayKitting.notOpenQty'),
             minWidth: 80,
+            align: 'right',
+            headerAlign: 'center',
+            formatter: ({ cellValue }: any) => formatThousands(cellValue),
           },
         ],
       });

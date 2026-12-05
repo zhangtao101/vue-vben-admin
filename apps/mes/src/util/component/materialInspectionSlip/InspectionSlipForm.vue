@@ -31,6 +31,7 @@ import {
   searchLabelList,
   updateInspectionSlip,
 } from '#/api';
+import { formatThousands } from '#/util/formatter-util';
 
 const props = defineProps<{
   row: any;
@@ -121,6 +122,9 @@ const labelColumns: any[] = [
     field: 'packageNumber',
     title: $t('storeManagement.labelPrint.packageNumber'),
     width: 80,
+    align: 'right',
+    headerAlign: 'center',
+    formatter: ({ cellValue }: any) => formatThousands(cellValue),
   },
   {
     field: 'purchasePlanCode',
@@ -189,11 +193,17 @@ const selectedColumns: any[] = [
     field: 'packageNumber',
     title: $t('storeManagement.labelPrint.packageNumber'),
     width: 80,
+    align: 'right',
+    headerAlign: 'center',
+    formatter: ({ cellValue }: any) => formatThousands(cellValue),
   },
   {
     field: 'sendNumber',
     title: $t('storeManagement.inspectionSlip.sendNumber'),
     width: 150,
+    align: 'right',
+    headerAlign: 'center',
+    formatter: ({ cellValue }: any) => formatThousands(cellValue),
   },
   {
     field: 'labelCode',

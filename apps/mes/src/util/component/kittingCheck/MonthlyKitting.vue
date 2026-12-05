@@ -16,6 +16,7 @@ import {
 } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
+import { formatThousands } from '#/util/formatter-util';
 
 const formData = ref({
   month: undefined as string | undefined,
@@ -39,21 +40,33 @@ const columns: any[] = [
     field: 'totalQty',
     title: $t('basic.monthlyKitting.totalQty'),
     minWidth: 100,
+    align: 'right',
+    headerAlign: 'center',
+    formatter: ({ cellValue }: any) => formatThousands(cellValue),
   },
   {
     field: 'kittingQty',
     title: $t('basic.monthlyKitting.kittingQty'),
     minWidth: 100,
+    align: 'right',
+    headerAlign: 'center',
+    formatter: ({ cellValue }: any) => formatThousands(cellValue),
   },
   {
     field: 'kittingRate',
     title: $t('basic.monthlyKitting.kittingRate'),
     minWidth: 100,
+    align: 'right',
+    headerAlign: 'center',
+    formatter: ({ cellValue }: any) => formatThousands(cellValue),
   },
   {
     field: 'orderCount',
     title: $t('basic.monthlyKitting.orderCount'),
     minWidth: 100,
+    align: 'right',
+    headerAlign: 'center',
+    formatter: ({ cellValue }: any) => formatThousands(cellValue),
   },
   { field: 'status', title: $t('basic.monthlyKitting.status'), minWidth: 100 },
 ];

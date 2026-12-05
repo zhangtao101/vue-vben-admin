@@ -28,6 +28,7 @@ import {
   importInventoryItem,
   savePageData,
 } from '#/api';
+import { formatThousands } from '#/util/formatter-util';
 
 // Props
 interface Props {
@@ -74,15 +75,31 @@ const innerGridOptions: VxeGridProps<any> = {
     { field: 'labelCode', title: '条码编号', minWidth: 140 },
     { field: 'wareLocationName', title: '库位号', minWidth: 120 },
     { field: 'logicalHouseName', title: '所属仓库', minWidth: 120 },
-    { field: 'stockQuality', title: '账面库存', minWidth: 110 },
+    {
+      field: 'stockQuality',
+      title: '账面库存',
+      minWidth: 110,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
+    },
     {
       field: 'realQuality',
       title: '实际库存',
       minWidth: 130,
+      align: 'right',
+      headerAlign: 'center',
       slots: { default: 'realQuality' },
       editRender: { name: 'Input' },
     },
-    { field: 'profitLossQuality', title: '盈亏数量', minWidth: 110 },
+    {
+      field: 'profitLossQuality',
+      title: '盈亏数量',
+      minWidth: 110,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
+    },
   ],
   height: 450,
   pagerConfig: {
@@ -135,7 +152,14 @@ const materialGridOptions: VxeGridProps<any> = {
     { field: 'labelCode', title: '条码编号', minWidth: 140 },
     { field: 'wareLocationName', title: '库位号', minWidth: 120 },
     { field: 'logicalHouseName', title: '所属仓库', minWidth: 120 },
-    { field: 'stockQuality', title: '账面库存', minWidth: 120 },
+    {
+      field: 'stockQuality',
+      title: '账面库存',
+      minWidth: 120,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
+    },
   ],
   height: 400,
   pagerConfig: {

@@ -34,6 +34,7 @@ import {
   updateLabelRecord,
   uploadLabelExcel,
 } from '#/api';
+import { formatThousands } from '#/util/formatter-util';
 
 import ContractImportDialog from './ContractImportDialog.vue';
 import MaterialSelectDialog from './MaterialSelectDialog.vue';
@@ -102,11 +103,16 @@ const gridColumns: any[] = [
     field: 'labelNumber',
     title: $t('storeManagement.labelPrint.labelNumber'),
     width: 80,
+    align: 'right',
+    headerAlign: 'center',
+    formatter: ({ cellValue }: any) => formatThousands(cellValue),
   },
   {
     field: 'packageNumber',
     title: $t('storeManagement.labelPrint.packageNumber'),
     width: 120,
+    align: 'right',
+    headerAlign: 'center',
     slots: { default: 'packageNumber', footer: 'footerPackageNumber' },
   },
   {

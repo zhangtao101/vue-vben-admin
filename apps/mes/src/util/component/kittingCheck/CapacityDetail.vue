@@ -8,6 +8,7 @@ import { $t } from '@vben/locales';
 import { Card } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
+import { formatThousands } from '#/util/formatter-util';
 
 // 接收开批日期
 const props = defineProps<{
@@ -26,16 +27,29 @@ const columns = ref([
     title: $t('basic.capacityDetail.category'),
     minWidth: 100,
   },
-  { field: 'today', title: $t('basic.capacityDetail.today'), minWidth: 100 },
+  {
+    field: 'today',
+    title: $t('basic.capacityDetail.today'),
+    minWidth: 100,
+    align: 'right' as const,
+    headerAlign: 'center' as const,
+    formatter: ({ cellValue }: any) => formatThousands(cellValue),
+  },
   {
     field: 'selectedDate',
     title: $t('basic.capacityDetail.selectedDate'),
     minWidth: 120,
+    align: 'right' as const,
+    headerAlign: 'center' as const,
+    formatter: ({ cellValue }: any) => formatThousands(cellValue),
   },
   {
     field: 'totalCapacity',
     title: $t('basic.capacityDetail.totalCapacity'),
     minWidth: 120,
+    align: 'right' as const,
+    headerAlign: 'center' as const,
+    formatter: ({ cellValue }: any) => formatThousands(cellValue),
   },
 ]);
 

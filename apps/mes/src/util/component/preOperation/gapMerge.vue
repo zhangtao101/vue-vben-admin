@@ -22,6 +22,7 @@ import {
 } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
+import { formatThousands } from '#/util/formatter-util';
 // region 缺口计算
 
 // 缺口计算参数
@@ -199,6 +200,9 @@ const gridOptions: VxeGridProps<any> = {
       field: 'gapQuantity',
       title: $t('preOperation.gapQuantity'),
       minWidth: 120,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'defaultResource',
@@ -310,6 +314,9 @@ const moveInDetailOptions: VxeGridProps<any> = {
       field: 'gapQuantity',
       title: $t('preOperation.gapQuantity'),
       minWidth: 120,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'requireTime',
@@ -419,6 +426,9 @@ const moveInSummaryOptions: VxeGridProps<any> = {
       field: 'gapQuantity',
       title: $t('preOperation.gapQuantity'),
       minWidth: 120,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'requireTime',

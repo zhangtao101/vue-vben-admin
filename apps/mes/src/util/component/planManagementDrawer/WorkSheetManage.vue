@@ -56,6 +56,7 @@ import {
 } from '#/api';
 import { $t } from '#/locales';
 import { queryAuth } from '#/util';
+import { formatThousands } from '#/util/formatter-util';
 
 import MaterialSelection from '../materialSelection.vue';
 import WorkSheetGenerateDrawer from './WorkSheetGenerateDrawer.vue';
@@ -262,17 +263,26 @@ const gridOptions: VxeGridProps<any> = {
       field: 'planQty',
       title: $t('packingWorkOrderManage.planQty'),
       minWidth: 100,
+      align: 'right' as const,
+      headerAlign: 'center' as const,
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     { field: 'unit', title: $t('packingWorkOrderManage.unit'), minWidth: 80 },
     {
       field: 'goodQty',
       title: $t('packingWorkOrderManage.goodQty'),
       minWidth: 100,
+      align: 'right' as const,
+      headerAlign: 'center' as const,
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'defectQty',
       title: $t('packingWorkOrderManage.defectQty'),
       minWidth: 100,
+      align: 'right' as const,
+      headerAlign: 'center' as const,
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'statusDesc',
@@ -291,6 +301,9 @@ const gridOptions: VxeGridProps<any> = {
             field: 'perBatchQty',
             title: $t('packingWorkOrderManage.perBatchQty'),
             minWidth: 140,
+            align: 'right' as const,
+            headerAlign: 'center' as const,
+            formatter: ({ cellValue }: any) => formatThousands(cellValue),
           },
         ]
       : []),
@@ -323,11 +336,17 @@ const gridOptions: VxeGridProps<any> = {
       field: 'goodBatch',
       title: $t('packingWorkOrderManage.goodBatch'),
       minWidth: 110,
+      align: 'right' as const,
+      headerAlign: 'center' as const,
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'defectBatch',
       title: $t('packingWorkOrderManage.defectBatch'),
       minWidth: 110,
+      align: 'right' as const,
+      headerAlign: 'center' as const,
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'remark',
@@ -494,17 +513,26 @@ function buildInstructionColumns() {
       field: 'planQty',
       title: $t('packingWorkOrderManage.planQty'),
       minWidth: 100,
+      align: 'right' as const,
+      headerAlign: 'center' as const,
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     { field: 'unit', title: $t('packingWorkOrderManage.unit'), minWidth: 80 },
     {
       field: 'goodQty',
       title: $t('packingWorkOrderManage.goodQty'),
       minWidth: 100,
+      align: 'right' as const,
+      headerAlign: 'center' as const,
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'defectQty',
       title: $t('packingWorkOrderManage.defectQty'),
       minWidth: 100,
+      align: 'right' as const,
+      headerAlign: 'center' as const,
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'batchNo',
@@ -534,6 +562,9 @@ function buildInstructionColumns() {
         field: 'remainBatch',
         title: $t('packingWorkOrderManage.remainBatch'),
         minWidth: 110,
+        align: 'right' as const,
+        headerAlign: 'center' as const,
+        formatter: ({ cellValue }: any) => formatThousands(cellValue),
       },
     );
   } else if (PACK_PROCESS_TYPES.has(props.processType)) {
@@ -564,6 +595,9 @@ function buildInstructionColumns() {
       field: 'remainQty',
       title: $t('packingWorkOrderManage.remainQty'),
       minWidth: 100,
+      align: 'right' as const,
+      headerAlign: 'center' as const,
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     });
   }
 

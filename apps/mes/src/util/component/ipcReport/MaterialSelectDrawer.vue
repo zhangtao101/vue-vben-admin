@@ -19,6 +19,7 @@ import {
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { fetchInspectionSlipList } from '#/api';
+import { formatThousands } from '#/util/formatter-util';
 
 // Props
 const props = defineProps<{
@@ -76,6 +77,9 @@ const gridOptions: VxeGridProps<any> = {
       field: 'packageNumber',
       title: $t('storeManagement.labelPrint.packageNumber'),
       width: 100,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'manufacturerName',

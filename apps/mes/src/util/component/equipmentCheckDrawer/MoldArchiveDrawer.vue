@@ -40,6 +40,7 @@ import {
   saveMoldArchive,
 } from '#/api';
 import { $t } from '#/locales';
+import { formatThousands } from '#/util/formatter-util';
 
 import MoldProductSelectDrawer from './MoldProductSelectDrawer.vue';
 
@@ -330,6 +331,9 @@ const productColumn: any[] = [
     field: 'cavityCount',
     title: $t('moldArchiveMgmt.cavityCount'),
     width: 100,
+    align: 'right',
+    headerAlign: 'center',
+    formatter: ({ cellValue }: any) => formatThousands(cellValue),
   },
   {
     field: 'isPrimary',

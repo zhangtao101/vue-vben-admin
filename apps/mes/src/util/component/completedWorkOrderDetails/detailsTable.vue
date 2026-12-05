@@ -23,6 +23,7 @@ import {
   getReportDetail,
   getYJDetail,
 } from '#/api';
+import { formatThousands } from '#/util/formatter-util';
 
 const props = defineProps({
   // 显示类型
@@ -108,6 +109,9 @@ const cloumns: any = {
       field: 'startValue',
       title: $t('completedWorkOrderDetails.catchStartValue'),
       minWidth: 150,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'endTime',
@@ -118,11 +122,17 @@ const cloumns: any = {
       field: 'endValue',
       title: $t('completedWorkOrderDetails.catchEndValue'),
       minWidth: 150,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'energyValue',
       title: $t('completedWorkOrderDetails.energyValue'),
       minWidth: 150,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'catchUser',
@@ -215,16 +225,25 @@ const cloumns: any = {
       field: 'reportNumber',
       title: $t('completedWorkOrderDetails.reportNumber'),
       minWidth: 150,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'qualityNumber',
       title: $t('completedWorkOrderDetails.qualityNumber'),
       minWidth: 150,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'unqualityNumber',
       title: $t('completedWorkOrderDetails.unqualityNumber'),
       minWidth: 150,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'unit',
@@ -268,11 +287,17 @@ const cloumns: any = {
       field: 'feedNumer',
       title: $t('completedWorkOrderDetails.feedNumber'),
       minWidth: 150,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'unFeedNumber',
       title: $t('completedWorkOrderDetails.unFeedNumber'),
       minWidth: 150,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'unit',
@@ -346,6 +371,9 @@ const cloumns: any = {
       field: 'stockNumber',
       title: $t('completedWorkOrderDetails.stockNumber'),
       minWidth: 150,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'unit',
@@ -414,21 +442,33 @@ const cloumns: any = {
       field: 'standardNum',
       title: $t('completedWorkOrderDetails.standardNum'),
       minWidth: 150,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'actParamValue',
       title: $t('completedWorkOrderDetails.actParamValue'),
       minWidth: 150,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'maxNum',
       title: $t('completedWorkOrderDetails.maxNum'),
       minWidth: 150,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'paramValue',
       title: $t('completedWorkOrderDetails.paramValue'),
       minWidth: 150,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'catchUser',
