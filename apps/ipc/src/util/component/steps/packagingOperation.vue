@@ -266,7 +266,7 @@ function restoreFormSelection() {
   if (saved.lineCode !== undefined) {
     form.lineCode = saved.lineCode;
     const line = lineOptions.value.find(
-      (item) => item.value === saved.lineCode,
+      (item: any) => item.value === saved.lineCode,
     );
     selectedId.value = line?.id ?? '';
   }
