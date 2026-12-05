@@ -65,6 +65,7 @@ import {
 } from '#/api';
 import { $t } from '#/locales';
 import { queryAuth } from '#/util';
+import { formatThousands } from '#/util/formatter-util';
 
 import 'vue3-json-viewer/dist/vue3-json-viewer.css';
 
@@ -303,7 +304,14 @@ const addGridOptions: VxeGridProps<any> = {
     { field: 'materialCode', title: $t('storeManagement.ioBillManagement.materialCode'), minWidth: 150 },
     { field: 'materialName', title: $t('storeManagement.ioBillManagement.materialName'), minWidth: 150 },
     { field: 'materialDescriptionId', title: $t('storeManagement.ioBillManagement.materialFeatureId'), minWidth: 150 },
-    { field: 'number', title: $t('storeManagement.ioBillManagement.number'), minWidth: 150 },
+    {
+      field: 'number',
+      title: $t('storeManagement.ioBillManagement.number'),
+      minWidth: 150,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
+    },
     { field: 'manufacturerName', title: $t('storeManagement.ioBillManagement.supplierName'), minWidth: 150 },
     { field: 'contractCode', title: $t('storeManagement.ioBillManagement.bindBillCode'), minWidth: 150 },
     {

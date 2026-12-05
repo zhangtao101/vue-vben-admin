@@ -30,6 +30,7 @@ import {
 } from '#/api';
 import { queryAuth } from '#/util';
 import MaterialInventoryDrawer from '#/util/component/storeManagement/MaterialInventoryDrawer.vue';
+import { formatThousands } from '#/util/formatter-util';
 
 const emit = defineEmits<{
   success: [];
@@ -157,16 +158,25 @@ const detailGridOptions: VxeGridProps<any> = {
       field: 'stockQuality',
       minWidth: 110,
       title: $t('storeManagement.materialInventory.stockQty'),
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'realQuality',
       minWidth: 110,
       title: $t('storeManagement.materialInventory.realQty'),
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'profitLossQuality',
       minWidth: 110,
       title: $t('storeManagement.materialInventory.profitLossQty'),
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'operateUserName',

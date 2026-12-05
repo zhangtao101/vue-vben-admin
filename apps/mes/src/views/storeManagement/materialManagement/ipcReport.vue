@@ -33,6 +33,7 @@ import {
 } from '#/api';
 import { queryAuth } from '#/util';
 import IpcReportDrawer from '#/util/component/ipcReport/IpcReportDrawer.vue';
+import { formatThousands } from '#/util/formatter-util';
 
 // 权限
 const route = useRoute();
@@ -122,11 +123,17 @@ const gridOptions: VxeGridProps<any> = {
       field: 'receiveNumber',
       title: $t('storeManagement.ipcReport.receiveNumber'),
       width: 100,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'checkNumber',
       title: $t('storeManagement.ipcReport.checkNumber'),
       width: 100,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'manufacturerName',

@@ -22,6 +22,7 @@ import {
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { fetchMaterialAllotList, fetchWarehouseMaterialList } from '#/api';
 import { queryAuth } from '#/util';
+import { formatThousands } from '#/util/formatter-util';
 
 const route = useRoute();
 const author = ref<string[]>([]);
@@ -105,6 +106,9 @@ const gridOptions: VxeGridProps<any> = {
       field: 'number',
       title: $t('storeManagement.materialAllot.transferQty'),
       minWidth: 100,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'oldLabelCode',

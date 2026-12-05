@@ -27,6 +27,7 @@ import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { batchAuditIqc, fetchIqcAuditList, revokeJudgeIqc } from '#/api';
 import { queryAuth } from '#/util';
 import IqcExamineDrawer from '#/util/component/iqcExamine/IqcExamineDrawer.vue';
+import { formatThousands } from '#/util/formatter-util';
 
 // 权限
 const route = useRoute();
@@ -114,11 +115,17 @@ const gridOptions: VxeGridProps<any> = {
       field: 'receiveNumber',
       title: $t('storeManagement.iqcExamine.receiveNumber'),
       width: 100,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'checkNumber',
       title: $t('storeManagement.iqcExamine.checkNumber'),
       width: 100,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'manufacturerName',

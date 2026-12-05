@@ -59,6 +59,7 @@ import {
   TYPE_OF_MATERIAL_REQUISITION_PROGRESS,
 } from '#/util';
 import MaterialSelection from '#/util/component/materialSelection.vue';
+import { formatThousands } from '#/util/formatter-util';
 
 // 路由信息
 const route = useRoute();
@@ -82,9 +83,30 @@ const gridOptions: VxeGridProps<any> = {
     { field: 'materialCode', title: $t('storesRequisition.materialNumber'), minWidth: 150 },
     { field: 'materialName', title: $t('storesRequisition.materialName'), minWidth: 250 },
     { field: 'unit', title: $t('storeManagement.labelPrint.unit'), minWidth: 150 },
-    { field: 'applyNumber', title: $t('storesRequisition.applyQty'), minWidth: 150 },
-    { field: 'receiveNumber', title: $t('storesRequisition.actualDeliveredQty'), minWidth: 150 },
-    { field: 'unclaimedQuantity', title: $t('storesRequisition.unclaimedQty'), minWidth: 150 },
+    {
+      field: 'applyNumber',
+      title: $t('storesRequisition.applyQty'),
+      minWidth: 150,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
+    },
+    {
+      field: 'receiveNumber',
+      title: $t('storesRequisition.actualDeliveredQty'),
+      minWidth: 150,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
+    },
+    {
+      field: 'unclaimedQuantity',
+      title: $t('storesRequisition.unclaimedQty'),
+      minWidth: 150,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
+    },
     { field: 'remark', title: $t('storesRequisition.remark'), minWidth: 250 },
     { field: 'planCode', title: $t('storesRequisition.planCode'), minWidth: 150 },
     { field: 'username', title: $t('storesRequisition.owningUser'), minWidth: 150 },
@@ -230,10 +252,31 @@ const addOrUpdateGridOptions: VxeGridProps<any> = {
     { field: 'materialCode', title: $t('storesRequisition.materialNumber'), minWidth: 150 },
     { field: 'applyCode', slots: { default: 'materialName' }, title: $t('storesRequisition.materialName'), minWidth: 350 },
     { field: 'unit', title: $t('storeManagement.labelPrint.unit'), minWidth: 150 },
-    { field: 'applyNumber', slots: { default: 'applyNumberStorage' }, title: $t('storesRequisition.applyQty'), minWidth: 150 },
+    {
+      field: 'applyNumber',
+      slots: { default: 'applyNumberStorage' },
+      title: $t('storesRequisition.applyQty'),
+      minWidth: 150,
+      align: 'right',
+      headerAlign: 'center',
+    },
     { field: 'planCode', slots: { default: 'planCode' }, title: $t('storesRequisition.workOrderNo'), minWidth: 200 },
-    { field: 'storeNumber', title: $t('storesRequisition.stockQty'), minWidth: 250 },
-    { field: 'receiveNumber', slots: { default: 'receiveNumber' }, title: $t('storesRequisition.actualDeliveredQty'), minWidth: 150 },
+    {
+      field: 'storeNumber',
+      title: $t('storesRequisition.stockQty'),
+      minWidth: 250,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
+    },
+    {
+      field: 'receiveNumber',
+      slots: { default: 'receiveNumber' },
+      title: $t('storesRequisition.actualDeliveredQty'),
+      minWidth: 150,
+      align: 'right',
+      headerAlign: 'center',
+    },
     { field: 'remarkArr1', slots: { default: 'storageLocation' }, title: $t('storesRequisition.storageLocation'), minWidth: 150 },
     { field: 'remarkArr2', slots: { default: 'actualStorage' }, title: $t('storesRequisition.actualStorage'), minWidth: 150 },
     { field: 'remarkArr3', slots: { default: 'batchNumber' }, title: $t('storesRequisition.batchNumber'), minWidth: 150 },

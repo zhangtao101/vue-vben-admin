@@ -37,6 +37,7 @@ import {
   setRecordPrint,
 } from '#/api';
 import { queryAuth } from '#/util';
+import { formatThousands } from '#/util/formatter-util';
 
 // 查询参数
 const queryParams = ref<any>({
@@ -74,6 +75,9 @@ const gridColumns: any[] = [
     field: 'printTimes',
     title: $t('storeManagement.labelPrint.printTimes'),
     width: 80,
+    align: 'right',
+    headerAlign: 'center',
+    formatter: ({ cellValue }: any) => formatThousands(cellValue),
   },
   {
     field: 'formType',
@@ -118,11 +122,17 @@ const gridColumns: any[] = [
     field: 'labelNumber',
     title: $t('storeManagement.labelPrint.labelNumber'),
     width: 80,
+    align: 'right',
+    headerAlign: 'center',
+    formatter: ({ cellValue }: any) => formatThousands(cellValue),
   },
   {
     field: 'packageNumber',
     title: $t('storeManagement.labelPrint.packageNumber'),
     width: 80,
+    align: 'right',
+    headerAlign: 'center',
+    formatter: ({ cellValue }: any) => formatThousands(cellValue),
   },
   {
     field: 'purchasePlanCode',

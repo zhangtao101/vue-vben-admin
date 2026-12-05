@@ -41,6 +41,7 @@ import { queryAuth } from '#/util';
 import InspectionSlipForm from '#/util/component/materialInspectionSlip/InspectionSlipForm.vue';
 import QualityJudgeDetail from '#/util/component/materialInspectionSlip/QualityJudgeDetail.vue';
 import ReturnPrintDialog from '#/util/component/materialInspectionSlip/ReturnPrintDialog.vue';
+import { formatThousands } from '#/util/formatter-util';
 
 // 权限
 const route = useRoute();
@@ -170,6 +171,9 @@ const gridOptions: VxeGridProps<any> = {
       field: 'sendNumber',
       title: $t('storeManagement.inspectionSlip.sendNumber'),
       width: 80,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'manufacturerName',
@@ -185,11 +189,17 @@ const gridOptions: VxeGridProps<any> = {
       field: 'enterWarehouseNumber',
       title: $t('storeManagement.inspectionSlip.enterWarehouseNumber'),
       width: 80,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'rejectNumber',
       title: $t('storeManagement.inspectionSlip.rejectNumber'),
       width: 80,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'checkRemark',
@@ -210,6 +220,9 @@ const gridOptions: VxeGridProps<any> = {
       field: 'packageNumber',
       title: $t('storeManagement.labelPrint.packageNumber'),
       width: 80,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'checkResult',

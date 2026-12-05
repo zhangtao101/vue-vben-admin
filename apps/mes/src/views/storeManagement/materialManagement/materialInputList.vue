@@ -22,6 +22,7 @@ import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { exportMaterialInputList, fetchMaterialInputList } from '#/api';
 import { queryAuth } from '#/util';
 import ReturnRemarkDrawer from '#/util/component/materialInputList/ReturnRemarkDrawer.vue';
+import { formatThousands } from '#/util/formatter-util';
 
 // 权限
 const route = useRoute();
@@ -97,11 +98,17 @@ const gridOptions: VxeGridProps<any> = {
       field: 'packageNumber',
       title: $t('storeManagement.materialInputList.packageNumber'),
       width: 140,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'number',
       title: $t('storeManagement.materialInputList.inputNumber'),
       width: 140,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'manufacturerName',

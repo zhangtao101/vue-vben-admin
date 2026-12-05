@@ -33,6 +33,7 @@ import PrintDrawer from '#/util/component/inQualityInspectio/PrintDrawer.vue';
 import QualityJudgeDrawer from '#/util/component/inQualityInspectio/QualityJudgeDrawer.vue';
 import ToCheckReasonDrawer from '#/util/component/inQualityInspectio/ToCheckReasonDrawer.vue';
 import QualityJudgeDetail from '#/util/component/materialInspectionSlip/QualityJudgeDetail.vue';
+import { formatThousands } from '#/util/formatter-util';
 
 // 权限
 const route = useRoute();
@@ -126,6 +127,9 @@ const gridOptions: VxeGridProps<any> = {
       field: 'printNum',
       title: $t('storeManagement.inspectionSlip.printNum'),
       width: 80,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'labelStatus',
@@ -148,6 +152,9 @@ const gridOptions: VxeGridProps<any> = {
       field: 'receiveNumber',
       title: $t('storeManagement.inspectionSlip.arrivalNumber'),
       width: 80,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'manufacturerName',
@@ -220,16 +227,25 @@ const gridOptions: VxeGridProps<any> = {
       field: 'checkNumber',
       title: $t('storeManagement.inspectionSlip.checkNumber'),
       width: 80,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'enterWarehouseNumber',
       title: $t('storeManagement.inspectionSlip.enterWarehouseNumber'),
       width: 80,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'rejectNumber',
       title: $t('storeManagement.inspectionSlip.rejectNumber'),
       width: 80,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'checkRemark',

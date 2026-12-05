@@ -21,6 +21,7 @@ import {
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { exportMaterialOutputList, fetchMaterialOutputList } from '#/api';
 import { queryAuth } from '#/util';
+import { formatThousands } from '#/util/formatter-util';
 
 // 权限
 const route = useRoute();
@@ -89,6 +90,9 @@ const gridOptions: VxeGridProps<any> = {
       field: 'number',
       title: $t('storeManagement.materialOutputList.outputNumber'),
       width: 100,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'planCode',
