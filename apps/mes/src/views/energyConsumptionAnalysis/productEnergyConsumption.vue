@@ -38,6 +38,7 @@ import {
   getYearItemizedEnergy,
 } from '#/api';
 import BasicTblae from '#/util/component/basicTblae.vue';
+import { formatThousands } from '#/util/formatter-util';
 
 // region 显示方式相关功能
 
@@ -249,6 +250,9 @@ const columnsDay: any = [
     field: 'value',
     title: $t('energyConsumption.energyConsumptionAnalysis.electricityConsumptionKwh'),
     minWidth: 150,
+    align: 'right',
+    headerAlign: 'center',
+    formatter: ({ cellValue }: any) => formatThousands(cellValue),
   },
   {
     field: 'time',
@@ -322,26 +326,41 @@ const columnsOther: any = [
     field: 'peakValue',
     title: $t('energyConsumption.energyConsumptionAnalysis.peakPeriodElectricity'),
     minWidth: 150,
+    align: 'right',
+    headerAlign: 'center',
+    formatter: ({ cellValue }: any) => formatThousands(cellValue),
   },
   {
     field: 'spikeValue',
     title: $t('energyConsumption.energyConsumptionAnalysis.spikePeriodElectricity'),
     minWidth: 150,
+    align: 'right',
+    headerAlign: 'center',
+    formatter: ({ cellValue }: any) => formatThousands(cellValue),
   },
   {
     field: 'flatValue',
     title: $t('energyConsumption.energyConsumptionAnalysis.flatPeriodElectricity'),
     minWidth: 150,
+    align: 'right',
+    headerAlign: 'center',
+    formatter: ({ cellValue }: any) => formatThousands(cellValue),
   },
   {
     field: 'valleyValue',
     title: $t('energyConsumption.energyConsumptionAnalysis.valleyPeriodElectricity'),
     minWidth: 150,
+    align: 'right',
+    headerAlign: 'center',
+    formatter: ({ cellValue }: any) => formatThousands(cellValue),
   },
   {
     field: 'value',
     title: $t('energyConsumption.energyConsumptionAnalysis.totalElectricity'),
     minWidth: 150,
+    align: 'right',
+    headerAlign: 'center',
+    formatter: ({ cellValue }: any) => formatThousands(cellValue),
   },
   {
     field: 'time',

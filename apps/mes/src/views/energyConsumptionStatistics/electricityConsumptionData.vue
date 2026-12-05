@@ -40,6 +40,7 @@ import {
   getYearYBList,
 } from '#/api';
 import BasicTblae from '#/util/component/basicTblae.vue';
+import { formatThousands } from '#/util/formatter-util';
 
 // region 图表模块
 /**
@@ -211,6 +212,9 @@ const columns: any = [
     field: 'value',
     title: $t('electricityConsumptionData.electricityConsumptionKwh'), // 总用电量数值
     minWidth: 150,
+    align: 'right',
+    headerAlign: 'center',
+    formatter: ({ cellValue }: any) => formatThousands(cellValue),
   },
   /* {
     field: 'activePower',

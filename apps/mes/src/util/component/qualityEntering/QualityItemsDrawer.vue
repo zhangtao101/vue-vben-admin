@@ -35,6 +35,7 @@ import {
   saveJudgeResult,
   saveQcItems,
 } from '#/api';
+import { formatThousands } from '#/util/formatter-util';
 
 // Props
 interface Props {
@@ -102,6 +103,9 @@ const gridOptions: VxeGridProps<any> = {
       field: 'standardValue',
       title: '标准值',
       width: 80,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'upperTolerance',

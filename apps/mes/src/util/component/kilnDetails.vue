@@ -21,6 +21,7 @@ import {
   queryYXStopDayMXStatistics,
 } from '#/api';
 import { $t } from '#/locales';
+import { formatThousands } from '#/util/formatter-util';
 
 const props = defineProps({
   // 父组件传递过来的参数
@@ -106,6 +107,9 @@ const gridOptions: VxeGridProps<any> = {
       field: 'stopTrqValue',
       title: $t('component.kilnStopGas'),
       minWidth: 200,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
       slots: { footer: 'footerData' },
     },
   ],

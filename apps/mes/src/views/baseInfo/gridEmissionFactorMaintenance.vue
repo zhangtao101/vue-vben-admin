@@ -29,6 +29,7 @@ import {
   useGridEmissionFactors,
 } from '#/api';
 import { queryAuth } from '#/util';
+import { formatThousands } from '#/util/formatter-util';
 
 // region 表格
 const gridOptions: VxeGridProps<any> = {
@@ -36,7 +37,14 @@ const gridOptions: VxeGridProps<any> = {
   border: true,
   columns: [
     { title: $t('baseInfo.serialNumber'), type: 'seq', width: 50 },
-    { field: 'value', title: $t('baseInfo.emissionFactor'), minWidth: 150 },
+    {
+      field: 'value',
+      title: $t('baseInfo.emissionFactor'),
+      minWidth: 150,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
+    },
     {
       field: 'status',
       slots: { default: 'isUse' },

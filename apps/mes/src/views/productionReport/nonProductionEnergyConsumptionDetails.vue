@@ -34,6 +34,7 @@ import {
 } from '#/api';
 import { $t } from '#/locales';
 import { queryAuth } from '#/util';
+import { formatThousands } from '#/util/formatter-util';
 
 // 路由信息
 const route = useRoute();
@@ -75,6 +76,9 @@ const gridOptions: VxeGridProps<any> = {
       field: 'startValue',
       title: $t('energyConsumption.energyConsumptionCollectionDetails.startReadingCollection'),
       minWidth: 200,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'endTime',
@@ -85,11 +89,17 @@ const gridOptions: VxeGridProps<any> = {
       field: 'endValue',
       title: $t('energyConsumption.energyConsumptionCollectionDetails.readingAtTheEndOfCollection'),
       minWidth: 200,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'energyValue',
       title: $t('energyConsumption.energyConsumptionCollectionDetails.collectTheTotalEnergyConsumption'),
       minWidth: 200,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       field: 'catchUser',

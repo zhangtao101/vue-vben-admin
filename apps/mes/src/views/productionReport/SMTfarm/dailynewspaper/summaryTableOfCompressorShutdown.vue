@@ -49,6 +49,9 @@ const gridOptions: VxeGridProps<any> = {
       field: 'stopValue',
       title: $t('productionDaily.TotalShutdownEnergy'),
       minWidth: 200,
+      align: 'right',
+      headerAlign: 'center',
+      formatter: ({ cellValue }: any) => formatThousands(cellValue),
     },
     {
       title: $t('productionDaily.customNewProduct'),
